@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import JobCard from "./job-card";
 import { useDashboardTheme } from "@/components/dashboard/dashboard-theme";
 import type { Job } from "@/types/job";
@@ -42,7 +42,11 @@ export default function JobResults({ jobs, selectedJobId, onSelectJob }: Props) 
             className="flex items-center gap-2 px-2 py-2 text-sm font-medium focus-visible:outline-2"
           >
             {sortBy === "recent" ? "Recent" : "Most relevant"}
-            <ChevronDown size={18} aria-hidden="true" />
+            {isSortOpen ? (
+              <ChevronUp size={18} aria-hidden="true" />
+            ) : (
+              <ChevronDown size={18} aria-hidden="true" />
+            )}
           </button>
 
           {isSortOpen && (

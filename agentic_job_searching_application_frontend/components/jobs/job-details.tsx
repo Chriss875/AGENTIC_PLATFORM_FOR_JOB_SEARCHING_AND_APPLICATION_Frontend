@@ -6,6 +6,9 @@ import JobDescription from "./job-description";
 import SimilarJobs from "./similar-jobs";
 import { useDashboardTheme } from "@/components/dashboard/dashboard-theme";
 import type { Job } from "@/types/job";
+import ResumeImprovement from "./resume-improvement";
+import { demoResumeAnalyses } from "@/lib/demo-resume-analyses";
+
 
 type Props = { selectedJob: Job | undefined; jobs: Job[]; onSelectJob: (id: string) => void };
 export default function JobDetails({ selectedJob, jobs, onSelectJob }: Props) {
@@ -70,7 +73,7 @@ export default function JobDetails({ selectedJob, jobs, onSelectJob }: Props) {
             </div>
           </div>
 
-          <div className="grid xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <JobDescription job={selectedJob} />
 
             <aside
@@ -93,16 +96,10 @@ export default function JobDetails({ selectedJob, jobs, onSelectJob }: Props) {
                   ))}
                 </ul>
               </section>
-
-              <section>
-                <h3 className="text-sm font-medium">
-                  Improve your resume
-                </h3>
-
-                <p className="mt-3 text-sm text-zinc-500">
-                  Resume analysis has not been requested for this job.
-                </p>
-              </section>
+              <ResumeImprovement
+          key={selectedJob.id}
+          analysis={demoResumeAnalyses[selectedJob.id]}
+            />
 
               <SimilarJobs jobs={jobs} selectedJob={selectedJob} onSelectJob={onSelectJob} />
 

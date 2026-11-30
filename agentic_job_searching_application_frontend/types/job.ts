@@ -15,5 +15,4 @@ export type Job = {
   requirements: string[];
   responsibilities: string[];
   skills: string[];
-
 };

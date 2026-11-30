@@ -22,7 +22,7 @@ export default function DashboardShell({ initialCollapsed, children }: Props) {
 
   return (
     <DashboardThemeContext.Provider value={isDarkMode}>
-      <div className={`grid min-h-screen  grid-rows-[72px_minmax(0,1fr)] transition-[grid-template-columns] duration-200 motion-reduce:transition-none ${isDarkMode
+      <div className={`grid h-dvh overflow-hidden grid-rows-[72px_minmax(0,1fr)] transition-[grid-template-columns] duration-200 motion-reduce:transition-none ${isDarkMode
           ? "bg-zinc-950 text-zinc-50"
           : "bg-white text-neutral-900"
         }`}
@@ -48,10 +48,13 @@ export default function DashboardShell({ initialCollapsed, children }: Props) {
 
         <DashboardHeader isDarkMode={isDarkMode} onToggleTheme={() => setIsDarkMode(previous => !previous)} />
         <DashboardSidebar isCollapsed={isCollapsed} isDarkMode={isDarkMode} />
-        <main className="min-w-0 pb-32">
-          {children}
-          <JobAssistant isCollapsed={isCollapsed} />
-        </main>
+        <main className="flex min-h-0 min-w-0 flex-col">
+  <div className="min-h-0 flex-1 overflow-y-auto">
+    {children}
+  </div>
+
+   <JobAssistant />
+</main>
       </div>
     </DashboardThemeContext.Provider>
   );

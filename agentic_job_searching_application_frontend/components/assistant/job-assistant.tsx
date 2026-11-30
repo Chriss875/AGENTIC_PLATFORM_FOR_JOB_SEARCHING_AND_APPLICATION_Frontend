@@ -3,17 +3,12 @@
 import { useState } from "react";
 import { useDashboardTheme } from "@/components/dashboard/dashboard-theme";
 
-export default function JobAssistant({ isCollapsed }: { isCollapsed: boolean }) {
+export default function JobAssistant()  {
   const isDarkMode = useDashboardTheme();
   const [question, setQuestion] = useState("");
   const [questionFeedback, setQuestionFeedback] = useState("");
   return (
-    <div
-      className="pointer-events-none fixed bottom-5 right-0 z-30 flex justify-center px-4"
-      style={{
-        left: isCollapsed ? "72px" : "240px",
-      }}
-    >
+    <div className="flex shrink-0 justify-center px-4 py-3">
       <form
         aria-label="Ask the job assistant"
         className="pointer-events-auto w-full max-w-xl"
