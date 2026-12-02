@@ -3,6 +3,7 @@ import {useDashboardTheme} from "@/components/dashboard/dashboard-theme";
 import { useState } from "react";
 import type { ApplicationAction } from "@/types/application-action";
 import {BriefcaseBusiness} from "lucide-react";
+import ActionDetails from "./action-details";
 
 type Props = {
   actions: ApplicationAction[];
@@ -29,6 +30,13 @@ export default function ActionsWorkspace({actions}: Props){
    const selectedAction = actions.find(
   (action) => action.id === selectedActionId
 );
+  
+  const applicationActions = selectedAction
+     ? orderedActions.filter(
+        (action) =>
+            action.applicationId === selectedAction.applicationId
+     )
+     : [];
   
 const actionGroups = new Map<string, ApplicationAction[]>();
 
@@ -126,15 +134,21 @@ for (const action of orderedActions) {
         aria-labelledby="action-question-heading"
         className="min-w-0 p-5"
       >
-        <h2
-          id="action-question-heading"
-          className="text-base font-medium"
-        >
-          Application questions
-        </h2>
-        <p className="mt-3 text-sm text-zinc-500">
-          Select an application to review its questions.
-        </p>
+        {selectedAction ? (
+            <ActionDetails 
+               key={selectedAction.id}
+               actions={selectedAction}
+               applicationActions={applicationActions}
+               />
+        ):(
+            <div className= "flex min-h-64 items-center justify-center">
+                <h2
+                  id="action-question-heading"
+                  className="text-sm text-zinc-500">
+                    Select an action
+                  </h2>
+            </div>
+        )}
       </section>
     </div>
     )

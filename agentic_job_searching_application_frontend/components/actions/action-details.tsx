@@ -7,18 +7,58 @@ import type {ApplicationAction} from "@/types/application-action";
 
 type ActionDetailsProps= {
     actions: ApplicationAction;
+    applicationActions: ApplicationAction[];
 }
 
-export default function ActionDetails({actions}: ActionDetailsProps){
+export default function ActionDetails({actions,applicationActions,}: ActionDetailsProps){
     const isDarkMode = useDashboardTheme();
     const [answer, setAnswer]= useState("");
 
     const borderColor= isDarkMode
        ? "border-zinc-800"
        : "border-zinc-200";
+    
+    const questionIndex = applicationActions.findIndex(
+        (action) => action.id === actions.id
+    );
+    
+    const questionNumber = questionIndex + 1;
+    const totalQuestions = applicationActions.length;
 
        return (
         <div className = "flex min-h-full flex-col gap-6">
+            <div>
+  <ol
+    aria-label="Application questions"
+    className="flex gap-2"
+  >
+    {applicationActions.map((question, index) => {
+      const isCurrent = question.id === actions.id;
+
+      return (
+        <li
+          key={question.id}
+          aria-current={isCurrent ? "step" : undefined}
+          className={`h-1.5 min-w-0 flex-1 rounded-full ${
+            isCurrent
+              ? "bg-[#28EC5C]"
+              : isDarkMode
+                ? "bg-zinc-800"
+                : "bg-zinc-200"
+          }`}
+        >
+          <span className="sr-only">
+            Question {index + 1}
+          </span>
+        </li>
+      );
+    })}
+  </ol>
+
+  <p className="mt-3 text-xs text-zinc-500">
+    Question {questionNumber} of {totalQuestions}
+  </p>
+</div>
             <div>
                 <p className="text-xs text-zinc-500">
                     {actions.questionType === "written"
