@@ -7,15 +7,17 @@ import DashboardSidebar from "./dashboard-sidebar";
 import JobAssistant from "@/components/assistant/job-assistant";
 import { DashboardThemeContext } from "./dashboard-theme";
 
-type Props = { initialCollapsed: boolean; children: ReactNode };
+type Props = { 
+  initialCollapsed: boolean; 
+  children: ReactNode };
+
 export default function DashboardShell({ initialCollapsed, children }: Props) {
   const [isCollapsed, setIsCollapsed] = useState(initialCollapsed);
   const [isDarkMode, setIsDarkMode] = useState(false);
+
   function handleSidebarToggle() {
     const nextCollapsed = !isCollapsed;
-
     setIsCollapsed(nextCollapsed);
-
     document.cookie =
       `sidebar-collapsed=${nextCollapsed}; Path=/; Max-Age=31536000; SameSite=Lax`;
   }
@@ -52,7 +54,6 @@ export default function DashboardShell({ initialCollapsed, children }: Props) {
   <div className="min-h-0 flex-1 overflow-y-auto">
     {children}
   </div>
-
    <JobAssistant />
 </main>
       </div>

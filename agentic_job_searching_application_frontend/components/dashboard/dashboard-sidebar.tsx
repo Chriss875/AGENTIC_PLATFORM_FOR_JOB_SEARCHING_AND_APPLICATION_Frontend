@@ -1,6 +1,15 @@
 "use client";
+import { usePathname, useRouter } from "next/navigation";
 
-import { Bookmark, BriefcaseBusiness, FileText, Inbox, ListChecks, SlidersHorizontal, UserRound } from "lucide-react";
+import { 
+  Bookmark, 
+  BriefcaseBusiness, 
+  FileText, 
+  Inbox, 
+  ListChecks, 
+  SlidersHorizontal, 
+  UserRound } from "lucide-react";
+
 const navigationItems = [
   { id: "new-jobs", label: "New jobs", icon: BriefcaseBusiness },
   { id: "actions", label: "Actions", icon: ListChecks },
@@ -13,7 +22,10 @@ const navigationItems = [
 
 
 type Props = { isCollapsed: boolean; isDarkMode: boolean };
+
 export default function DashboardSidebar({ isCollapsed, isDarkMode }: Props) {
+  const router = useRouter();
+  const pathname = usePathname();
   return (
     <aside
       id="sidebar"
@@ -24,12 +36,26 @@ export default function DashboardSidebar({ isCollapsed, isDarkMode }: Props) {
         <ul className="space-y-5">
           {navigationItems.map((item) => {
             const Icon = item.icon;
-            const isActive = item.id === "new-jobs";
-
+            const href = 
+                 item.id === "new-jobs"
+                 ? "/new-jobs"
+                 : item.id === "actions"
+                    ? "/actions"
+                    : null;
+            const isActive =
+                 href !== null &&
+                 (pathname === href || pathname.startsWith(`${href}/`));
+          
             return (
               <li key={item.id}>
                 <button
                   type="button"
+                  disabled={href === null}
+                  onClick={() => {
+                    if (href !== null) {
+                    router.push(href);
+  }
+}}
                   title={isCollapsed ? item.label : undefined}
                   aria-label={item.label}
                   aria-current={isActive ? "page" : undefined}
@@ -55,6 +81,5 @@ export default function DashboardSidebar({ isCollapsed, isDarkMode }: Props) {
       </nav>
 
     </aside>
-
   );
 }
