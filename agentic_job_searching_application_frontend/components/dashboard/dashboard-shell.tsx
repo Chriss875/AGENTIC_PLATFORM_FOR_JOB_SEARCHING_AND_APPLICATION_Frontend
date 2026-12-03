@@ -1,6 +1,6 @@
 "use client";
-
 import { useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { PanelLeft } from "lucide-react";
 import DashboardHeader from "./dashboard-header";
 import DashboardSidebar from "./dashboard-sidebar";
@@ -12,6 +12,7 @@ type Props = {
   children: ReactNode };
 
 export default function DashboardShell({ initialCollapsed, children }: Props) {
+  const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(initialCollapsed);
   const [isDarkMode, setIsDarkMode] = useState(false);
 
@@ -24,7 +25,7 @@ export default function DashboardShell({ initialCollapsed, children }: Props) {
 
   return (
     <DashboardThemeContext.Provider value={isDarkMode}>
-      <div className={`grid h-dvh overflow-hidden grid-rows-[72px_minmax(0,1fr)] transition-[grid-template-columns] duration-200 motion-reduce:transition-none ${isDarkMode
+      <div data-dashboard className={`grid h-dvh overflow-hidden grid-rows-[72px_minmax(0,1fr)] transition-[grid-template-columns] duration-200 motion-reduce:transition-none ${isDarkMode
           ? "bg-zinc-950 text-zinc-50"
           : "bg-white text-neutral-900"
         }`}
@@ -54,7 +55,7 @@ export default function DashboardShell({ initialCollapsed, children }: Props) {
   <div className="min-h-0 flex-1 overflow-y-auto">
     {children}
   </div>
-   <JobAssistant />
+   {pathname === "/new-jobs" && <JobAssistant />}
 </main>
       </div>
     </DashboardThemeContext.Provider>

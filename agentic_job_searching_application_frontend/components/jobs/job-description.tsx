@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import type { Job } from "@/types/job";
+import { useDashboardTheme } from "@/components/dashboard/dashboard-theme";
 
 export default function JobDescription({ job: selectedJob }: { job: Job }) {
+  const isDarkMode = useDashboardTheme();
   const [descriptionView, setDescriptionView] = useState<"summary" | "full">("summary");
   return (
     <div className="min-w-0 p-5">
@@ -15,7 +17,7 @@ export default function JobDescription({ job: selectedJob }: { job: Job }) {
         <div
           role="group"
           aria-label="Job description view"
-          className="relative isolate grid w-48 shrink-0 grid-cols-2 rounded-full bg-black p-1"
+          className={`relative isolate grid w-48 shrink-0 grid-cols-2 rounded-full bg-black p-1 ${isDarkMode ? "ring-1 ring-zinc-500" : ""}`}
         >
           <span
             aria-hidden="true"
@@ -27,6 +29,7 @@ export default function JobDescription({ job: selectedJob }: { job: Job }) {
 
           <button
             type="button"
+            data-no-hover-fade
             aria-pressed={descriptionView === "summary"}
             aria-controls="job-description-content"
             onClick={() => setDescriptionView("summary")}
@@ -40,6 +43,7 @@ export default function JobDescription({ job: selectedJob }: { job: Job }) {
 
           <button
             type="button"
+            data-no-hover-fade
             aria-pressed={descriptionView === "full"}
             aria-controls="job-description-content"
             onClick={() => setDescriptionView("full")}

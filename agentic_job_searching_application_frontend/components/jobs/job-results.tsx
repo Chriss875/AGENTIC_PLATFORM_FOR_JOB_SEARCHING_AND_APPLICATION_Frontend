@@ -6,8 +6,14 @@ import JobCard from "./job-card";
 import { useDashboardTheme } from "@/components/dashboard/dashboard-theme";
 import type { Job } from "@/types/job";
 
-type Props = { jobs: Job[]; selectedJobId: string | null; onSelectJob: (id: string) => void };
-export default function JobResults({ jobs, selectedJobId, onSelectJob }: Props) {
+type Props = {
+  jobs: Job[];
+  selectedJobId: string | null;
+  onSelectJob: (id: string) => void;
+  savedJobIds: string[];
+  onToggleSave: (id: string) => void;
+};
+export default function JobResults({ jobs, selectedJobId, onSelectJob, savedJobIds, onToggleSave }: Props) {
   const isDarkMode = useDashboardTheme();
   const [sortBy, setSortBy] = useState<"recent" | "relevant">("recent");
   const [isSortOpen, setIsSortOpen] = useState(false);
@@ -91,7 +97,10 @@ export default function JobResults({ jobs, selectedJobId, onSelectJob }: Props) 
         </div>
       </div>
 
-      <ul>{sortedJobs.map(job => <JobCard key={job.id} job={job} isSelected={job.id === selectedJobId} onSelectJob={onSelectJob} />)}</ul>
+      <p role="status" className={`px-5 pb-3 text-xs ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
+        {savedJobIds.length} saved in this demo. Saves reset on refresh.
+      </p>
+      <ul>{sortedJobs.map(job => <JobCard key={job.id} job={job} isSelected={job.id === selectedJobId} onSelectJob={onSelectJob} isSaved={savedJobIds.includes(job.id)} onToggleSave={onToggleSave} />)}</ul>
     </section>
   );
 }

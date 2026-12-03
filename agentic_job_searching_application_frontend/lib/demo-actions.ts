@@ -3,6 +3,8 @@ import type { ApplicationAction } from "@/types/application-action";
 export const demoActions: ApplicationAction[] = [
   {
     id: "action-1",
+    category: "needs-input",
+    applicationUrl: null,
     applicationId: "application-1",
     companyId: "company-nmb",
     companyName: "NMB Bank",
@@ -16,6 +18,8 @@ export const demoActions: ApplicationAction[] = [
   },
   {
     id: "action-2",
+    category: "needs-input",
+    applicationUrl: null,
     applicationId: "application-2",
     companyId: "company-example",
     companyName: "Example Technology",
@@ -29,6 +33,8 @@ export const demoActions: ApplicationAction[] = [
   },
   {
     id: "action-3",
+    category: "needs-input",
+    applicationUrl: null,
     applicationId: "application-1",
     companyId: "company-nmb",
     companyName: "NMB Bank",
@@ -39,5 +45,19 @@ export const demoActions: ApplicationAction[] = [
     questionType: "written",
     options: [],
     order: 2,
+  },
+  {
+    id: "action-4",
+    applicationId: "application-3",
+    companyId: "company-example",
+    companyName: "Example Technology",
+    companyLogo: null,
+    position: "Frontend Software Engineer",
+    category: "manual",
+    applicationUrl: null,
+    question: "Complete this application on the employer's website.",
+    questionType: "written",
+    options: [],
+    order: 1,
   },
 ];
