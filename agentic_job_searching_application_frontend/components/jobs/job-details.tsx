@@ -8,6 +8,7 @@ import { useDashboardTheme } from "@/components/dashboard/dashboard-theme";
 import type { Job } from "@/types/job";
 import ResumeImprovement from "./resume-improvement";
 import { demoResumeAnalyses } from "@/lib/demo-resume-analyses";
+import JobMatchCard from "./job-match-card";
 
 
 type Props = { selectedJob: Job | undefined; jobs: Job[]; onSelectJob: (id: string) => void };
@@ -20,7 +21,7 @@ export default function JobDetails({ selectedJob, jobs, onSelectJob }: Props) {
     >
       {selectedJob ? (
         <>
-          <div className="space-y-5 p-5">
+          <div className="@container space-y-5 p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex min-w-0 items-center gap-3">
                 {selectedJob.companyLogo ? (
@@ -54,6 +55,8 @@ export default function JobDetails({ selectedJob, jobs, onSelectJob }: Props) {
               <JobActions job={selectedJob} />
             </div>
 
+            <div className="grid items-stretch gap-4 @[560px]:grid-cols-[minmax(0,1fr)_minmax(224px,0.7fr)]">
+            <div className="min-w-0 space-y-5">
             <h2 id="job-details-heading" className="text-xl font-medium">
               {selectedJob.title}
             </h2>
@@ -70,6 +73,9 @@ export default function JobDetails({ selectedJob, jobs, onSelectJob }: Props) {
                   </span>
                 )
               )}
+            </div>
+            </div>
+            <JobMatchCard analysis={selectedJob.matchAnalysis} />
             </div>
           </div>
 

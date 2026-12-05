@@ -13,6 +13,12 @@ export const demoJobs: Job[] = [
     employmentType: "Full-time",
     postedAt: "2026-11-24T09:00:00+03:00",
     relevance: 95,
+    matchAnalysis: {
+      status: "ready",
+      score: 70,
+      source: "demo",
+      explanation: "Example score for this demo job. Personalized matching against your CV, resume, and profile is not connected yet.",
+    },
     summary: "Lead the development of reliable digital banking services.",
     fullPosting:
       "This is a fictional practice posting. The engineer will lead the development of digital banking services, guide technical decisions, and collaborate with product teams.\n\nThe role includes reviewing architecture, improving reliability, and supporting secure software delivery.",

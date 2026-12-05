@@ -33,7 +33,7 @@ export default function DashboardSidebar({ isCollapsed, isDarkMode }: Props) {
       className={`flex min-h-0 flex-col overflow-hidden border-r px-2 pt-8 pb-4 ${isDarkMode ? "border-zinc-800" : "border-zinc-200"
         }`}
     >
-      <nav aria-label="Main navigation" className="min-h-0 flex-1 overflow-y-auto">
+      <nav aria-label="Main navigation" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <ul className="space-y-5">
           {navigationItems.map((item) => {
             const Icon = item.icon;

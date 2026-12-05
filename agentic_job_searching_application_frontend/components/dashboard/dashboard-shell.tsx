@@ -52,7 +52,7 @@ export default function DashboardShell({ initialCollapsed, children }: Props) {
         <DashboardHeader isDarkMode={isDarkMode} onToggleTheme={() => setIsDarkMode(previous => !previous)} />
         <DashboardSidebar isCollapsed={isCollapsed} isDarkMode={isDarkMode} />
         <main className="flex min-h-0 min-w-0 flex-col">
-  <div className="min-h-0 flex-1 overflow-y-auto">
+  <div data-dashboard-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]">
     {children}
   </div>
    {pathname === "/new-jobs" && <JobAssistant />}

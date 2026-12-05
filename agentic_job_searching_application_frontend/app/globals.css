@@ -23,6 +23,13 @@ body {
   color: var(--foreground);
 }
 
+/* The dashboard scrolls inside its content pane, not the browser document. */
+html:has([data-dashboard]),
+body:has([data-dashboard]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 /* Fade enabled controls on hover; normal colors and keyboard focus stay intact. */
 [data-dashboard] button:enabled,
 [data-dashboard] a[href] {

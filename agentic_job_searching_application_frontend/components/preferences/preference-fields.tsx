@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { Combobox } from "@base-ui/react/combobox";
 import { useDashboardTheme } from "@/components/dashboard/dashboard-theme";
@@ -25,6 +25,8 @@ export function TagField({ label, options, values, onChange }: ChoicesProps) {
   const id = useId();
   const [draft, setDraft] = useState("");
   const [open, setOpen] = useState(false);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const [boundary, setBoundary] = useState<Element | null>(null);
   const isDarkMode = useDashboardTheme();
   const query = draft.trim();
   const allOptions = Array.from(new Set([...options, ...values]));
@@ -40,18 +42,30 @@ export function TagField({ label, options, values, onChange }: ChoicesProps) {
     : label === "Role titles" ? "Enter a job title..."
     : `Enter ${label.toLowerCase()}...`;
 
+  useEffect(() => {
+    if (!open || !boundary) return;
+    const closeOnPageScroll = () => setOpen(false);
+    // Listen only to the page itself; scrolling suggestions must stay possible.
+    boundary.addEventListener("scroll", closeOnPageScroll, { passive: true });
+    return () => boundary.removeEventListener("scroll", closeOnPageScroll);
+  }, [open, boundary]);
+
   return (
-    <div>
+    <div ref={fieldRef}>
       <label htmlFor={id} className="text-sm font-medium">{label}</label>
       <Combobox.Root
         multiple
+        modal={false}
         items={items}
         filteredItems={filteredItems}
         value={values}
         inputValue={draft}
         onInputValueChange={setDraft}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(nextOpen) => {
+          if (nextOpen) setBoundary(fieldRef.current?.closest("[data-dashboard-scroll]") ?? null);
+          setOpen(nextOpen);
+        }}
         openOnInputClick
         autoHighlight
         onValueChange={(nextValues) => {
@@ -81,16 +95,17 @@ export function TagField({ label, options, values, onChange }: ChoicesProps) {
         </Combobox.InputGroup>
 
         <Combobox.Portal>
-          <Combobox.Positioner sideOffset={6} align="start" className="z-50">
+          <Combobox.Positioner sideOffset={6} align="start" collisionBoundary={boundary ?? undefined}
+            collisionPadding={8} sticky={false} className="z-40 data-[anchor-hidden]:hidden">
             <Combobox.Popup
-              className={`w-[var(--anchor-width)] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border p-1 shadow-lg ${isDarkMode
+              className={`max-h-[var(--available-height)] w-[var(--anchor-width)] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border p-1 shadow-lg ${isDarkMode
                 ? "border-zinc-700 bg-zinc-900 text-white"
                 : "border-zinc-200 bg-white text-black"}`}
             >
               <Combobox.Empty className={`px-3 py-3 text-sm ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
                 No more suggestions. Type to add your own.
               </Combobox.Empty>
-              <Combobox.List className="max-h-[min(20rem,var(--available-height))] overflow-y-auto overscroll-contain">
+              <Combobox.List className="max-h-[min(18rem,calc(var(--available-height)_-_10px))] overflow-y-auto overscroll-contain">
                 {(item: string) => (
                   <Combobox.Item key={item} value={item}
                     className={`cursor-pointer rounded-lg px-3 py-3 text-sm outline-none ${isDarkMode

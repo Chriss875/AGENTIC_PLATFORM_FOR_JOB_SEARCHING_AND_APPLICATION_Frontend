@@ -29,7 +29,6 @@ export default function JobPreferencesForm() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
-  const hasChanges = JSON.stringify(preferences) !== JSON.stringify(savedPreferences);
 
   useEffect(() => {
     let cancelled = false;
@@ -118,7 +117,7 @@ export default function JobPreferencesForm() {
 
   const mutedClass = isDarkMode ? "text-zinc-400" : "text-zinc-600";
   const borderClass = isDarkMode ? "border-zinc-700" : "border-zinc-300";
-  const secondaryButtonClass = `rounded-xl border px-4 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-40 ${borderClass}`;
+  const secondaryButtonClass = `inline-flex h-11 shrink-0 items-center justify-center rounded-xl border px-4 text-sm leading-5 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-40 ${borderClass}`;
 
   if (isLoading) {
     return <p role="status" className={`text-sm ${mutedClass}`}>Loading preferences…</p>;
@@ -209,7 +208,7 @@ export default function JobPreferencesForm() {
         
           <div className="flex flex-wrap gap-3">
             <button type="submit"
-              className={`rounded-xl border bg-black px-5 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-50 ${isDarkMode ? "border-zinc-500" : "border-black"}`}>
+              className={`inline-flex h-11 shrink-0 items-center justify-center rounded-xl border bg-black px-5 text-sm leading-5 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-50 ${isDarkMode ? "border-zinc-500" : "border-black"}`}>
               {isSaving ? "Saving…" : "Save preferences"}
             </button>
             <button type="button" onClick={resetChanges} className={secondaryButtonClass}>Reset changes</button>

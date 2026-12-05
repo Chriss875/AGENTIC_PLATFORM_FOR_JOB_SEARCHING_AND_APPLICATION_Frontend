@@ -1,3 +1,5 @@
+import type { JobMatchAnalysis } from "./job-match";
+
 export type Job = {
   id: string;
   title: string;
@@ -10,6 +12,7 @@ export type Job = {
   employmentType: string;
   postedAt: string;
   relevance: number;
+  matchAnalysis?: JobMatchAnalysis;
   summary: string;
   fullPosting: string;
   requirements: string[];
