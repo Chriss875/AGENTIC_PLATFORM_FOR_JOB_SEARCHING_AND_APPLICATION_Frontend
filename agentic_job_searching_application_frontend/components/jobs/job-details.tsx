@@ -73,6 +73,8 @@ export default function JobDetails({ selectedJob, jobs, onSelectJob }: Props) {
             </div>
           </div>
 
+          <hr className={`mx-5 border-0 border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-200"}`} />
+
           <div className="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <JobDescription job={selectedJob} />
 

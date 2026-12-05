@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { useDashboardPathname } from "@/hooks/use-dashboard-pathname";
 import { PanelLeft } from "lucide-react";
 import DashboardHeader from "./dashboard-header";
 import DashboardSidebar from "./dashboard-sidebar";
@@ -12,7 +12,7 @@ type Props = {
   children: ReactNode };
 
 export default function DashboardShell({ initialCollapsed, children }: Props) {
-  const pathname = usePathname();
+  const pathname = useDashboardPathname();
   const [isCollapsed, setIsCollapsed] = useState(initialCollapsed);
   const [isDarkMode, setIsDarkMode] = useState(false);
 

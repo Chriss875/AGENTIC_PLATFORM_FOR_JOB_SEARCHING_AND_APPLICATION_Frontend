@@ -1,6 +1,7 @@
 "use client";
-import { usePathname, useRouter } from "next/navigation";
-
+import { useRouter } from "next/navigation";
+import { useDashboardPathname } from "@/hooks/use-dashboard-pathname";
+import SidebarProfile from "./sidebar-profile";
 import { 
   Bookmark, 
   BriefcaseBusiness, 
@@ -15,7 +16,7 @@ const navigationItems = [
   { id: "actions", label: "Actions", icon: ListChecks },
   { id: "preferences", label: "Job Preferences Settings", icon: SlidersHorizontal },
   { id: "tracked-jobs", label: "Tracked jobs", icon: Bookmark },
-  { id: "cv", label: "CV", icon: FileText },
+  { id: "documents", label: "Documents", icon: FileText },
   { id: "inbox", label: "Inbox", icon: Inbox },
   { id: "profile", label: "Profile", icon: UserRound },
 ];
@@ -25,23 +26,33 @@ type Props = { isCollapsed: boolean; isDarkMode: boolean };
 
 export default function DashboardSidebar({ isCollapsed, isDarkMode }: Props) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = useDashboardPathname();
   return (
     <aside
       id="sidebar"
-      className={`min-h-0 overflow-hidden border-r px-2 py-8 ${isDarkMode ? "border-zinc-800" : "border-zinc-200"
+      className={`flex min-h-0 flex-col overflow-hidden border-r px-2 pt-8 pb-4 ${isDarkMode ? "border-zinc-800" : "border-zinc-200"
         }`}
     >
-      <nav aria-label="Main navigation">
+      <nav aria-label="Main navigation" className="min-h-0 flex-1 overflow-y-auto">
         <ul className="space-y-5">
           {navigationItems.map((item) => {
             const Icon = item.icon;
-            const href = 
-                 item.id === "new-jobs"
-                 ? "/new-jobs"
-                 : item.id === "actions"
-                    ? "/actions"
-                    : null;
+            const href =
+              item.id === "new-jobs"
+              ? "/new-jobs"
+              : item.id === "actions"
+              ? "/actions"
+              : item.id === "preferences"
+              ? "/job-preferences"
+              : item.id === "tracked-jobs"
+              ? "/tracked-jobs"
+              : item.id === "documents"
+              ? "/documents"
+              : item.id === "inbox"
+              ? "/inbox"
+              : item.id === "profile"
+              ? "/profile"
+              : null;
             const isActive =
                  href !== null &&
                  (pathname === href || pathname.startsWith(`${href}/`));
@@ -79,7 +90,7 @@ export default function DashboardSidebar({ isCollapsed, isDarkMode }: Props) {
           })}
         </ul>
       </nav>
-
+      <SidebarProfile isCollapsed={isCollapsed} isDarkMode={isDarkMode} />
     </aside>
   );
 }

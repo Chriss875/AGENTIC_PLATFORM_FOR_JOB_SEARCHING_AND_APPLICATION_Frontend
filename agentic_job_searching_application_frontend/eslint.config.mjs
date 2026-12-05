@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Unmodified, licensed third-party PDF renderer assets.
+    "public/vendor/**",
   ]),
 ]);
 

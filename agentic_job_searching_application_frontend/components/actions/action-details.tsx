@@ -27,6 +27,7 @@ export default function ActionDetails({
     onWithdraw,
 }: ActionDetailsProps){
     const isDarkMode = useDashboardTheme();
+    
     const withdrawDialogRef = useRef<HTMLDialogElement>(null);
 
     const borderColor= isDarkMode

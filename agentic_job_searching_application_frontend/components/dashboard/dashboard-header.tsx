@@ -1,13 +1,31 @@
 "use client";
 
 import { Bell, Sun, Moon, Zap } from "lucide-react";
-import { usePathname } from "next/navigation";
-type Props = { isDarkMode: boolean; onToggleTheme: () => void; credits?: number };
+import { useDashboardPathname } from "@/hooks/use-dashboard-pathname";
+
+type Props = { 
+  isDarkMode: boolean; 
+  onToggleTheme: () => void; credits?: number };
+
 export default function DashboardHeader({ isDarkMode, onToggleTheme, credits = 0 }: Props) {
-  const pathname = usePathname();
-  const title = pathname === "/actions" || pathname.startsWith("/actions/")
-    ? "Actions"
-    : "New Jobs";
+  const pathname = useDashboardPathname();
+  const title =
+    pathname === "/profile" || pathname.startsWith("/profile/")
+      ? "Profile"
+      : pathname === "/inbox" || pathname.startsWith("/inbox/")
+      ? "Inbox"
+      : pathname === "/documents" || pathname.startsWith("/documents/")
+      ? "Documents"
+      : pathname === "/tracked-jobs" || pathname.startsWith("/tracked-jobs/")
+      ? "Tracked Jobs"
+      : pathname === "/job-preferences" ||
+    pathname.startsWith("/job-preferences/")
+     ? "Job Preference Settings"
+     : pathname === "/actions" ||
+        pathname.startsWith("/actions/")
+      ? "Actions"
+      : "New Jobs";
+
   return (
     <header className="flex items-center justify-between gap-4 border-b border-zinc-200 px-6">
       <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.04em]">
