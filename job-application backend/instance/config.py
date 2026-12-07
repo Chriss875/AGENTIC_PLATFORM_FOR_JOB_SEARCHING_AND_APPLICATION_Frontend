@@ -1,0 +1,1 @@
+DATABASE_URL = "postgresql://apple@localhost:5432/agentic_job_application"
