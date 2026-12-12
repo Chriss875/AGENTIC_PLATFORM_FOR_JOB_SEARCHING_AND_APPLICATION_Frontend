@@ -127,7 +127,7 @@ CHOICES = {
                      ("tanzania", "Anywhere in Tanzania"), ("east_africa", "East Africa"),
                      ("anywhere", "Anywhere")),
     "applyMode": _c(("notify_only", "Only notify me"),
-                    ("ask_whatsapp", "Ask me on WhatsApp, then apply"),
+                    ("ask_whatsapp", "Send me a WhatsApp message with an Apply button"),
                     ("auto_strong", "Apply automatically to strong matches, tell me after")),
     "alertTiming": _c(("instant", "Instantly"), ("morning", "Morning digest (07:00)"),
                       ("evening", "Evening digest (18:00)")),
