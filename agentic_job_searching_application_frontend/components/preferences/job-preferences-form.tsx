@@ -13,6 +13,7 @@ import {
 } from "@/lib/job-preferences-storage";
 
 import RolePreferences from "./role-preference";
+import PreferencesSkeleton from "./preferences-skeleton";
 import PreferenceCard from "./preference-card";
 import EmployerPreferences from "./employer-preferences";
 import LocationPreferences from "./location-preferences";
@@ -128,9 +129,7 @@ export default function JobPreferencesForm() {
   const borderClass = isDarkMode ? "border-zinc-700" : "border-zinc-300";
   const secondaryButtonClass = `inline-flex h-11 shrink-0 items-center justify-center rounded-xl border px-4 text-sm leading-5 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-40 ${borderClass}`;
 
-  if (isLoading) {
-    return <p role="status" className={`text-sm ${mutedClass}`}>Loading preferences…</p>;
-  }
+  if (isLoading) return <PreferencesSkeleton />;
 
   // Never show an empty, savable form when loading failed: saving it would
   // overwrite the user's real preferences with blanks.
