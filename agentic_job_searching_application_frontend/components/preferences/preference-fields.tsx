@@ -21,6 +21,9 @@ type ChoicesProps = {
   onChange: (values: string[]) => void;
 };
 
+// Space (px) kept free below a field so its suggestion list can open downward.
+const LIST_SPACE = 340;
+
 type TagFieldProps = ChoicesProps & {
   /** Extra search words per option, such as Swahili names. */
   aliases?: Record<string, string[]>;
@@ -49,9 +52,14 @@ export function TagField({ label, options, values, onChange, aliases }: TagField
     : label === "Role titles" ? "Enter a job title..."
     : `Enter ${label.toLowerCase()}...`;
 
+  const openedAt = useRef(0);
+
   useEffect(() => {
     if (!open || !boundary) return;
-    const closeOnPageScroll = () => setOpen(false);
+    const closeOnPageScroll = () => {
+      // Ignore the scroll we trigger ourselves to make room below the field.
+      if (Date.now() - openedAt.current > 400) setOpen(false);
+    };
     // Listen only to the page itself; scrolling suggestions must stay possible.
     boundary.addEventListener("scroll", closeOnPageScroll, { passive: true });
     return () => boundary.removeEventListener("scroll", closeOnPageScroll);
@@ -70,7 +78,16 @@ export function TagField({ label, options, values, onChange, aliases }: TagField
         onInputValueChange={setDraft}
         open={open}
         onOpenChange={(nextOpen) => {
-          if (nextOpen) setBoundary(fieldRef.current?.closest("[data-dashboard-scroll]") ?? null);
+          if (nextOpen) {
+            const scroller = fieldRef.current?.closest("[data-dashboard-scroll]") ?? null;
+            setBoundary(scroller);
+            // The list always opens downward, so make sure there is room for it.
+            if (scroller && fieldRef.current) {
+              const room = scroller.getBoundingClientRect().bottom - fieldRef.current.getBoundingClientRect().bottom;
+              if (room < LIST_SPACE) scroller.scrollBy({ top: LIST_SPACE - room });
+            }
+            openedAt.current = Date.now();
+          }
           setOpen(nextOpen);
         }}
         openOnInputClick
@@ -119,17 +136,17 @@ export function TagField({ label, options, values, onChange, aliases }: TagField
         </Combobox.InputGroup>
 
         <Combobox.Portal>
-          <Combobox.Positioner sideOffset={6} align="start" collisionBoundary={boundary ?? undefined}
+          <Combobox.Positioner side="bottom" collisionAvoidance={{ side: "none", align: "shift" }} sideOffset={6} align="start" collisionBoundary={boundary ?? undefined}
             collisionPadding={8} sticky={false} className="z-40 data-[anchor-hidden]:hidden">
             <Combobox.Popup
-              className={`max-h-[var(--available-height)] w-[var(--anchor-width)] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border p-1 shadow-lg ${isDarkMode
+              className={`w-[var(--anchor-width)] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border p-1 shadow-lg ${isDarkMode
                 ? "border-zinc-700 bg-zinc-900 text-white"
                 : "border-zinc-200 bg-white text-black"}`}
             >
-              <Combobox.Empty className={`px-3 py-3 text-sm ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
+              <Combobox.Empty className={`px-3 py-3 text-sm empty:hidden ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
                 Can’t find yours? Type it and press Enter to add it.
               </Combobox.Empty>
-              <Combobox.List className="max-h-[min(18rem,calc(var(--available-height)_-_10px))] overflow-y-auto overscroll-contain">
+              <Combobox.List className="max-h-72 overflow-y-auto overscroll-contain">
                 {(item: string) => (
                   <Combobox.Item key={item} value={item}
                     className={`cursor-pointer rounded-lg px-3 py-3 text-sm outline-none ${isDarkMode
