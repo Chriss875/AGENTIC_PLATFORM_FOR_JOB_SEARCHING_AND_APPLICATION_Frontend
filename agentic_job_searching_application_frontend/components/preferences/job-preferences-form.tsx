@@ -16,7 +16,6 @@ import RolePreferences from "./role-preference";
 import PreferenceCard from "./preference-card";
 import EmployerPreferences from "./employer-preferences";
 import LocationPreferences from "./location-preferences";
-import PayPreferences from "./pay-preferences";
 import AgentPreferences from "./agent-preferences";
 import { usePreferenceInputClass } from "./preference-fields";
 
@@ -141,7 +140,6 @@ export default function JobPreferencesForm() {
 
           <EmployerPreferences preferences={preferences} options={options} onChange={updatePreference} />
           <LocationPreferences preferences={preferences} options={options} onChange={updatePreference} />
-          <PayPreferences preferences={preferences} options={options} onChange={updatePreference} />
           <AgentPreferences preferences={preferences} options={options} onChange={updatePreference} />
         </div>
 

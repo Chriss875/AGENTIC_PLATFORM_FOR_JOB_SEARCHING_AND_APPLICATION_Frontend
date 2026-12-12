@@ -3,7 +3,7 @@
 import type { JobPreferences, UpdatePreference } from "@/types/job-preferences";
 import type { PreferenceOptions } from "@/lib/job-preferences-storage";
 import PreferenceCard from "./preference-card";
-import { CheckboxGroup, RadioGroup, TagField, usePreferenceInputClass } from "./preference-fields";
+import { CheckboxGroup, TagField, usePreferenceInputClass } from "./preference-fields";
 
 export default function EmployerPreferences({ preferences, options, onChange }: {
   preferences: JobPreferences;
@@ -23,9 +23,6 @@ export default function EmployerPreferences({ preferences, options, onChange }: 
           values={preferences.targetCompanies} onChange={(values) => onChange("targetCompanies", values)} />
         <TagField label="Companies to avoid" options={options.targetCompanies}
           values={preferences.avoidCompanies} onChange={(values) => onChange("avoidCompanies", values)} />
-        <RadioGroup label="Recruitment agencies and jobs that hide the employer"
-          options={options.choices.agencyPolicy} value={preferences.agencyPolicy}
-          onChange={(value) => onChange("agencyPolicy", value)} />
         <div>
           <label htmlFor="sector-notes" className="text-sm font-medium">Notes on sectors</label>
           <textarea id="sector-notes" rows={3} value={preferences.sectorNotes}

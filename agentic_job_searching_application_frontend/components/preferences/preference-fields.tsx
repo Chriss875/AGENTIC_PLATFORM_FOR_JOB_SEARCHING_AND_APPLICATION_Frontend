@@ -166,9 +166,6 @@ export function TagField({ label, options, values, onChange, aliases }: TagField
           </Combobox.Positioner>
         </Combobox.Portal>
       </Combobox.Root>
-      <p className={`mt-2 text-sm ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
-        Not on the list? Type it and press Enter to add your own.
-      </p>
     </div>
   );
 }
