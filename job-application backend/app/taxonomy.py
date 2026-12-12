@@ -27,7 +27,6 @@ OPTIONS = {
         "NGO / Development", "Media & Advertising", "Legal & Professional Services",
         "Automotive", "Security Services",
     ],
-    "targetCompanies": ["NMB Bank", "CRDB Bank", "NBC Bank", "Vodacom", "Airtel", "Dangote"],
     "locations": [
         "Anywhere in Tanzania", "Dar es Salaam", "Arusha", "Dodoma", "Mwanza", "Mbeya", "Morogoro",
         "Kilimanjaro", "Tanga", "Pwani (Coast)", "Geita", "Shinyanga", "Mara", "Kagera", "Kigoma",
@@ -140,3 +139,113 @@ CHOICES = {
     },
 }
 OPTIONS["choices"] = CHOICES
+
+
+# Well-known employers in Tanzania, grouped by sector. This is a starting list:
+# users can type any company that is missing, and those entries are recorded in
+# custom_options so we can review and add the common ones.
+COMPANIES_BY_SECTOR = {
+    "Banks & finance": [
+        "CRDB Bank", "NMB Bank", "NBC Bank", "Stanbic Bank Tanzania", "Standard Chartered Tanzania",
+        "Absa Bank Tanzania", "Equity Bank Tanzania", "KCB Bank Tanzania", "I&M Bank Tanzania",
+        "Exim Bank Tanzania", "DCB Commercial Bank", "Azania Bank", "Akiba Commercial Bank",
+        "Mwalimu Commercial Bank", "Mkombozi Commercial Bank", "Citibank Tanzania",
+        "Diamond Trust Bank (DTB)", "NCBA Bank Tanzania", "Bank of Africa Tanzania",
+        "Access Bank Tanzania", "Habib African Bank", "Amana Bank", "China Dasheng Bank",
+        "Maendeleo Bank", "Tanzania Postal Bank (TPB)", "Tanzania Commercial Bank (TCB)",
+        "Tanzania Agricultural Development Bank (TADB)", "Tanzania Investment Bank",
+        "Bank of Tanzania", "Letshego Tanzania", "FINCA Tanzania", "VisionFund Tanzania",
+        "BRAC Tanzania Finance", "PRIDE Tanzania", "Selcom",
+    ],
+    "Insurance & pensions": [
+        "NIC Insurance", "Jubilee Insurance", "Sanlam Tanzania", "Britam Tanzania",
+        "Alliance Insurance", "Strategis Insurance", "Heritage Insurance", "Old Mutual Tanzania",
+        "Milembe Insurance", "National Health Insurance Fund (NHIF)",
+        "National Social Security Fund (NSSF)", "PSSSF", "Workers Compensation Fund (WCF)",
+    ],
+    "Telecom & media": [
+        "Vodacom Tanzania", "Airtel Tanzania", "Yas Tanzania", "Halotel", "TTCL",
+        "Zantel", "Azam Media", "StarTimes Tanzania", "MultiChoice Tanzania (DStv)",
+        "Mwananchi Communications (MCL)", "IPP Media", "Clouds Media Group",
+        "Tanzania Broadcasting Corporation (TBC)", "Global Publishers",
+    ],
+    "Mining": [
+        "Barrick (North Mara & Bulyanhulu)", "AngloGold Ashanti (Geita Gold Mine)",
+        "Perseus Mining Tanzania", "Shanta Gold", "Buckreef Gold", "Williamson Diamonds",
+        "TanzaniteOne", "Twiga Minerals", "Lifezone Metals (Kabanga Nickel)", "STAMICO",
+        "Fema Mining & Drilling", "Geological Survey of Tanzania (GST)",
+    ],
+    "Energy & oil and gas": [
+        "TANESCO", "TPDC", "Puma Energy Tanzania", "Oryx Energies", "TotalEnergies Tanzania",
+        "Camel Oil", "GBP Tanzania", "Lake Oil", "Equinor Tanzania", "Songas", "Symbion Power",
+        "Rural Energy Agency (REA)", "EWURA",
+    ],
+    "Manufacturing & FMCG": [
+        "Tanzania Breweries (TBL Group)", "Serengeti Breweries", "Coca-Cola Kwanza",
+        "Bonite Bottlers (Pepsi)", "Bakhresa Group (Azam)", "Dangote Cement Tanzania",
+        "Twiga Cement", "Tanga Cement (Simba)", "Kilombero Sugar (Illovo)", "Kagera Sugar",
+        "Mtibwa Sugar", "TPC Limited", "MeTL Group", "A-One Products & Bottlers",
+        "Mount Meru Millers", "Tanzania Cigarette Company", "Unilever Tanzania",
+        "Darsh Industries", "Kioo Limited", "Alaf Limited", "Tanzania Distilleries",
+        "Murzah Wire Products", "NIDA Textile", "Sunflag Tanzania", "21st Century Food & Packaging",
+        "Bidco Tanzania", "Unga Limited", "Diageo Tanzania",
+    ],
+    "Retail, distribution & automotive": [
+        "Shoppers Plaza", "Village Supermarket", "Imalaseko Supermarket", "CFAO Motors (Toyota Tanzania)",
+        "Motormart", "Export Trading Group (ETG)", "Olam Tanzania", "Yara Tanzania",
+        "Amiran Tanzania", "Silverlands Tanzania",
+    ],
+    "Aviation, transport & logistics": [
+        "Air Tanzania", "Precision Air", "Coastal Aviation", "Auric Air", "Tanzania Railways (TRC)",
+        "TAZARA", "Tanzania Ports Authority (TPA)", "Tanzania Airports Authority (TAA)",
+        "Tanzania Civil Aviation Authority (TCAA)", "UDA Rapid Transit (UDART)", "DART Dar es Salaam",
+        "Azam Marine", "DHL Tanzania", "Swissport Tanzania", "G4S Tanzania",
+    ],
+    "Hotels & tourism": [
+        "Serena Hotels", "Hyatt Regency Dar es Salaam", "Melia Zanzibar", "Gran Melia Arusha",
+        "Four Seasons Safari Lodge Serengeti", "&Beyond", "Singita Grumeti", "Mount Meru Hotel",
+        "Sea Cliff Hotel", "Tanzania Tourist Board", "TANAPA", "Ngorongoro Conservation Area Authority",
+        "Tanzania Wildlife Management Authority (TAWA)",
+    ],
+    "Government & regulators": [
+        "Tanzania Revenue Authority (TRA)", "TCRA", "TANROADS", "TARURA", "DAWASA", "DAWASCO",
+        "Tanzania Buildings Agency (TBA)", "Tanzania Bureau of Standards (TBS)",
+        "Tanzania Medicines and Medical Devices Authority (TMDA)", "Medical Stores Department (MSD)",
+        "National Bureau of Statistics (NBS)", "TASAF", "COSTECH", "BRELA", "Tanzania Investment Centre (TIC)",
+        "Dar es Salaam Stock Exchange (DSE)", "Capital Markets and Securities Authority (CMSA)",
+        "e-Government Authority (eGA)", "Tanzania Meteorological Authority (TMA)",
+        "Tanzania Forest Services (TFS)", "Public Service Recruitment Secretariat (Ajira)",
+        "Ministry of Health", "Ministry of Education", "Ministry of Finance", "Ministry of Water",
+        "Local Government Authorities (Councils)", "East African Community (EAC)",
+    ],
+    "Universities & colleges": [
+        "University of Dar es Salaam (UDSM)", "University of Dodoma (UDOM)", "Sokoine University of Agriculture (SUA)",
+        "Muhimbili University (MUHAS)", "Ardhi University", "Open University of Tanzania (OUT)",
+        "Mzumbe University", "Nelson Mandela African Institution (NM-AIST)", "St. Augustine University (SAUT)",
+        "Tumaini University", "Dar es Salaam Institute of Technology (DIT)", "Institute of Finance Management (IFM)",
+        "College of Business Education (CBE)", "Dar es Salaam University College of Education (DUCE)",
+        "Aga Khan University",
+    ],
+    "Hospitals & health": [
+        "Muhimbili National Hospital", "Benjamin Mkapa Hospital", "Bugando Medical Centre",
+        "KCMC (Kilimanjaro Christian Medical Centre)", "Aga Khan Hospital", "Hindu Mandal Hospital",
+        "Regency Medical Centre", "Shifaa Pan African Hospital", "Muhimbili Orthopaedic Institute (MOI)",
+        "Ocean Road Cancer Institute", "Jakaya Kikwete Cardiac Institute (JKCI)", "Ifakara Health Institute",
+        "Emerging Health Initiatives (EHI)",
+    ],
+    "UN, NGOs & development": [
+        "UNICEF Tanzania", "UNDP Tanzania", "UNFPA", "WHO Tanzania", "World Bank", "World Food Programme (WFP)",
+        "FAO Tanzania", "UNHCR", "UN Women", "IOM", "ILO", "USAID", "FHI 360", "PATH", "Jhpiego", "Pact",
+        "Plan International", "Save the Children", "World Vision Tanzania", "CARE International", "Oxfam",
+        "ActionAid", "Concern Worldwide", "Population Services International (PSI)", "Pathfinder International",
+        "Amref Health Africa", "EGPAF", "CDC Tanzania", "Aga Khan Foundation", "BRAC", "TechnoServe",
+        "One Acre Fund", "Catholic Relief Services (CRS)", "GIZ Tanzania", "JICA", "SNV", "VSO",
+        "EngenderHealth", "IntraHealth", "MSI Tanzania", "Tanzania Red Cross Society",
+        "African Development Bank", "ECSA Health Community",
+    ],
+    "Consulting & professional services": [
+        "Deloitte Tanzania", "PwC Tanzania", "KPMG Tanzania", "EY Tanzania", "BDO East Africa",
+    ],
+}
+
+OPTIONS["targetCompanies"] = [c for group in COMPANIES_BY_SECTOR.values() for c in group]

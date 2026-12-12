@@ -48,9 +48,9 @@ export function TagField({ label, options, values, onChange, aliases }: TagField
       || (aliases?.[item] ?? []).some((alias) => alias.toLowerCase().includes(query.toLowerCase()))),
   );
   const placeholder = values.length > 0 ? "Add more…"
+    : label === "Role titles" ? "Select or type a job title..."
     : label === "Areas" ? "Select or type your own function..."
-    : label === "Role titles" ? "Enter a job title..."
-    : `Enter ${label.toLowerCase()}...`;
+    : `Select or type ${label.toLowerCase()}...`;
 
   const openedAt = useRef(0);
 
@@ -153,15 +153,22 @@ export function TagField({ label, options, values, onChange, aliases }: TagField
                       ? "data-[highlighted]:bg-zinc-800"
                       : "data-[highlighted]:bg-zinc-100"}`}
                   >
-                    {isNewValue && item === query ? `Add “${item}”` : item}
+                    {isNewValue && item === query
+                      ? <span className="font-medium">+ Add “{item}”</span> : item}
                   </Combobox.Item>
                 )}
               </Combobox.List>
+              <p className={`mt-1 border-t px-3 py-2 text-xs ${isDarkMode
+                ? "border-zinc-800 text-zinc-400" : "border-zinc-200 text-zinc-500"}`}>
+                Not listed? Type it above and press Enter.
+              </p>
             </Combobox.Popup>
           </Combobox.Positioner>
         </Combobox.Portal>
       </Combobox.Root>
-
+      <p className={`mt-2 text-sm ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
+        Not on the list? Type it and press Enter to add your own.
+      </p>
     </div>
   );
 }
