@@ -224,12 +224,16 @@ export function SelectField({ label, options, value, onChange, hint }: {
   return (
     <div>
       <label htmlFor={id} className="text-sm font-medium">{label}</label>
-      <select id={id} value={value} onChange={(event) => onChange(event.target.value)}
-        className={`mt-2 ${inputClass}`}>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>{option.label}</option>
-        ))}
-      </select>
+      <div className="relative mt-2">
+        <select id={id} value={value} onChange={(event) => onChange(event.target.value)}
+          className={`appearance-none pr-11 ${inputClass}`}>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
+        </select>
+        <ChevronDown size={16} aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2" />
+      </div>
       {hint && <p className="mt-2 text-sm text-zinc-500">{hint}</p>}
     </div>
   );
