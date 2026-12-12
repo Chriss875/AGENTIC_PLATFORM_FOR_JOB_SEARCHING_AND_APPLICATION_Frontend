@@ -112,9 +112,20 @@ def _c(*pairs):
 # Fixed choices for checkboxes, radios and selects. Single choices store "value".
 CHOICES = {
     "employerTypes": [
-        "Private company (local)", "Multinational", "Government (Public Service)",
-        "Parastatal / Public institution", "NGO / INGO", "UN & regional bodies (EAC, WHO, UNFPA)",
-        "Faith-based / Mission", "University / Academic", "Startup",
+        # Private sector
+        "Local private company or SME",
+        "Large corporate or multinational",
+        "Startup or tech company",
+        "Cooperative, SACCOS or union",
+        # Public sector
+        "Government: ministries, councils and agencies (Ajira / Public Service)",
+        "Parastatal or public authority (TANESCO, TRA, TPA, TANROADS)",
+        "Public university, college or research institute",
+        # Non-profit and international
+        "Local NGO or community organisation",
+        "International NGO (World Vision, Save the Children, Amref)",
+        "UN agency, embassy or donor (UN, World Bank, USAID)",
+        "Regional or intergovernmental body (EAC, ECSA-HC, African Union)",
     ],
     "dealbreakers": [
         "Commission-only pay", "Requires own vehicle", "Night shifts",
