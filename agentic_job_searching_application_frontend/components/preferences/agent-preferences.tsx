@@ -32,8 +32,6 @@ export default function AgentPreferences({ preferences, options, onChange }: {
           value={String(preferences.weeklyCap)} onChange={(value) => onChange("weeklyCap", Number(value))} />
         <SelectField label="WhatsApp alerts" options={choices.alertTiming}
           value={preferences.alertTiming} onChange={(value) => onChange("alertTiming", value)} />
-        <SelectField label="Message language" options={choices.language}
-          value={preferences.language} onChange={(value) => onChange("language", value)} />
         <div>
           <p className="text-sm font-medium">Quiet hours (no messages)</p>
           <div className="mt-2 flex items-center gap-3">

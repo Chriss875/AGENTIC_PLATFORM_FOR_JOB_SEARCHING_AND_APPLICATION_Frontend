@@ -84,6 +84,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: { "Content-Type": "application/json", "X-User-Id": USER_ID },
+  }).catch(() => {
+    throw new Error("the server could not be reached");
   });
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {

@@ -10,7 +10,7 @@ LIST_FIELDS = ["areas", "roleTitles", "levels", "employmentTypes", "industries",
                "targetCompanies", "locations", "workModes", "employerTypes",
                "avoidCompanies", "dealbreakers"]
 # Fields where a typed value outside OPTIONS is recorded as a custom option.
-TAG_FIELDS = ["areas", "roleTitles", "industries", "targetCompanies", "locations"]
+TAG_FIELDS = ["areas", "roleTitles", "industries", "targetCompanies", "avoidCompanies", "locations"]
 
 # Single-value settings and their defaults; each has an allowed-value check in validate().
 DEFAULTS = {
@@ -167,7 +167,8 @@ def save_preferences():
 
     # Record newly typed values that are not in our suggestion lists.
     for field in TAG_FIELDS:
-        known = {o.lower() for o in OPTIONS[field]}
+        # "Companies to avoid" suggests the same companies as "Target companies".
+        known = {o.lower() for o in OPTIONS.get(field, OPTIONS["targetCompanies"])}
         before = {v.lower() for v in old.get(field, [])}
         for value in data[field]:
             key = value.lower()

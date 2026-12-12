@@ -31,6 +31,8 @@ export default function JobPreferencesForm() {
   const [preferences, setPreferences] = useState<JobPreferences>(createEmptyPreferences);
   const [savedPreferences, setSavedPreferences] = useState<JobPreferences>(createEmptyPreferences);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -47,15 +49,13 @@ export default function JobPreferencesForm() {
         setOptions(suggestions);
       })
       .catch(() => {
-        if (!cancelled) {
-          setError("Could not reach the server. Check that the backend is running, then refresh the page.");
-        }
+        if (!cancelled) setLoadFailed(true);
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
       });
     return () => { cancelled = true; };
-  }, []);
+  }, [loadAttempt]);
 
   function updatePreference<K extends keyof JobPreferences>(
     field: K, value: JobPreferences[K],
@@ -130,6 +130,25 @@ export default function JobPreferencesForm() {
 
   if (isLoading) {
     return <p role="status" className={`text-sm ${mutedClass}`}>Loading preferences…</p>;
+  }
+
+  // Never show an empty, savable form when loading failed: saving it would
+  // overwrite the user's real preferences with blanks.
+  if (loadFailed) {
+    return (
+      <div role="alert" className="max-w-3xl space-y-4">
+        <p className={`text-sm ${isDarkMode ? "text-red-400" : "text-red-600"}`}>
+          We couldn’t load your preferences because the server isn’t reachable.
+          Your saved preferences are safe.
+        </p>
+        <button type="button" onClick={() => {
+            setLoadFailed(false);
+            setIsLoading(true);
+            setLoadAttempt((attempt) => attempt + 1);
+          }}
+          className={secondaryButtonClass}>Try again</button>
+      </div>
+    );
   }
 
   return (
