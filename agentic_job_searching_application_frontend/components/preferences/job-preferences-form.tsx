@@ -5,13 +5,20 @@ import { useDashboardTheme } from "@/components/dashboard/dashboard-theme";
 import type { JobPreferences, PreferenceProject } from "@/types/job-preferences";
 import {
   createEmptyPreferences,
+  emptyOptions,
   loadJobPreferences,
+  loadPreferenceOptions,
   saveJobPreferences,
+  type PreferenceOptions,
 } from "@/lib/job-preferences-storage";
 
 import RolePreferences from "./role-preference";
 import PreferenceCard from "./preference-card";
-import { CheckboxGroup, TagField, usePreferenceInputClass } from "./preference-fields";
+import EmployerPreferences from "./employer-preferences";
+import LocationPreferences from "./location-preferences";
+import PayPreferences from "./pay-preferences";
+import AgentPreferences from "./agent-preferences";
+import { usePreferenceInputClass } from "./preference-fields";
 
 const projectFields = [
   { key: "name", label: "Project name", placeholder: "For example, Scholarship portal" },
@@ -29,18 +36,20 @@ export default function JobPreferencesForm() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
+  const [options, setOptions] = useState<PreferenceOptions>(emptyOptions);
 
   useEffect(() => {
     let cancelled = false;
-    loadJobPreferences()
-      .then((saved) => {
+    Promise.all([loadJobPreferences(), loadPreferenceOptions()])
+      .then(([saved, suggestions]) => {
         if (cancelled) return;
         setPreferences(saved);
         setSavedPreferences(saved);
+        setOptions(suggestions);
       })
       .catch(() => {
         if (!cancelled) {
-          setError("Saved preferences could not be loaded. You can enter them again and try saving.");
+          setError("Could not reach the server. Check that the backend is running, then refresh the page.");
         }
       })
       .finally(() => {
@@ -98,11 +107,12 @@ export default function JobPreferencesForm() {
 
     setIsSaving(true);
     try {
-      await saveJobPreferences(preferences);
-      setSavedPreferences(preferences);
-      setMessage("Preferences saved in this browser.");
-    } catch {
-      setError("Preferences could not be saved in this browser. Your changes are still here; please try again.");
+      const saved = await saveJobPreferences(preferences);
+      setPreferences(saved);
+      setSavedPreferences(saved);
+      setMessage("Preferences saved.");
+    } catch (caught) {
+      setError(`Preferences could not be saved${caught instanceof Error ? `: ${caught.message}` : ""}. Your changes are still here; please try again.`);
     } finally {
       setIsSaving(false);
     }
@@ -127,36 +137,12 @@ export default function JobPreferencesForm() {
     <form onSubmit={handleSubmit} className="w-full max-w-3xl pb-8" aria-label="Job preferences">
       <fieldset disabled={isSaving} className="min-w-0 space-y-6">
         <div key={revision} className="space-y-6">
-          <RolePreferences preferences={preferences} onChange={updatePreference} />
+          <RolePreferences preferences={preferences} options={options} onChange={updatePreference} />
 
-          <PreferenceCard labelledBy="company-heading">
-            <h2 id="company-heading" className="text-xl font-medium">Company</h2>
-            <div className="mt-5 space-y-6">
-              <TagField label="Industries"
-                options={["Technology", "Financial services", "Healthcare", "Education", "Telecommunications"]}
-                values={preferences.industries} onChange={(values) => updatePreference("industries", values)} />
-              <TagField label="Target companies" options={["NMB Bank", "CRDB Bank", "Vodacom"]}
-                values={preferences.targetCompanies} onChange={(values) => updatePreference("targetCompanies", values)} />
-              <div>
-                <label htmlFor="sector-notes" className="text-sm font-medium">Notes on sectors</label>
-                <textarea id="sector-notes" rows={3} value={preferences.sectorNotes}
-                  onChange={(event) => updatePreference("sectorNotes", event.target.value)}
-                  placeholder="Add details about the sectors you prefer."
-                  className={`mt-2 resize-y ${inputClass}`} />
-              </div>
-            </div>
-          </PreferenceCard>
-
-          <PreferenceCard labelledBy="location-heading">
-            <h2 id="location-heading" className="text-xl font-medium">Location</h2>
-            <div className="mt-5 space-y-6">
-              <TagField label="Locations"
-                options={["Dar es Salaam, Tanzania", "Dodoma, Tanzania", "Arusha, Tanzania", "Nairobi, Kenya"]}
-                values={preferences.locations} onChange={(values) => updatePreference("locations", values)} />
-              <CheckboxGroup label="Work modes" options={["Remote", "Hybrid", "On-site"]}
-                values={preferences.workModes} onChange={(values) => updatePreference("workModes", values)} />
-            </div>
-          </PreferenceCard>
+          <EmployerPreferences preferences={preferences} options={options} onChange={updatePreference} />
+          <LocationPreferences preferences={preferences} options={options} onChange={updatePreference} />
+          <PayPreferences preferences={preferences} options={options} onChange={updatePreference} />
+          <AgentPreferences preferences={preferences} options={options} onChange={updatePreference} />
         </div>
 
         <PreferenceCard labelledBy="projects-heading">

@@ -21,7 +21,12 @@ type ChoicesProps = {
   onChange: (values: string[]) => void;
 };
 
-export function TagField({ label, options, values, onChange }: ChoicesProps) {
+type TagFieldProps = ChoicesProps & {
+  /** Extra search words per option, such as Swahili names. */
+  aliases?: Record<string, string[]>;
+};
+
+export function TagField({ label, options, values, onChange, aliases }: TagFieldProps) {
   const id = useId();
   const [draft, setDraft] = useState("");
   const [open, setOpen] = useState(false);
@@ -36,9 +41,11 @@ export function TagField({ label, options, values, onChange }: ChoicesProps) {
   const items = isNewValue ? [...allOptions, query] : allOptions;
   const filteredItems = items.filter((item) =>
     !values.some((value) => value.toLowerCase() === item.toLowerCase())
-    && item.toLowerCase().includes(query.toLowerCase()),
+    && (item.toLowerCase().includes(query.toLowerCase())
+      || (aliases?.[item] ?? []).some((alias) => alias.toLowerCase().includes(query.toLowerCase()))),
   );
-  const placeholder = label === "Areas" ? "Enter a function..."
+  const placeholder = values.length > 0 ? "Add more…"
+    : label === "Areas" ? "Select or type your own function..."
     : label === "Role titles" ? "Enter a job title..."
     : `Enter ${label.toLowerCase()}...`;
 
@@ -75,20 +82,37 @@ export function TagField({ label, options, values, onChange }: ChoicesProps) {
         }}
       >
         <Combobox.InputGroup
-          className={`mt-2 flex min-h-12 items-center rounded-xl border px-3 focus-within:ring-1 ${isDarkMode
+          className={`mt-2 flex min-h-12 flex-wrap items-center gap-2 rounded-xl border px-3 py-2 focus-within:ring-1 ${isDarkMode
             ? "border-zinc-700 bg-zinc-900 focus-within:border-zinc-400 focus-within:ring-zinc-400"
             : "border-zinc-300 bg-white focus-within:border-stone-400 focus-within:ring-stone-400"}`}
         >
+          {values.map((value) => (
+            <span key={value} className={`flex max-w-full items-center gap-1 rounded-full py-1 pr-1 pl-3 text-sm ${isDarkMode ? "bg-zinc-800" : "bg-zinc-100"}`}>
+              <span className="min-w-0 break-words">{value}</span>
+              <button type="button" onClick={() => onChange(values.filter((item) => item !== value))}
+                aria-label={`Remove ${value} from ${label}`}
+                className="flex size-6 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-blue-600">
+                <X size={14} aria-hidden="true" />
+              </button>
+            </span>
+          ))}
           <Combobox.Input
             id={id}
+            onKeyDown={(event) => {
+              // With the list closed, Escape would clear every selected tag; keep them.
+              if (event.key === "Escape" && !open) event.preventBaseUIHandler();
+              if (event.key === "Backspace" && draft === "" && values.length > 0) {
+                onChange(values.slice(0, -1));
+              }
+            }}
             placeholder={placeholder}
-            className={`min-w-0 flex-1 bg-transparent py-3 text-sm outline-none ${isDarkMode
+            className={`min-w-[7rem] flex-1 bg-transparent py-1.5 text-sm outline-none ${isDarkMode
               ? "text-white caret-white placeholder:text-zinc-400"
               : "text-black caret-black placeholder:text-zinc-500"}`}
           />
           <Combobox.Trigger
             aria-label={`Show ${label.toLowerCase()}`}
-            className="ml-2 flex size-8 shrink-0 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-blue-600"
+            className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-blue-600"
           >
             <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`} />
           </Combobox.Trigger>
@@ -103,7 +127,7 @@ export function TagField({ label, options, values, onChange }: ChoicesProps) {
                 : "border-zinc-200 bg-white text-black"}`}
             >
               <Combobox.Empty className={`px-3 py-3 text-sm ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
-                No more suggestions. Type to add your own.
+                Can’t find yours? Type it and press Enter to add it.
               </Combobox.Empty>
               <Combobox.List className="max-h-[min(18rem,calc(var(--available-height)_-_10px))] overflow-y-auto overscroll-contain">
                 {(item: string) => (
@@ -121,20 +145,6 @@ export function TagField({ label, options, values, onChange }: ChoicesProps) {
         </Combobox.Portal>
       </Combobox.Root>
 
-      {values.length > 0 && (
-        <ul aria-label={`Selected ${label.toLowerCase()}`} className="mt-3 flex flex-wrap gap-2">
-          {values.map((value) => (
-            <li key={value} className={`flex max-w-full items-center gap-2 rounded-full px-3 py-1 text-sm ${isDarkMode ? "bg-zinc-800" : "bg-zinc-100"}`}>
-              <span className="min-w-0 break-words">{value}</span>
-              <button type="button" onClick={() => onChange(values.filter((item) => item !== value))}
-                aria-label={`Remove ${value} from ${label}`}
-                className="flex size-6 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-blue-600">
-                <X size={14} aria-hidden="true" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
@@ -155,5 +165,69 @@ export function CheckboxGroup({ label, options, values, onChange }: ChoicesProps
         ))}
       </div>
     </fieldset>
+  );
+}
+
+export function RadioGroup({ label, options, value, onChange }: {
+  label: string;
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const name = useId();
+  return (
+    <fieldset>
+      <legend className="text-sm font-medium">{label}</legend>
+      <div className="mt-3 space-y-3">
+        {options.map((option) => (
+          <label key={option.value} className="flex cursor-pointer items-center gap-3 text-sm">
+            <input type="radio" name={name} value={option.value} checked={value === option.value}
+              onChange={() => onChange(option.value)} className="size-4 accent-[#28EC5C]" />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function SelectField({ label, options, value, onChange, hint }: {
+  label: string;
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+  hint?: string;
+}) {
+  const id = useId();
+  const inputClass = usePreferenceInputClass();
+  return (
+    <div>
+      <label htmlFor={id} className="text-sm font-medium">{label}</label>
+      <select id={id} value={value} onChange={(event) => onChange(event.target.value)}
+        className={`mt-2 ${inputClass}`}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>{option.label}</option>
+        ))}
+      </select>
+      {hint && <p className="mt-2 text-sm text-zinc-500">{hint}</p>}
+    </div>
+  );
+}
+
+export function ToggleField({ label, hint, checked, onChange }: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 text-sm">
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)}
+        className="mt-0.5 size-4 shrink-0 accent-[#28EC5C]" />
+      <span>
+        <span className="font-medium">{label}</span>
+        {hint && <span className="mt-1 block text-zinc-500">{hint}</span>}
+      </span>
+    </label>
   );
 }
