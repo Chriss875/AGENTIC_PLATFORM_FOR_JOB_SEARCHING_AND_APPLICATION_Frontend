@@ -250,3 +250,12 @@ COMPANIES_BY_SECTOR = {
 }
 
 OPTIONS["targetCompanies"] = [c for group in COMPANIES_BY_SECTOR.values() for c in group]
+
+# ---- Profile page lists ("what you have") -------------------------------------
+from .profile_taxonomy import PROFILE_OPTIONS  # noqa: E402
+
+_NOT_A_HOME = {"Anywhere in Tanzania", "East Africa (Kenya, Uganda, Rwanda)", "International"}
+OPTIONS["profile"] = {
+    **PROFILE_OPTIONS,
+    "regions": [place for place in OPTIONS["locations"] if place not in _NOT_A_HOME] + ["Outside Tanzania"],
+}

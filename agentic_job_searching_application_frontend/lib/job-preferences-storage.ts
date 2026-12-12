@@ -1,4 +1,5 @@
 import type { JobPreferences } from "@/types/job-preferences";
+import { apiRequest as request } from "./api-client";
 
 export function createEmptyPreferences(): JobPreferences {
   return {
@@ -41,10 +42,6 @@ function isPreferences(value: unknown): value is JobPreferences {
     && new Set(value.projects.map((project) => project.id)).size === value.projects.length;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5001";
-// Placeholder identity until login exists; the backend keys saved data on it.
-const USER_ID = "demo-user";
-
 export type Choice = { value: string; label: string };
 
 export type PreferenceChoices = {
@@ -79,21 +76,6 @@ export type PreferenceOptions = Record<
   /** Fixed choices for checkboxes, radios and selects. */
   choices: PreferenceChoices;
 };
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: { "Content-Type": "application/json", "X-User-Id": USER_ID },
-  }).catch(() => {
-    throw new Error("the server could not be reached");
-  });
-  const body: unknown = await response.json().catch(() => null);
-  if (!response.ok) {
-    const message = isRecord(body) && typeof body.error === "string" ? body.error : "Request failed";
-    throw new Error(message);
-  }
-  return body as T;
-}
 
 export async function loadPreferenceOptions(): Promise<PreferenceOptions> {
   return request<PreferenceOptions>("/api/taxonomy");

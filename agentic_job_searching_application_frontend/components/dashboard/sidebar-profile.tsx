@@ -14,15 +14,15 @@ export default function SidebarProfile({ isCollapsed, isDarkMode }: { isCollapse
   const itemStyle = `flex cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-sm outline-none ${isDarkMode ? "data-[highlighted]:bg-zinc-800" : "data-[highlighted]:bg-zinc-100"}`;
   const helpContent = {
     billing: { title: "Billing", description: "Billing is not connected yet. Plan and payment details will be available here once billing is set up." },
-    guide: { title: "How it works", description: "Browse New jobs, set your Job Preferences, and organize applications in Tracked jobs. Use Actions to review application questions, Documents to manage your files, and Inbox to view messages. Profile holds your professional and personal information. The current version uses demo data and browser storage; external services are not connected yet." },
+    guide: { title: "How it works", description: "Browse New jobs, set your Job Preferences, and organize applications in Tracked jobs. Use Actions to review application questions, Documents to manage your files, and Inbox to view messages. Profile holds your professional and personal information. Your profile and job preferences are saved to the server; sign-in and external services are not connected yet." },
     signout: { title: "Sign out", description: "You are using the local preview. Sign out will be available when LinkedIn or Google sign-in is connected." },
   };
 
   useEffect(() => {
     let active = true;
     function refresh() {
-      loadProfile().then((profile) => {
-        if (active) setIdentity({ name: profile.fullName, email: profile.email });
+      loadProfile().then(({ profile, summary }) => {
+        if (active) setIdentity({ name: summary.fullName, email: profile.email });
       }).catch(() => {
         if (active) setIdentity({ name: "", email: "" });
       });

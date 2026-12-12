@@ -27,9 +27,13 @@ const LIST_SPACE = 340;
 type TagFieldProps = ChoicesProps & {
   /** Extra search words per option, such as Swahili names. */
   aliases?: Record<string, string[]>;
+  /** Keep at most one value: choosing another replaces it. */
+  single?: boolean;
+  /** Placeholder shown while nothing is selected. */
+  placeholder?: string;
 };
 
-export function TagField({ label, options, values, onChange, aliases }: TagFieldProps) {
+export function TagField({ label, options, values, onChange, aliases, single = false, placeholder: emptyPlaceholder }: TagFieldProps) {
   const id = useId();
   const [draft, setDraft] = useState("");
   const [open, setOpen] = useState(false);
@@ -47,7 +51,8 @@ export function TagField({ label, options, values, onChange, aliases }: TagField
     && (item.toLowerCase().includes(query.toLowerCase())
       || (aliases?.[item] ?? []).some((alias) => alias.toLowerCase().includes(query.toLowerCase()))),
   );
-  const placeholder = values.length > 0 ? "Add more…"
+  const placeholder = values.length > 0 ? (single ? "Type to change…" : "Add more…")
+    : emptyPlaceholder ? emptyPlaceholder
     : label === "Role titles" ? "Select or type a job title..."
     : label === "Areas" ? "Select or type your own function..."
     : `Select or type ${label.toLowerCase()}...`;
@@ -93,7 +98,7 @@ export function TagField({ label, options, values, onChange, aliases }: TagField
         openOnInputClick
         autoHighlight
         onValueChange={(nextValues) => {
-          onChange(nextValues);
+          onChange(single ? nextValues.slice(-1) : nextValues);
           setDraft("");
           setOpen(false);
         }}
@@ -255,4 +260,16 @@ export function ToggleField({ label, hint, checked, onChange }: {
       </span>
     </label>
   );
+}
+
+/** A dropdown with suggestions where the person may also type their own single value. */
+export function ComboField({ label, options, value, onChange, placeholder }: {
+  label: string;
+  options: string[];
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}) {
+  return <TagField single label={label} options={options} values={value ? [value] : []}
+    onChange={(values) => onChange(values[0] ?? "")} placeholder={placeholder} />;
 }

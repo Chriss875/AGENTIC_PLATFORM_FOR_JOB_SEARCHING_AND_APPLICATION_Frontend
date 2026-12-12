@@ -130,6 +130,26 @@ def validate(payload):
     return data
 
 
+def record_custom_values(db, user_id, field, values, previous, known_options):
+    """Note values the user typed that are not in our lists, so popular ones can be added.
+
+    Values the user already had saved are skipped, so re-saving does not inflate the count.
+    """
+    known = {option.lower() for option in known_options}
+    before = {value.lower() for value in previous}
+    for value in values:
+        key = value.lower()
+        if key in known or key in before:
+            continue
+        before.add(key)  # count a value once per save even if it appears twice
+        db.execute(
+            """INSERT INTO custom_options (field, label, normalized, first_user_id)
+               VALUES (%s, %s, %s, %s)
+               ON CONFLICT (field, normalized) DO UPDATE SET use_count = custom_options.use_count + 1""",
+            (field, value, key, user_id),
+        )
+
+
 @bp.get("/taxonomy")
 def taxonomy():
     return jsonify(OPTIONS)
@@ -168,17 +188,7 @@ def save_preferences():
     # Record newly typed values that are not in our suggestion lists.
     for field in TAG_FIELDS:
         # "Companies to avoid" suggests the same companies as "Target companies".
-        known = {o.lower() for o in OPTIONS.get(field, OPTIONS["targetCompanies"])}
-        before = {v.lower() for v in old.get(field, [])}
-        for value in data[field]:
-            key = value.lower()
-            if key in known or key in before:
-                continue
-            db.execute(
-                """INSERT INTO custom_options (field, label, normalized, first_user_id)
-                   VALUES (%s, %s, %s, %s)
-                   ON CONFLICT (field, normalized) DO UPDATE SET use_count = custom_options.use_count + 1""",
-                (field, value, key, user_id),
-            )
+        record_custom_values(db, user_id, field, data[field], old.get(field, []),
+                             OPTIONS.get(field, OPTIONS["targetCompanies"]))
     db.commit()
     return jsonify({"preferences": data, "updatedAt": row["updated_at"].isoformat()})

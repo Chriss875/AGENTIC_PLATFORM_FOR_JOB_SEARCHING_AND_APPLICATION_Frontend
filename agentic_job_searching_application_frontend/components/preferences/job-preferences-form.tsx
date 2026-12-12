@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useDashboardTheme } from "@/components/dashboard/dashboard-theme";
-import type { JobPreferences, PreferenceProject } from "@/types/job-preferences";
+import type { JobPreferences } from "@/types/job-preferences";
 import {
   createEmptyPreferences,
   emptyOptions,
@@ -14,21 +14,12 @@ import {
 
 import RolePreferences from "./role-preference";
 import PreferencesSkeleton from "./preferences-skeleton";
-import PreferenceCard from "./preference-card";
 import EmployerPreferences from "./employer-preferences";
 import LocationPreferences from "./location-preferences";
 import AgentPreferences from "./agent-preferences";
-import { usePreferenceInputClass } from "./preference-fields";
-
-const projectFields = [
-  { key: "name", label: "Project name", placeholder: "For example, Scholarship portal" },
-  { key: "websiteUrl", label: "Website URL", placeholder: "https://your-project.com" },
-  { key: "githubUrl", label: "GitHub URL", placeholder: "https://github.com/username/project" },
-] as const;
 
 export default function JobPreferencesForm() {
   const isDarkMode = useDashboardTheme();
-  const inputClass = usePreferenceInputClass();
   const [preferences, setPreferences] = useState<JobPreferences>(createEmptyPreferences);
   const [savedPreferences, setSavedPreferences] = useState<JobPreferences>(createEmptyPreferences);
   const [isLoading, setIsLoading] = useState(true);
@@ -66,44 +57,11 @@ export default function JobPreferencesForm() {
     setError("");
   }
 
-  function updateProject(
-    id: string, field: Exclude<keyof PreferenceProject, "id">, value: string,
-  ) {
-    setPreferences((previous) => ({
-      ...previous,
-      projects: previous.projects.map((project) =>
-        project.id === id ? { ...project, [field]: value } : project),
-    }));
-    setMessage("");
-    setError("");
-  }
-
-  function addProject() {
-    setPreferences((previous) => ({
-      ...previous,
-      projects: [...previous.projects, {
-        id: crypto.randomUUID(), name: "", description: "", websiteUrl: "", githubUrl: "",
-      }],
-    }));
-    setMessage("");
-  }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSaving) return;
-    const form = event.currentTarget;
     setError("");
     setMessage("");
-
-    for (const [index, project] of preferences.projects.entries()) {
-      if (!project.githubUrl.trim()) continue;
-      const url = new URL(project.githubUrl);
-      if (url.hostname !== "github.com" && url.hostname !== "www.github.com") {
-        setError(`Project ${index + 1}: enter a github.com link in the GitHub field, or leave it empty.`);
-        (form.elements.namedItem(`${project.id}-githubUrl`) as HTMLInputElement | null)?.focus();
-        return;
-      }
-    }
 
     setIsSaving(true);
     try {
@@ -160,51 +118,6 @@ export default function JobPreferencesForm() {
           <LocationPreferences preferences={preferences} options={options} onChange={updatePreference} />
           <AgentPreferences preferences={preferences} options={options} onChange={updatePreference} />
         </div>
-
-        <PreferenceCard labelledBy="projects-heading">
-          <h2 id="projects-heading" className="flex flex-wrap items-center gap-3 text-xl font-medium">
-            Projects
-            <span className={`rounded-full border px-2.5 py-1 text-xs font-normal leading-none ${borderClass} ${mutedClass}`}>Optional</span>
-          </h2>
-          <p className={`mt-2 text-sm leading-6 ${mutedClass}`}>
-            Share work you are proud of. All project fields are optional.
-            You can add a website link, a GitHub link, or both.
-          </p>
-          <div className="mt-5 space-y-5">
-            {preferences.projects.map((project, index) => (
-              <fieldset key={project.id} className={`min-w-0 rounded-xl border p-4 ${borderClass}`}>
-                <legend className="px-2 text-sm font-medium">Project {index + 1}</legend>
-                <div className="space-y-4">
-                  {projectFields.map(({ key, label, placeholder }) => (
-                    <div key={key}>
-                      <label htmlFor={`${project.id}-${key}`} className="text-sm font-medium">{label}</label>
-                      <input id={`${project.id}-${key}`} name={`${project.id}-${key}`}
-                        type={key === "name" ? "text" : "url"}
-                        pattern={key === "name" ? undefined : "https?://.+"}
-                        title={key === "name" ? undefined : "Enter a complete http:// or https:// URL."}
-                        placeholder={placeholder} value={project[key]}
-                        onChange={(event) => updateProject(project.id, key, event.target.value)}
-                        className={`mt-2 ${inputClass}`} />
-                    </div>
-                  ))}
-                  <div>
-                    <label htmlFor={`${project.id}-description`} className="text-sm font-medium">Description</label>
-                    <textarea id={`${project.id}-description`} rows={3}
-                      value={project.description}
-                      onChange={(event) => updateProject(project.id, "description", event.target.value)}
-                      className={`mt-2 resize-y ${inputClass}`} />
-                  </div>
-                  <button type="button"
-                    onClick={() => updatePreference("projects", preferences.projects.filter((item) => item.id !== project.id))}
-                    className={`rounded-lg px-2 py-1 text-sm focus-visible:outline-2 focus-visible:outline-blue-600 ${isDarkMode ? "text-red-400" : "text-red-600"}`}>
-                    Remove project {index + 1}
-                  </button>
-                </div>
-              </fieldset>
-            ))}
-          </div>
-          <button type="button" onClick={addProject} className={`mt-5 ${secondaryButtonClass}`}>Add project</button>
-        </PreferenceCard>
 
         <div className={`border-t pt-6 ${borderClass}`}>
         
