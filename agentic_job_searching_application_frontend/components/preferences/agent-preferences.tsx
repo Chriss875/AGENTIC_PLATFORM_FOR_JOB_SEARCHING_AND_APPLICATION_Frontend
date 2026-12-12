@@ -3,7 +3,7 @@
 import type { JobPreferences, UpdatePreference } from "@/types/job-preferences";
 import type { PreferenceOptions } from "@/lib/job-preferences-storage";
 import PreferenceCard from "./preference-card";
-import { CheckboxGroup, RadioGroup, SelectField, ToggleField, usePreferenceInputClass } from "./preference-fields";
+import { RadioGroup, SelectField, ToggleField, usePreferenceInputClass } from "./preference-fields";
 
 export default function AgentPreferences({ preferences, options, onChange }: {
   preferences: JobPreferences;
@@ -47,8 +47,6 @@ export default function AgentPreferences({ preferences, options, onChange }: {
         <ToggleField label="Closing-soon alerts"
           hint="Tell me about good matches that close within 48 hours."
           checked={preferences.closingSoon} onChange={(checked) => onChange("closingSoon", checked)} />
-        <CheckboxGroup label="Dealbreakers (skip jobs that…)" options={choices.dealbreakers}
-          values={preferences.dealbreakers} onChange={(values) => onChange("dealbreakers", values)} />
       </div>
     </PreferenceCard>
   );
