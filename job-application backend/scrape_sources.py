@@ -11,7 +11,6 @@ import time
 import unicodedata
 from urllib.parse import urljoin, urlparse, urlunparse, parse_qsl, urlencode
 from urllib.robotparser import RobotFileParser
-
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 import psycopg
@@ -124,7 +123,7 @@ class Client:
         self.host = urlparse(url).netloc
         self.session = requests.Session()
         self.session.headers["User-Agent"] = USER_AGENT
-        self.session.mount("https://", HTTPAdapter(max_retries=Retry(total=2, backoff_factor=2, status_forcelist=[429, 500, 502, 503, 504], allowed_methods=["GET"])))
+        self.session.mount("https://", HTTPAdapter(max_retries=Retry(total=0)))
         self.last_request = 0
         self.delay = 2
         self.robots = RobotFileParser()
@@ -163,7 +162,14 @@ class Client:
         raise ValueError("Too many redirects")
 
     def get(self, url):
-        response = self.raw(url)
+        for attempt in range(3):
+            try:
+                response = self.raw(url)
+                break
+            except (requests.ConnectionError, requests.Timeout):
+                if attempt == 2 or self.host == "mabumbe.com":
+                    raise
+                time.sleep(self.delay * (attempt + 1))
         if "Just a moment" in response.text[:3000]:
             raise ValueError("Source returned an access challenge")
         response.raise_for_status()
@@ -247,7 +253,18 @@ def next_page(soup, current):
 
 def html_postings(client, url, mode, max_pages, report):
     seen_pages, seen_jobs = set(), set()
-    for page_number in range(1, (max_pages or 10000) + 1):
+    checkpoint_dir = Path(__file__).resolve().parent / "instance" / "scraper"
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    checkpoint = checkpoint_dir / ("job-scrape-" + client.host + ".checkpoint.json")
+    start_page = 1
+    if checkpoint.exists() and not max_pages:
+        state = json.loads(checkpoint.read_text())
+        url, start_page = state["url"], state["page"]
+        seen_jobs = set(state["seen_jobs"])
+        report.update(state["report"])
+        report["coverage"] = "complete"
+        print(f"Resuming {client.host} at page {start_page}", flush=True)
+    for page_number in range(start_page, (max_pages or 10000) + 1):
         if not url or url in seen_pages:
             return
         seen_pages.add(url)
@@ -262,6 +279,7 @@ def html_postings(client, url, mode, max_pages, report):
         else:
             soup = BeautifulSoup(client.get(url).text, "html.parser")
         report["pages"] += 1
+        errors_before_page = len(report["errors"])
         if mode == "market":
             links = [urljoin(url, "/jobs/details-api/" + m) for row in soup.select("tr[onclick]") for m in re.findall(r"openJobDetailsModal\('(\d+)'\)", row["onclick"])]
         elif mode == "microdata":
@@ -280,6 +298,36 @@ def html_postings(client, url, mode, max_pages, report):
                     report["expired_or_closed"] += 1
                 else:
                     links.append(link)
+        elif client.host in {"www.jobwebtanzania.com", "mabumbe.com"}:
+            links = []
+            is_jobweb = client.host == "www.jobwebtanzania.com"
+            cards = soup.select("li.job" if is_jobweb else "article.mt4-card")
+            if not cards:
+                raise ValueError("Listing page has no recognizable job cards")
+            for card in cards:
+                anchor = card.select_one('a[href*="/jobs/"]' if is_jobweb else 'h3 a[href]')
+                if not anchor:
+                    raise ValueError("Job card has no detail link")
+                link = urljoin(url, anchor["href"])
+                if link in seen_jobs:
+                    continue
+                label = card.get_text(" ", strip=True)
+                if is_jobweb:
+                    closes = explicit_deadline(label)
+                else:
+                    match = re.search(r"\bCloses (\d{1,2} [A-Za-z]+ \d{4})\b", label, re.I)
+                    closes = deadline(match[1]) if match else None
+                if closes and closes.date() < datetime.now(EAT).date():
+                    seen_jobs.add(link)
+                    report["discovered"] += 1
+                    report["expired_or_closed"] += 1
+                else:
+                    links.append(link)
+            if is_jobweb:
+                for anchor in soup.select('a[href]'):
+                    href = urljoin(url, anchor["href"])
+                    if re.fullmatch(r"/jobs/[^/]+/?", urlparse(href).path):
+                        links.append(href)
         else:
             selector = "a[href]" if "jobwebtanzania" in client.host else "h2 a[href],h3 a[href]"
             links = [urljoin(url, a["href"]) for a in soup.select(selector) if re.search(r"/jobs?/[^/?#]+", a["href"]) and not re.search(r"/jobs/(?:at|page|category|location)/", a["href"])]
@@ -306,7 +354,12 @@ def html_postings(client, url, mode, max_pages, report):
                 else:
                     report["unparsed_or_nonjob"] += 1
             except (requests.RequestException, ValueError, KeyError, TypeError) as error:
+                if isinstance(error, requests.HTTPError) and error.response is not None and error.response.status_code in {403, 429}:
+                    raise
+                if isinstance(error, ValueError) and "access challenge" in str(error):
+                    raise
                 report["errors"].append(f"{link}: {type(error).__name__}")
+        print(f"{client.host} page {page_number}: {report['discovered']} checked, {report['expired_or_closed']} expired", flush=True)
         upcoming = next_page(soup, url)
         if client.host == "www.zoomtanzania.net" and page_number * 50 < int(page["total_post"]):
             if not links:
@@ -316,11 +369,19 @@ def html_postings(client, url, mode, max_pages, report):
             scroll = soup.select_one("a.scrolltask[data-offset]")
             if scroll:
                 upcoming = f"https://{client.host}/index.php?option=com_jsjobs&task=job.getnextjobs&pagenum={scroll['data-offset']}&jt=&cat=&cd="
+        if any("ConnectionError" in e or "Timeout" in e for e in report["errors"][errors_before_page:]):
+            raise requests.ConnectionError("Page contains failed detail requests; retry from checkpoint")
         if not upcoming:
+            checkpoint.unlink(missing_ok=True)
             if mode == "schema" and soup.select_one(".pagination.loadmore"):
                 report["coverage"] = "first rendered listing; dynamic pagination needs adapter"
             return
         url = upcoming
+        if not max_pages:
+            state = dict(url=url, page=page_number + 1, seen_jobs=list(seen_jobs), report=report)
+            temporary = checkpoint.with_suffix(".tmp")
+            temporary.write_text(json.dumps(state))
+            temporary.replace(checkpoint)
     report["coverage"] = "page limit reached" if url else "complete"
 
 
