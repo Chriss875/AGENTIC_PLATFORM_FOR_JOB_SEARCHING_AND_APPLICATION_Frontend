@@ -163,10 +163,12 @@ export function TagField({ label, options, values, onChange, aliases, single = f
                   </Combobox.Item>
                 )}
               </Combobox.List>
-              <p className={`mt-1 border-t px-3 py-2 text-xs ${isDarkMode
-                ? "border-zinc-800 text-zinc-400" : "border-zinc-200 text-zinc-500"}`}>
-                Not listed? Type it above and press Enter.
-              </p>
+              {isNewValue && (
+                <p className={`mt-1 border-t px-3 py-2 text-xs ${isDarkMode
+                  ? "border-zinc-800 text-zinc-400" : "border-zinc-200 text-zinc-500"}`}>
+                  Not listed? Press Enter to add it.
+                </p>
+              )}
             </Combobox.Popup>
           </Combobox.Positioner>
         </Combobox.Portal>
