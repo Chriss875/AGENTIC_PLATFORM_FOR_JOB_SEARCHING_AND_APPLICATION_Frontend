@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useDashboardTheme } from "@/components/dashboard/dashboard-theme";
 import type { JobPreferences } from "@/types/job-preferences";
 import {
@@ -17,6 +17,7 @@ import PreferencesSkeleton from "./preferences-skeleton";
 import EmployerPreferences from "./employer-preferences";
 import LocationPreferences from "./location-preferences";
 import AgentPreferences from "./agent-preferences";
+import ServerUnreachable from "@/components/ui/server-unreachable";
 
 export default function JobPreferencesForm() {
   const isDarkMode = useDashboardTheme();
@@ -24,7 +25,13 @@ export default function JobPreferencesForm() {
   const [savedPreferences, setSavedPreferences] = useState<JobPreferences>(createEmptyPreferences);
   const [isLoading, setIsLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const retryLoad = useCallback(() => {
+    setLoadFailed(false);
+    setIsLoading(true);
+    setLoadAttempt((attempt) => attempt + 1);
+  }, []);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -40,8 +47,10 @@ export default function JobPreferencesForm() {
         setSavedPreferences(saved);
         setOptions(suggestions);
       })
-      .catch(() => {
-        if (!cancelled) setLoadFailed(true);
+      .catch((failure: unknown) => {
+        if (cancelled) return;
+        setLoadError(failure);
+        setLoadFailed(true);
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -92,20 +101,7 @@ export default function JobPreferencesForm() {
   // Never show an empty, savable form when loading failed: saving it would
   // overwrite the user's real preferences with blanks.
   if (loadFailed) {
-    return (
-      <div role="alert" className="max-w-3xl space-y-4">
-        <p className={`text-sm ${isDarkMode ? "text-red-400" : "text-red-600"}`}>
-          We couldn’t load your preferences because the server isn’t reachable.
-          Your saved preferences are safe.
-        </p>
-        <button type="button" onClick={() => {
-            setLoadFailed(false);
-            setIsLoading(true);
-            setLoadAttempt((attempt) => attempt + 1);
-          }}
-          className={secondaryButtonClass}>Try again</button>
-      </div>
-    );
+    return <ServerUnreachable what="job preferences" error={loadError} onRetry={retryLoad} isDarkMode={isDarkMode} />;
   }
 
   return (

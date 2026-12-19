@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, Award, BadgeCheck, BriefcaseBusiness, CircleAlert, FileText, FolderGit2, GraduationCap, Languages, Link as LinkIcon, MapPin, Pencil, Plus, UserRound } from "lucide-react";
 import { useDashboardTheme } from "@/components/dashboard/dashboard-theme";
 import { ComboField, SelectField, TagField, ToggleField } from "@/components/preferences/preference-fields";
@@ -13,8 +13,9 @@ import {
   extraProfileSections, type ExtraProfileSection, type ProfileEducation, type ProfileExperience,
   type ProfileOptions, type ProfileSummary, type UserProfile,
 } from "@/types/profile";
-import { ProfileCard, ProfileEntries, ProfileField, profilePrimaryButton, profileSecondaryButton } from "./profile-fields";
+import { ProfileCard, ProfileEntries, ProfileField, profilePrimaryButton } from "./profile-fields";
 import ProfileSkeleton from "./profile-skeleton";
+import ServerUnreachable from "@/components/ui/server-unreachable";
 
 type ProfileTab = "profile" | "personal";
 type Section = "personal" | "summary" | "bio" | "lookingFor" | "links" | "location" | "experience" | "skills"
@@ -52,7 +53,9 @@ export default function ProfileWorkspace() {
   const [editing, setEditing] = useState<Section | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const retryLoad = useCallback(() => { setLoadFailed(false); setLoading(true); setLoadAttempt((attempt) => attempt + 1); }, []);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -68,7 +71,7 @@ export default function ProfileWorkspace() {
         if (moved) setNotice("We moved the profile saved in this browser to your account.");
         if (loadAttempt > 0) notifyProfileChanged();  // the sidebar may have failed to load too
       })
-      .catch(() => { if (!cancelled) setLoadFailed(true); })
+      .catch((failure: unknown) => { if (!cancelled) { setLoadError(failure); setLoadFailed(true); } })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [loadAttempt]);
@@ -164,10 +167,7 @@ export default function ProfileWorkspace() {
 
   // Never show editable cards when loading failed: saving them would overwrite the real profile.
   if (loadFailed) {
-    return <div role="alert" className="max-w-3xl space-y-4 p-6">
-      <p className={`text-sm ${dark ? "text-red-400" : "text-red-600"}`}>We couldn’t load your profile because the server isn’t reachable. Your saved profile is safe.</p>
-      <button type="button" className={profileSecondaryButton} onClick={() => { setLoadFailed(false); setLoading(true); setLoadAttempt((attempt) => attempt + 1); }}>Try again</button>
-    </div>;
+    return <ServerUnreachable what="profile" error={loadError} onRetry={retryLoad} isDarkMode={dark} />;
   }
 
   const highlights = [
