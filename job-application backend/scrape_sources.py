@@ -1,7 +1,8 @@
 """Public-source aggregation. All imported records require editorial review."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, time as day_time
+from datetime import datetime, time as day_time, timedelta, timezone
+from email.utils import parsedate_to_datetime
 import hashlib
 import json
 import os
@@ -120,24 +121,59 @@ def identity_keys(posting):
     return [hashlib.sha256(k.encode()).hexdigest() for k in keys]
 
 
+def access_failure(error):
+    """Return the site cooldown or manual review reason for an access response."""
+    if isinstance(error, ValueError) and "access challenge" in str(error):
+        return {"review_required": True, "reason": "Access challenge"}
+    if not isinstance(error, requests.HTTPError) or error.response is None:
+        return None
+    response = error.response
+    status = response.status_code
+    if status in {401, 403}:
+        return {"review_required": True, "reason": f"HTTP {status}"}
+    header = response.headers.get("Retry-After")
+    if status != 429 and not (status == 503 and header):
+        return None
+    now = datetime.now(timezone.utc)
+    retry_at = now + timedelta(hours=1)
+    if header:
+        try:
+            if re.fullmatch(r"[0-9]+", header.strip()):
+                retry_at = now + timedelta(seconds=int(header))
+            else:
+                retry_at = parsedate_to_datetime(header)
+                if retry_at.tzinfo is None:
+                    retry_at = retry_at.replace(tzinfo=timezone.utc)
+            retry_at = max(retry_at, now + timedelta(minutes=1))
+        except OverflowError:
+            return {"review_required": True, "reason": f"HTTP {status}: Retry-After exceeds supported range"}
+        except (ValueError, TypeError):
+            retry_at = now + timedelta(hours=1)
+    return {"retry_at": retry_at.isoformat(), "reason": f"HTTP {status}"}
+
+
 class Client:
-    def __init__(self, url):
+    def __init__(self, url, minimum_delay=2):
         self.host = urlparse(url).netloc
         self.session = requests.Session()
         self.session.headers["User-Agent"] = USER_AGENT
         self.session.mount("https://", HTTPAdapter(max_retries=Retry(total=0)))
         self.last_request = 0
-        self.delay = 2
+        self.delay = max(2, minimum_delay)
         self.robots = RobotFileParser()
         response = self.raw(urljoin(url, "/robots.txt"), robots_request=True)
-        if response.status_code == 404 or (response.ok and "<html" in response.text.lower()):
+        if response.status_code == 404:
             self.robots.parse(["User-agent: *", "Allow: /"])
         else:
             response.raise_for_status()
+            if "Just a moment" in response.text[:3000]:
+                raise ValueError("Source returned an access challenge")
+            if "<html" in response.text[:3000].lower() or "<!doctype html" in response.text[:3000].lower():
+                raise ValueError("Source returned HTML instead of robots.txt")
             self.robots.parse(response.text.splitlines())
-        self.delay = max(2, self.robots.crawl_delay(USER_AGENT) or 0)
+        self.delay = max(self.delay, self.robots.crawl_delay(USER_AGENT) or 0)
 
-    def raw(self, url, robots_request=False):
+    def raw(self, url, robots_request=False, *, method="GET", payload=None):
         for _ in range(5):
             p = urlparse(url)
             if p.scheme != "https" or p.netloc != self.host:
@@ -146,8 +182,8 @@ class Client:
                 raise ValueError("Source robots policy disallows this URL")
             time.sleep(max(0, self.delay - (time.monotonic() - self.last_request)))
             self.last_request = time.monotonic()
-            response = self.session.get(url, timeout=(10, 30), allow_redirects=False, stream=True)
-            if response.is_redirect:
+            response = self.session.request(method, url, json=payload, timeout=(10, 30), allow_redirects=False, stream=True)
+            if response.is_redirect and method == "GET":
                 url = urljoin(url, response.headers["Location"])
                 response.close()
                 continue
@@ -383,9 +419,7 @@ def html_postings(client, url, mode, max_pages, report):
                     posting["source_url"] = link
                     yield posting
             except (requests.RequestException, ValueError, KeyError, TypeError) as error:
-                if isinstance(error, requests.HTTPError) and error.response is not None and error.response.status_code in {403, 429}:
-                    raise
-                if isinstance(error, ValueError) and "access challenge" in str(error):
+                if access_failure(error):
                     raise
                 report["errors"].append(f"{link}: {type(error).__name__}")
         print(f"{client.host} page {page_number}: {report['discovered']} checked, {report['expired_or_closed']} expired", flush=True)
@@ -424,8 +458,12 @@ def api_postings(client, url, mode, max_pages, report):
                 scheme { codeNo emp { name } dutiesResponsibilities qualifications }
             }
         }"""
-        response = client.session.post(url, json={"query": query}, timeout=(10, 30), allow_redirects=False)
+        response = client.raw(url, method="POST", payload={"query": query})
+        if "Just a moment" in response.text[:3000]:
+            raise ValueError("Source returned an access challenge")
         response.raise_for_status()
+        if response.is_redirect:
+            raise ValueError("Unexpected feed redirect")
         result = response.json()
         if result.get("errors"):
             raise ValueError("Public vacancy feed returned errors")
@@ -572,16 +610,18 @@ def persist_posting(connection, name, posting, report):
     print(f"{name}: {outcome}: {posting['title']}",flush=True)
 
 
-def run_source(name, database_url, max_pages, *, source_config=None):
+def run_source(name, database_url, max_pages, *, source_config=None, minimum_delay=2):
     report = new_report(name)
     url, mode = source_config if source_config is not None else SOURCES[name]
     try:
-        client = Client(url)
+        client = Client(url, minimum_delay)
         iterator = api_postings(client,url,mode,max_pages,report) if mode in {"cv", "ekazi", "portal", "kazi"} else html_postings(client,url,mode,max_pages,report)
         with psycopg.connect(database_url,autocommit=True) as connection:
             for posting in iterator:
                 persist_posting(connection, name, posting, report)
     except (requests.RequestException, ValueError, KeyError, TypeError, psycopg.Error) as error:
+        if policy := access_failure(error):
+            report["access_policy"] = policy
         report["errors"].append(f"Source stopped: {type(error).__name__}: {error}"[:300])
         report["coverage"] = "incomplete"
     if report["errors"]:

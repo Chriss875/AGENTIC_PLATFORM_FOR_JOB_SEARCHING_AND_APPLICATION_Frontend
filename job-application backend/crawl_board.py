@@ -10,7 +10,7 @@ from crawlee.storage_clients import FileSystemStorageClient
 from crawlee.storages import RequestQueue
 import psycopg
 import requests
-from scrape_sources import api_postings, Client, listing_links, new_report, next_page, parse_detail, persist_posting
+from scrape_sources import Client, access_failure, api_postings, listing_links, new_report, next_page, parse_detail, persist_posting
 
 
 async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
@@ -18,13 +18,20 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
     name, seed, mode = source["source_key"], source["seed_url"], source["adapter"]
     report = resume_report if resume_report is not None else new_report(name)
     report.update(engine="crawlee", coverage="complete")
+    previous_policy = report.pop("access_policy", None)
+    if previous_policy and previous_policy.get("retry_at") and report["errors"]:
+        report["errors"].pop()
     recently_seen = set(refresh_urls or ())
     observed_urls = set()
     overlap_pages = 0
     paused = False
     try:
-        client = await asyncio.to_thread(Client, seed)
+        client = await asyncio.to_thread(Client, seed, source.get("min_request_delay_seconds", 2))
     except (ValueError, requests.RequestException) as error:
+        if policy := access_failure(error):
+            report["access_policy"] = policy
+            if policy.get("retry_at"):
+                report["listing_keys"] = (resume_report or {}).get("listing_keys", [])
         report["errors"].append(str(error)[:350])
         report["coverage"] = "incomplete"
         return report
@@ -35,6 +42,7 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
             client.session.headers["User-Agent"], url
         )
 
+    report["request_delay_seconds"] = client.delay
     config = Configuration(storage_dir=str(storage_dir), purge_on_start=False)
     storage = FileSystemStorageClient()
     queue = await RequestQueue.open(name=f"board-{run_id}", configuration=config, storage_client=storage)
@@ -44,7 +52,10 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
         storage_client=storage,
         event_manager=LocalEventManager(),
         id=run_id,
-        concurrency_settings=ConcurrencySettings(min_concurrency=1, max_concurrency=1, desired_concurrency=1),
+        concurrency_settings=ConcurrencySettings(
+            min_concurrency=1, max_concurrency=1, desired_concurrency=1,
+            max_tasks_per_minute=60 / client.delay,
+        ),
         max_request_retries=0,  # Client already retries transient errors at the source's crawl delay.
         use_session_pool=False,
         retry_on_blocked=False,
@@ -68,9 +79,19 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
     @crawler.failed_request_handler
     async def failed(context, error):
         report["errors"].append(f"{context.request.url}: {type(error).__name__}: {error}"[:350])
-        status = error.response.status_code if isinstance(error, requests.HTTPError) and error.response is not None else None
-        if status in {401, 403, 429} or isinstance(error, psycopg.Error) or "access challenge" in str(error):
-            crawler.stop("Source access or database write failed")
+        policy = access_failure(error)
+        if policy:
+            report["access_policy"] = policy
+            if policy.get("retry_at") and should_pause is not None:
+                # Keep the throttled URL pending for a later invocation of this backfill.
+                await queue.add_request(Request.from_url(
+                    context.request.url, label=context.request.label, always_enqueue=True
+                ))
+                report["listing_keys"] = sorted(listing_keys - {context.request.unique_key})
+            crawler.stop("Source asked the crawler to stop or slow down")
+        elif isinstance(error, psycopg.Error):
+            crawler.stop("Database write failed")
+
 
     try:
         with psycopg.connect(database_url, autocommit=True) as connection:
@@ -78,7 +99,6 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
             async def discover(context):
                 nonlocal overlap_pages
                 url = context.request.url
-                listing_keys.add(context.request.unique_key)
                 if mode in {"cv", "portal", "kazi", "ekazi"}:
                     def import_feed():
                         for posting in api_postings(client, url, mode, page_budget or 0, report):
@@ -87,6 +107,7 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                     return
 
                 response = await asyncio.to_thread(client.get, url)
+                listing_keys.add(context.request.unique_key)
                 soup = BeautifulSoup(response.text, "html.parser")
                 links = listing_links(soup, url, client, mode, expired_links, report)
                 report["pages"] += 1

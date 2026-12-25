@@ -52,13 +52,18 @@ ALTER TABLE crawl_sources ADD COLUMN IF NOT EXISTS refresh_requested_at timestam
 ALTER TABLE crawl_runs ADD COLUMN IF NOT EXISTS run_kind text NOT NULL DEFAULT 'historical';
 CREATE INDEX IF NOT EXISTS crawl_runs_kind_source_idx
     ON crawl_runs (source_key, run_kind, id DESC);
+ALTER TABLE crawl_sources ADD COLUMN IF NOT EXISTS min_request_delay_seconds integer NOT NULL DEFAULT 2
+    CHECK (min_request_delay_seconds >= 2);
+ALTER TABLE crawl_sources ADD COLUMN IF NOT EXISTS retry_after_at timestamptz;
+ALTER TABLE crawl_sources ADD COLUMN IF NOT EXISTS access_review_reason text;
 CREATE OR REPLACE VIEW crawl_source_health AS
 SELECT s.source_key, s.display_name, s.enabled,
        s.refresh_requested_at, latest.started_at AS last_refresh_attempt_at,
        latest.status AS last_refresh_status,
        latest.report->>'coverage' AS last_refresh_coverage,
        latest.report->'errors' AS last_refresh_errors,
-       success.finished_at AS last_successful_refresh_at
+       success.finished_at AS last_successful_refresh_at,
+       s.min_request_delay_seconds, s.retry_after_at, s.access_review_reason
 FROM crawl_sources s
 LEFT JOIN LATERAL (
     SELECT started_at, status, report FROM crawl_runs
@@ -166,6 +171,17 @@ async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kin
 
 async def run_registered_source(connection, database_url, source, kind, engine, page_limit):
     key, adapter = source["source_key"], source["adapter"]
+    policy = connection.execute(
+        """SELECT access_review_reason, retry_after_at
+           FROM crawl_sources WHERE source_key = %s""", (key,),
+    ).fetchone()
+    if policy["access_review_reason"]:
+        print(f"{key}: held for access review ({policy['access_review_reason']})", flush=True)
+        return False
+    retry_after = policy["retry_after_at"]
+    if retry_after and retry_after > datetime.now(EAT):
+        print(f"{key}: waiting until {retry_after.isoformat()} per the source cooldown", flush=True)
+        return False
     if kind == "backfill" and key == "ajiracotz":
         source = {**source, "seed_url": "https://ajira.co.tz/jobs/"}
     connection.execute(
@@ -213,7 +229,10 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
         if adapter not in adapters:
             raise ValueError("No supported adapter is configured")
         if engine == "legacy":
-            report = run_source(key, database_url, budget, source_config=(source["seed_url"], adapter))
+            report = run_source(
+                key, database_url, budget, source_config=(source["seed_url"], adapter),
+                minimum_delay=source["min_request_delay_seconds"],
+            )
             report["engine"] = "legacy"
         else:
             old_report = previous["report"] if previous and "pages" in previous["report"] else None
@@ -239,6 +258,20 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
     except Exception as error:
         status = "failed"
         report = {"errors": [type(error).__name__]}
+    if access_policy := report.get("access_policy"):
+        if access_policy.get("review_required"):
+            connection.execute(
+                "UPDATE crawl_sources SET access_review_reason = %s WHERE source_key = %s",
+                (access_policy["reason"], key),
+            )
+        elif access_policy.get("retry_at"):
+            connection.execute(
+                """UPDATE crawl_sources SET retry_after_at = GREATEST(retry_after_at, %s::timestamptz)
+                   WHERE source_key = %s""",
+                (access_policy["retry_at"], key),
+            )
+            if kind == "backfill":
+                status = "interrupted"
     report["seed_url"] = source["seed_url"]
     connection.execute(
         """UPDATE crawl_runs SET finished_at = now(), status = %s, report = %s
@@ -246,7 +279,7 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
     )
     log_report = {field: value for field, value in report.items() if field not in {"listing_urls", "listing_keys"}}
     print(json.dumps({"run_id": run_id, "source": key, "kind": kind, "status": status, **log_report}), flush=True)
-    return status == "interrupted"
+    return report.get("coverage") == "paused for scheduled refresh"
 
 
 def schedule():
