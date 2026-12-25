@@ -283,14 +283,28 @@ def parse_html(html, url, mode):
 
 
 def next_page(soup, current):
-    if urlparse(current).netloc == "work.tz":
-        anchor = next((a for a in soup.select("a[href]")
-                       if a.get_text(" ", strip=True) == "Next"), None)
-        return urljoin(current, anchor["href"]) if anchor else None
-    anchor = soup.select_one('a[rel="next"], a.next.page-numbers')
-    if not anchor:
-        anchor = next((a for a in soup.select("a[href]") if re.fullmatch(r"(?:next(?: page)?|older(?: posts)?)(?:\s*[»›→>]+)?", a.get_text(" ", strip=True), re.I) and not a["href"].startswith("#")), None)
-    return urljoin(current, anchor["href"]) if anchor else None
+    page = urlparse(current)
+    listing = re.sub(r"/page/\d+$", "", page.path.rstrip("/"))
+    if page.netloc == "www.jobwebtanzania.com" and not listing:
+        listing = "/jobs"
+
+    marked = soup.select('a[rel="next"][href], a.next.page-numbers[href]')
+    candidates = list(marked)
+    candidates.extend(
+        anchor for anchor in soup.select("a[href]")
+        if re.fullmatch(r"(?:next(?: page)?|older(?: posts)?)(?:\s*[»›→>]+)?",
+                        anchor.get_text(" ", strip=True), re.I)
+    )
+    for anchor in candidates:
+        href = anchor["href"].strip()
+        if not href or href.startswith("#"):
+            continue
+        url = urljoin(current, href)
+        target = urlparse(url)
+        target_listing = re.sub(r"/page/\d+$", "", target.path.rstrip("/"))
+        if target.scheme == page.scheme and target.netloc == page.netloc and target_listing == listing:
+            return target._replace(fragment="").geturl()
+    return None
 
 
 def canonical_work_link(link):
