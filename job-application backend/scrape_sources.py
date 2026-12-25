@@ -289,7 +289,7 @@ def next_page(soup, current):
         return urljoin(current, anchor["href"]) if anchor else None
     anchor = soup.select_one('a[rel="next"], a.next.page-numbers')
     if not anchor:
-        anchor = next((a for a in soup.select("a[href]") if re.match(r"^(next|older)", a.get_text(" ", strip=True), re.I) and not a["href"].startswith("#")), None)
+        anchor = next((a for a in soup.select("a[href]") if re.fullmatch(r"(?:next(?: page)?|older(?: posts)?)(?:\s*[»›→>]+)?", a.get_text(" ", strip=True), re.I) and not a["href"].startswith("#")), None)
     return urljoin(current, anchor["href"]) if anchor else None
 
 
