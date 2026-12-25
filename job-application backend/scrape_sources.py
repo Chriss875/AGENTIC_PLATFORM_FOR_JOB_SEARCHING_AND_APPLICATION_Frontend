@@ -18,9 +18,11 @@ from psycopg.types.json import Jsonb
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from scrape_work import SCHEMA, EAT, USER_AGENT, MAX_BYTES
+from scrape_work import SCHEMA, EAT, USER_AGENT, MAX_BYTES, parse_posting as parse_work_posting
 
 SOURCES = {
+    "ajiracotz": ("https://ajira.co.tz/nafasi-za-kazi-mpya/", "ajiracotz"),
+    "work.tz": ("https://work.tz/en/jobs/", "work"),
     "mabumbe": ("https://mabumbe.com/jobs/", "schema"),
     "ajiraleo": ("https://ajiraleo.co.tz/category/jobs/", "leo"),
     "jobweb": ("https://www.jobwebtanzania.com/", "schema"),
@@ -245,10 +247,98 @@ def parse_html(html, url, mode):
 
 
 def next_page(soup, current):
+    if urlparse(current).netloc == "work.tz":
+        anchor = next((a for a in soup.select("a[href]")
+                       if a.get_text(" ", strip=True) == "Next"), None)
+        return urljoin(current, anchor["href"]) if anchor else None
     anchor = soup.select_one('a[rel="next"], a.next.page-numbers')
     if not anchor:
         anchor = next((a for a in soup.select("a[href]") if re.match(r"^(next|older)", a.get_text(" ", strip=True), re.I) and not a["href"].startswith("#")), None)
     return urljoin(current, anchor["href"]) if anchor else None
+
+
+def canonical_work_link(link):
+    u = urlparse(link)
+    return u._replace(query="", fragment="").geturl()
+
+
+def listing_links(soup, url, client, mode, seen_jobs, report):
+    if mode == "market":
+        links = [urljoin(url, "/jobs/details-api/" + m) for row in soup.select("tr[onclick]") for m in re.findall(r"openJobDetailsModal\('(\d+)'\)", row["onclick"])]
+    elif mode in {"ajiracotz", "work"}:
+        selector = 'article.maf-card a[href*="/jobs/"]' if mode == "ajiracotz" else "a.job-tile[href]"
+        links = [urljoin(url, a["href"]) for a in soup.select(selector)]
+        if not links:
+            raise ValueError("Listing page has no recognizable job links")
+        if mode == "work":
+            links = [canonical_work_link(link) for link in links
+                     if re.fullmatch(r"/en/jobs/[^/]+/?", urlparse(link).path)]
+    elif mode == "microdata":
+        links = []
+        for card in soup.select(".js-data"):
+            anchor = card.select_one('a[href*="job-detail/"]')
+            if not anchor:
+                continue
+            link = urljoin(url, anchor["href"])
+            match = re.search(r"Deadline of this Job:\s*(\w+, \w+ \d{1,2} \d{4})",
+                              card.get_text(" ", strip=True), re.I)
+            closes = deadline(match[1]) if match else None
+            if closes and closes < datetime.now(EAT) and link not in seen_jobs:
+                seen_jobs.add(link)
+                report["discovered"] += 1
+                report["expired_or_closed"] += 1
+            else:
+                links.append(link)
+    elif client.host in {"www.jobwebtanzania.com", "mabumbe.com"}:
+        links = []
+        is_jobweb = client.host == "www.jobwebtanzania.com"
+        cards = soup.select("li.job" if is_jobweb else "article.mt4-card")
+        if not cards:
+            raise ValueError("Listing page has no recognizable job cards")
+        for card in cards:
+            anchor = card.select_one('a[href*="/jobs/"]' if is_jobweb else 'h3 a[href]')
+            if not anchor:
+                raise ValueError("Job card has no detail link")
+            link = urljoin(url, anchor["href"])
+            if link in seen_jobs:
+                continue
+            label = card.get_text(" ", strip=True)
+            if is_jobweb:
+                closes = explicit_deadline(label)
+            else:
+                match = re.search(r"\bCloses (\d{1,2} [A-Za-z]+ \d{4})\b", label, re.I)
+                closes = deadline(match[1]) if match else None
+            if closes and closes.date() < datetime.now(EAT).date():
+                seen_jobs.add(link)
+                report["discovered"] += 1
+                report["expired_or_closed"] += 1
+            else:
+                links.append(link)
+        if is_jobweb:
+            for anchor in soup.select('a[href]'):
+                href = urljoin(url, anchor["href"])
+                if re.fullmatch(r"/jobs/[^/]+/?", urlparse(href).path):
+                    links.append(href)
+    else:
+        selector = "a[href]" if "jobwebtanzania" in client.host else "h2 a[href],h3 a[href]"
+        links = [urljoin(url, a["href"]) for a in soup.select(selector) if re.search(r"/jobs?/[^/?#]+", a["href"]) and not re.search(r"/jobs/(?:at|page|category|location)/", a["href"])]
+    links = list(dict.fromkeys(links))
+    return links
+
+
+def parse_detail(response, link, mode, report):
+    if mode == "market":
+        data = response.json()
+        if data.get("is_expired") or data.get("error"):
+            report["expired_or_closed"] += 1
+            return link, None
+        posting = dict(title=data["title"], employer=data.get("company"), location=data.get("location"), posting_text=clean(data.get("description")) + "\n" + clean(data.get("requirements")), deadline_at=deadline(data.get("deadline")), application_url=data.get("apply_url"))
+        link = data.get("share_url") or link
+    else:
+        posting = parse_work_posting(response.text, link) if mode == "work" else parse_html(response.text, link, mode)
+    if not posting:
+        report["unparsed_or_nonjob"] += 1
+    return link, posting
 
 
 def html_postings(client, url, mode, max_pages, report):
@@ -280,58 +370,7 @@ def html_postings(client, url, mode, max_pages, report):
             soup = BeautifulSoup(client.get(url).text, "html.parser")
         report["pages"] += 1
         errors_before_page = len(report["errors"])
-        if mode == "market":
-            links = [urljoin(url, "/jobs/details-api/" + m) for row in soup.select("tr[onclick]") for m in re.findall(r"openJobDetailsModal\('(\d+)'\)", row["onclick"])]
-        elif mode == "microdata":
-            links = []
-            for card in soup.select(".js-data"):
-                anchor = card.select_one('a[href*="job-detail/"]')
-                if not anchor:
-                    continue
-                link = urljoin(url, anchor["href"])
-                match = re.search(r"Deadline of this Job:\s*(\w+, \w+ \d{1,2} \d{4})",
-                                  card.get_text(" ", strip=True), re.I)
-                closes = deadline(match[1]) if match else None
-                if closes and closes < datetime.now(EAT) and link not in seen_jobs:
-                    seen_jobs.add(link)
-                    report["discovered"] += 1
-                    report["expired_or_closed"] += 1
-                else:
-                    links.append(link)
-        elif client.host in {"www.jobwebtanzania.com", "mabumbe.com"}:
-            links = []
-            is_jobweb = client.host == "www.jobwebtanzania.com"
-            cards = soup.select("li.job" if is_jobweb else "article.mt4-card")
-            if not cards:
-                raise ValueError("Listing page has no recognizable job cards")
-            for card in cards:
-                anchor = card.select_one('a[href*="/jobs/"]' if is_jobweb else 'h3 a[href]')
-                if not anchor:
-                    raise ValueError("Job card has no detail link")
-                link = urljoin(url, anchor["href"])
-                if link in seen_jobs:
-                    continue
-                label = card.get_text(" ", strip=True)
-                if is_jobweb:
-                    closes = explicit_deadline(label)
-                else:
-                    match = re.search(r"\bCloses (\d{1,2} [A-Za-z]+ \d{4})\b", label, re.I)
-                    closes = deadline(match[1]) if match else None
-                if closes and closes.date() < datetime.now(EAT).date():
-                    seen_jobs.add(link)
-                    report["discovered"] += 1
-                    report["expired_or_closed"] += 1
-                else:
-                    links.append(link)
-            if is_jobweb:
-                for anchor in soup.select('a[href]'):
-                    href = urljoin(url, anchor["href"])
-                    if re.fullmatch(r"/jobs/[^/]+/?", urlparse(href).path):
-                        links.append(href)
-        else:
-            selector = "a[href]" if "jobwebtanzania" in client.host else "h2 a[href],h3 a[href]"
-            links = [urljoin(url, a["href"]) for a in soup.select(selector) if re.search(r"/jobs?/[^/?#]+", a["href"]) and not re.search(r"/jobs/(?:at|page|category|location)/", a["href"])]
-        links = list(dict.fromkeys(links))
+        links = listing_links(soup, url, client, mode, seen_jobs, report)
         for link in links:
             if link in seen_jobs or urlparse(link).netloc != client.host:
                 continue
@@ -339,20 +378,10 @@ def html_postings(client, url, mode, max_pages, report):
             report["discovered"] += 1
             try:
                 response = client.get(link)
-                if mode == "market":
-                    data = response.json()
-                    if data.get("is_expired") or data.get("error"):
-                        report["expired_or_closed"] += 1
-                        continue
-                    posting = dict(title=data["title"], employer=data.get("company"), location=data.get("location"), posting_text=clean(data.get("description")) + "\n" + clean(data.get("requirements")), deadline_at=deadline(data.get("deadline")), application_url=data.get("apply_url"))
-                    link = data.get("share_url") or link
-                else:
-                    posting = parse_html(response.text, link, mode)
+                link, posting = parse_detail(response, link, mode, report)
                 if posting:
                     posting["source_url"] = link
                     yield posting
-                else:
-                    report["unparsed_or_nonjob"] += 1
             except (requests.RequestException, ValueError, KeyError, TypeError) as error:
                 if isinstance(error, requests.HTTPError) and error.response is not None and error.response.status_code in {403, 429}:
                     raise
@@ -498,33 +527,60 @@ def save(connection, source, posting):
             outcome = "saved"
         else:
             outcome = "duplicate_linked"
-            connection.execute("UPDATE source_postings SET last_seen_at=now(),application_url=CASE WHEN source_url=%s THEN %s ELSE application_url END,deadline_at=CASE WHEN source_url=%s THEN %s ELSE deadline_at END WHERE id=%s",(posting["source_url"],posting.get("application_url"),posting["source_url"],posting["deadline_at"],existing))
+            connection.execute("UPDATE source_postings SET last_seen_at=now() WHERE id=%s", (existing,))
+            body = posting["posting_text"]
+            content_hash = hashlib.sha256(body.encode()).hexdigest()
+            connection.execute(
+                """UPDATE source_postings
+                   SET title=%s, employer=%s, location=%s, application_url=%s,
+                       deadline_at=%s, posting_text=%s,
+                       content_changed_at=CASE WHEN content_hash <> %s THEN now() ELSE content_changed_at END,
+                       review_status=CASE WHEN content_hash <> %s THEN 'pending_review' ELSE review_status END,
+                       content_hash=%s
+                   WHERE id=%s AND source_url=%s""",
+                (posting["title"], posting.get("employer"), posting.get("location"),
+                 posting.get("application_url"), posting["deadline_at"], body,
+                 content_hash, content_hash, content_hash, existing, posting["source_url"]),
+            )
         connection.execute("INSERT INTO posting_source_observations(source_url,posting_id,source,fields) VALUES (%s,%s,%s,%s) ON CONFLICT(source_url) DO UPDATE SET posting_id=EXCLUDED.posting_id,observed_at=now(),fields=EXCLUDED.fields", (posting["source_url"], existing, source, Jsonb(fields)))
         for key in keys:
             connection.execute("INSERT INTO posting_dedup_keys(key,posting_id) VALUES (%s,%s) ON CONFLICT DO NOTHING", (key,existing))
     return outcome
 
 
-def run_source(name, database_url, max_pages):
-    report = dict(source=name,pages=0,discovered=0,saved=0,duplicate_linked=0,ambiguous=0,unknown_deadline=0,expired_or_closed=0,unparsed_or_nonjob=0,errors=[],coverage="complete")
-    url, mode = SOURCES[name]
+def new_report(name):
+    return dict(source=name,pages=0,discovered=0,saved=0,duplicate_linked=0,ambiguous=0,unknown_deadline=0,expired_or_closed=0,unparsed_or_nonjob=0,errors=[],coverage="complete")
+
+
+def persist_posting(connection, name, posting, report):
+    if not posting.get("deadline_at"):
+        report["unknown_deadline"] += 1
+        return
+    if posting["deadline_at"] <= datetime.now(EAT):
+        connection.execute(
+            """UPDATE source_postings SET deadline_at=%s, last_seen_at=now()
+               WHERE source=%s AND source_url=%s""",
+            (posting["deadline_at"], name, posting["source_url"]),
+        )
+        report["expired_or_closed"] += 1
+        return
+    if not posting.get("title") or not posting.get("posting_text") or re.match(r"^(?:tender|rfp|request for proposals)\s*:", posting["title"], re.I):
+        report["unparsed_or_nonjob"] += 1
+        return
+    outcome = save(connection,name,posting)
+    report[outcome] += 1
+    print(f"{name}: {outcome}: {posting['title']}",flush=True)
+
+
+def run_source(name, database_url, max_pages, *, source_config=None):
+    report = new_report(name)
+    url, mode = source_config if source_config is not None else SOURCES[name]
     try:
         client = Client(url)
         iterator = api_postings(client,url,mode,max_pages,report) if mode in {"cv", "ekazi", "portal", "kazi"} else html_postings(client,url,mode,max_pages,report)
         with psycopg.connect(database_url,autocommit=True) as connection:
             for posting in iterator:
-                if not posting.get("deadline_at"):
-                    report["unknown_deadline"] += 1
-                    continue
-                if posting["deadline_at"] <= datetime.now(EAT):
-                    report["expired_or_closed"] += 1
-                    continue
-                if not posting.get("title") or not posting.get("posting_text") or re.match(r"^tender\s*:", posting["title"], re.I):
-                    report["unparsed_or_nonjob"] += 1
-                    continue
-                outcome = save(connection,name,posting)
-                report[outcome] += 1
-                print(f"{name}: {outcome}: {posting['title']}",flush=True)
+                persist_posting(connection, name, posting, report)
     except (requests.RequestException, ValueError, KeyError, TypeError, psycopg.Error) as error:
         report["errors"].append(f"Source stopped: {type(error).__name__}: {error}"[:300])
         report["coverage"] = "incomplete"
@@ -573,16 +629,7 @@ def reconcile(connection):
     return linked
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sources",nargs="+",choices=list(SOURCES),default=list(SOURCES))
-    parser.add_argument("--max-pages",type=int,default=0,help="0 follows all available pagination")
-    parser.add_argument("--reconcile-only", action="store_true", help="Check saved current jobs for cross-posts")
-    args=parser.parse_args()
-    if not 0 <= args.max_pages <= 10000:
-        parser.error("max-pages must be 0–10000")
-    load_dotenv(Path(__file__).resolve().parent/".env")
-    database_url=os.environ["DATABASE_URL"]
+def initialize_database(database_url):
     with psycopg.connect(database_url) as connection:
         connection.execute(SCHEMA)
         connection.execute("ALTER TABLE source_postings ADD COLUMN IF NOT EXISTS deadline_at timestamptz")
@@ -601,7 +648,20 @@ def main():
                 connection.execute("UPDATE posting_source_observations SET posting_id=%s WHERE posting_id=%s",(target,posting["id"]))
             for key in keys:
                 connection.execute("INSERT INTO posting_dedup_keys(key,posting_id) VALUES (%s,%s) ON CONFLICT DO NOTHING",(key,target))
-        connection.execute("CREATE OR REPLACE VIEW current_jobs AS SELECT * FROM source_postings WHERE duplicate_of IS NULL AND deadline_at > CURRENT_TIMESTAMP AND title !~* '^tender[[:space:]]*:'")
+        connection.execute("CREATE OR REPLACE VIEW current_jobs AS SELECT * FROM source_postings WHERE duplicate_of IS NULL AND deadline_at > CURRENT_TIMESTAMP AND title !~* '^(tender|rfp|request for proposals)[[:space:]]*:'")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sources",nargs="+",choices=list(SOURCES),default=list(SOURCES))
+    parser.add_argument("--max-pages",type=int,default=0,help="0 follows all available pagination")
+    parser.add_argument("--reconcile-only", action="store_true", help="Check saved current jobs for cross-posts")
+    args=parser.parse_args()
+    if not 0 <= args.max_pages <= 10000:
+        parser.error("max-pages must be 0–10000")
+    load_dotenv(Path(__file__).resolve().parent/".env")
+    database_url=os.environ["DATABASE_URL"]
+    initialize_database(database_url)
     with psycopg.connect(database_url) as connection:
         print(f"Linked {reconcile(connection)} matching cross-posts", flush=True)
     if args.reconcile_only:
