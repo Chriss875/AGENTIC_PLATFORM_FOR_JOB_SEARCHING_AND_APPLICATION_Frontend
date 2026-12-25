@@ -13,10 +13,15 @@ import requests
 from scrape_sources import api_postings, Client, listing_links, new_report, next_page, parse_detail, persist_posting
 
 
-async def crawl_board(source, database_url, page_budget, storage_dir, run_id):
+async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
+                      refresh_urls=None, resume_report=None, should_pause=None, save_progress=None):
     name, seed, mode = source["source_key"], source["seed_url"], source["adapter"]
-    report = new_report(name)
-    report["engine"] = "crawlee"
+    report = resume_report if resume_report is not None else new_report(name)
+    report.update(engine="crawlee", coverage="complete")
+    recently_seen = set(refresh_urls or ())
+    observed_urls = set()
+    overlap_pages = 0
+    paused = False
     try:
         client = await asyncio.to_thread(Client, seed)
     except (ValueError, requests.RequestException) as error:
@@ -47,8 +52,18 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id):
         statistics_log_format="inline",
     )
     expired_links = set()
-    listing_keys = set()
-    report["blocked_details"] = 0
+    listing_keys = set(report.pop("listing_keys", ()))
+    report.setdefault("blocked_details", 0)
+
+    def yield_to_refresh():
+        nonlocal paused
+        if should_pause and should_pause():
+            paused = True
+            crawler.stop("A scheduled refresh is waiting for this source")
+
+    def checkpoint():
+        if save_progress:
+            save_progress({**report, "listing_keys": sorted(listing_keys)})
 
     @crawler.failed_request_handler
     async def failed(context, error):
@@ -61,6 +76,7 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id):
         with psycopg.connect(database_url, autocommit=True) as connection:
             @crawler.router.handler("listing")
             async def discover(context):
+                nonlocal overlap_pages
                 url = context.request.url
                 listing_keys.add(context.request.unique_key)
                 if mode in {"cv", "portal", "kazi", "ekazi"}:
@@ -74,6 +90,11 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id):
                 soup = BeautifulSoup(response.text, "html.parser")
                 links = listing_links(soup, url, client, mode, expired_links, report)
                 report["pages"] += 1
+                same_host_links = {link for link in links if urlparse(link).netloc == client.host}
+                if refresh_urls is not None:
+                    observed_urls.update(same_host_links)
+                    known_page = bool(same_host_links) and same_host_links <= recently_seen
+                    overlap_pages = overlap_pages + 1 if known_page else 0
                 details = []
                 for link in links:
                     if link in expired_links:
@@ -89,12 +110,16 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id):
                         report["errors"].append("Listing pagination repeated a page")
                     elif not allowed(upcoming):
                         report["errors"].append("Next listing page is outside the allowed source or disallowed by robots.txt")
+                    elif overlap_pages >= 2:
+                        report["coverage"] = "recent listing overlap reached"
                     elif page_budget is None or report["pages"] < page_budget:
                         details.append(next_request)
                     else:
                         report["coverage"] = "page limit reached"
                 print(f"{name}: listing page {report['pages']}, {len(links)} candidate links", flush=True)
                 await context.add_requests(details)
+                checkpoint()
+                yield_to_refresh()
 
             @crawler.router.handler("detail")
             async def extract(context):
@@ -105,10 +130,19 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id):
                 if posting:
                     posting["source_url"] = link
                     persist_posting(connection, name, posting, report)
+                if report["discovered"] % 10 == 0:
+                    checkpoint()
+                yield_to_refresh()
 
             await crawler.run([Request.from_url(seed, label="listing")], purge_request_queue=False)
     finally:
         client.session.close()
+    if refresh_urls is not None:
+        report["listing_urls"] = sorted(observed_urls)
+    if paused:
+        report["listing_keys"] = sorted(listing_keys)
+        report["coverage"] = "paused for scheduled refresh"
+        return report
     if report["blocked_details"]:
         report["errors"].append(f"{report['blocked_details']} detail links were disallowed by source policy")
     if report["errors"]:

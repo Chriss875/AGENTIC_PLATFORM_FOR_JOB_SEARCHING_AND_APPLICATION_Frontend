@@ -48,6 +48,28 @@ CREATE TABLE IF NOT EXISTS crawl_runs (
 );
 CREATE INDEX IF NOT EXISTS crawl_runs_source_started_idx
     ON crawl_runs (source_key, started_at DESC);
+ALTER TABLE crawl_sources ADD COLUMN IF NOT EXISTS refresh_requested_at timestamptz;
+ALTER TABLE crawl_runs ADD COLUMN IF NOT EXISTS run_kind text NOT NULL DEFAULT 'historical';
+CREATE INDEX IF NOT EXISTS crawl_runs_kind_source_idx
+    ON crawl_runs (source_key, run_kind, id DESC);
+CREATE OR REPLACE VIEW crawl_source_health AS
+SELECT s.source_key, s.display_name, s.enabled,
+       s.refresh_requested_at, latest.started_at AS last_refresh_attempt_at,
+       latest.status AS last_refresh_status,
+       latest.report->>'coverage' AS last_refresh_coverage,
+       latest.report->'errors' AS last_refresh_errors,
+       success.finished_at AS last_successful_refresh_at
+FROM crawl_sources s
+LEFT JOIN LATERAL (
+    SELECT started_at, status, report FROM crawl_runs
+    WHERE source_key = s.source_key AND run_kind = 'refresh'
+    ORDER BY id DESC LIMIT 1
+) latest ON true
+LEFT JOIN LATERAL (
+    SELECT finished_at FROM crawl_runs
+    WHERE source_key = s.source_key AND run_kind = 'refresh' AND status = 'completed'
+    ORDER BY finished_at DESC LIMIT 1
+) success ON true;
 """
 
 
@@ -65,67 +87,166 @@ def initialize(database_url):
             )
 
 
-async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, backfill=False):
+def refresh_requested(connection, key):
+    return connection.execute(
+        """SELECT COALESCE(refresh_requested_at > now() - interval '2 hours', false) AS pending
+           FROM crawl_sources WHERE source_key = %s""", (key,),
+    ).fetchone()["pending"]
+
+
+async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kind="manual"):
+    refresh = kind == "refresh"
+    backfill = kind == "backfill"
+    batch_key = {"refresh": 731428, "backfill": 731429, "manual": 731430}[kind]
     with psycopg.connect(database_url, autocommit=True, row_factory=dict_row) as connection:
-        if not connection.execute("SELECT pg_try_advisory_lock(731427) AS acquired").fetchone()["acquired"]:
-            print("Another scheduled batch is running.", flush=True)
+        if not connection.execute("SELECT pg_try_advisory_lock(%s) AS acquired", (batch_key,)).fetchone()["acquired"]:
+            print(f"A {kind} batch is already running.", flush=True)
             return
-        connection.execute(
-            """UPDATE crawl_runs SET status = 'interrupted', finished_at = now()
-               WHERE status = 'running'"""
-        )
         sources = connection.execute(
-            """SELECT * FROM crawl_sources WHERE enabled
+            """SELECT * FROM crawl_sources WHERE enabled AND source_key <> 'zoom'
                AND (%(keys)s::text[] IS NULL OR source_key = ANY(%(keys)s::text[]))
-               ORDER BY source_key""",
-            {"keys": keys},
+               ORDER BY source_key""", {"keys": keys},
         ).fetchall()
         if backfill and keys:
             order = {key: index for index, key in enumerate(keys)}
             sources.sort(key=lambda source: order[source["source_key"]])
-        adapters = {adapter for _, adapter in SOURCES.values()} - {"microdata"}
-        for source in sources:
-            key = source["source_key"]
-            if key == "zoom":
-                continue
-            run_id = connection.execute(
-                "INSERT INTO crawl_runs (source_key, status) VALUES (%s, 'running') RETURNING id",
-                (key,),
-            ).fetchone()["id"]
-            try:
-                if source["adapter"] not in adapters:
-                    raise ValueError("No supported adapter is configured")
-                budget = None if backfill else page_limit or source["page_budget"]
-                if backfill and key == "ajiracotz":
-                    source = {**source, "seed_url": "https://ajira.co.tz/jobs/"}
-                is_api = source["adapter"] in {"cv", "ekazi", "portal", "kazi"}
-                if (is_api and not backfill) or engine == "legacy":
-                    report = run_source(
-                        key, database_url, budget,
-                        source_config=(source["seed_url"], source["adapter"]),
-                    )
-                    report["engine"] = "api" if is_api else "legacy"
-                else:
-                    report = await crawl_board(
-                        source, database_url, budget, LOG_DIR / "crawlee", run_id
-                    )
-                coverage = report["coverage"]
-                status = "failed" if report["errors"] and not report["pages"] else (
-                    "partial" if report["errors"] else "completed"
-                )
-                if coverage == "incomplete":
-                    status = "partial" if report["pages"] else "failed"
-            except Exception as error:
-                status = "failed"
-                report = {"errors": [type(error).__name__]}
+
+        # An older runner may still hold the pre-migration global lock.
+        while not connection.execute("SELECT pg_try_advisory_lock(731427) AS acquired").fetchone()["acquired"]:
+            print("Waiting for the earlier scraper batch to release its lock.", flush=True)
+            await asyncio.sleep(60)
+        connection.execute("SELECT pg_advisory_unlock(731427)")
+
+        source_keys = [source["source_key"] for source in sources]
+        if refresh:
             connection.execute(
-                """UPDATE crawl_runs SET finished_at = now(), status = %s, report = %s
-                   WHERE id = %s""",
-                (status, Jsonb(report), run_id),
+                "UPDATE crawl_sources SET refresh_requested_at = now() WHERE source_key = ANY(%s)",
+                (source_keys,),
             )
-            print(json.dumps({"run_id": run_id, "source": key, "status": status, **report}), flush=True)
+        try:
+            pending = list(sources)
+            while pending:
+                next_pass = []
+                for source in pending:
+                    key = source["source_key"]
+                    if backfill and refresh_requested(connection, key):
+                        next_pass.append(source)
+                        continue
+                    locked = connection.execute(
+                        "SELECT pg_try_advisory_lock(731431, hashtext(%s)) AS acquired", (key,),
+                    ).fetchone()["acquired"]
+                    if not locked:
+                        print(f"{key}: {kind} waiting for the source lock", flush=True)
+                        next_pass.append(source)
+                        continue
+                    try:
+                        paused = await run_registered_source(
+                            connection, database_url, source, kind, engine, page_limit
+                        )
+                        if paused:
+                            next_pass.append(source)
+                    finally:
+                        if refresh:
+                            connection.execute(
+                                "UPDATE crawl_sources SET refresh_requested_at = NULL WHERE source_key = %s", (key,),
+                            )
+                        connection.execute("SELECT pg_advisory_unlock(731431, hashtext(%s))", (key,))
+                pending = next_pass
+                if pending:
+                    await asyncio.sleep(15)
+        finally:
+            if refresh:
+                connection.execute(
+                    "UPDATE crawl_sources SET refresh_requested_at = NULL WHERE source_key = ANY(%s)",
+                    (source_keys,),
+                )
         with psycopg.connect(database_url) as write_connection:
             print(f"Linked {reconcile(write_connection)} matching cross-posts", flush=True)
+
+
+async def run_registered_source(connection, database_url, source, kind, engine, page_limit):
+    key, adapter = source["source_key"], source["adapter"]
+    if kind == "backfill" and key == "ajiracotz":
+        source = {**source, "seed_url": "https://ajira.co.tz/jobs/"}
+    connection.execute(
+        """UPDATE crawl_runs SET status = 'interrupted', finished_at = now()
+           WHERE source_key = %s AND status = 'running'""", (key,),
+    )
+    previous = None
+    refresh_urls = None
+    budget = page_limit or source["page_budget"]
+    is_api = adapter in {"cv", "ekazi", "portal", "kazi"}
+    if kind == "refresh" and not is_api:
+        refresh_urls = []
+        if key in {"ajiracotz", "work.tz", "ajiraleo", "jobweb", "mabumbe"}:
+            last_refresh = connection.execute(
+                """SELECT report->'listing_urls' AS urls FROM crawl_runs
+                   WHERE source_key = %s AND run_kind = 'refresh' AND status = 'completed'
+                   ORDER BY finished_at DESC LIMIT 1""", (key,),
+            ).fetchone()
+            if last_refresh and last_refresh["urls"]:
+                refresh_urls = last_refresh["urls"]
+                budget = None
+    if kind == "backfill":
+        budget = None
+        previous = connection.execute(
+            """SELECT id, status, report FROM crawl_runs WHERE source_key = %s AND run_kind = 'backfill'
+               ORDER BY id DESC LIMIT 1""", (key,),
+        ).fetchone()
+        if previous and (
+            previous["status"] != "interrupted" or previous["report"].get("seed_url") != source["seed_url"]
+        ):
+            previous = None
+
+    if previous:
+        run_id = previous["id"]
+        connection.execute("UPDATE crawl_runs SET status = 'running', finished_at = NULL WHERE id = %s", (run_id,))
+    else:
+        run_id = connection.execute(
+            """INSERT INTO crawl_runs (source_key, run_kind, status, report)
+               VALUES (%s, %s, 'running', %s) RETURNING id""",
+            (key, kind, Jsonb({"seed_url": source["seed_url"]})),
+        ).fetchone()["id"]
+
+    try:
+        adapters = {adapter for _, adapter in SOURCES.values()} - {"microdata"}
+        if adapter not in adapters:
+            raise ValueError("No supported adapter is configured")
+        if engine == "legacy":
+            report = run_source(key, database_url, budget, source_config=(source["seed_url"], adapter))
+            report["engine"] = "legacy"
+        else:
+            old_report = previous["report"] if previous and "pages" in previous["report"] else None
+            def save_progress(progress):
+                connection.execute(
+                    "UPDATE crawl_runs SET report = %s WHERE id = %s",
+                    (Jsonb({**progress, "seed_url": source["seed_url"]}), run_id),
+                )
+
+            report = await crawl_board(
+                source, database_url, budget, LOG_DIR / "crawlee", run_id,
+                refresh_urls=refresh_urls,
+                resume_report=old_report,
+                save_progress=save_progress if kind == "backfill" else None,
+                should_pause=(lambda: refresh_requested(connection, key)) if kind == "backfill" else None,
+            )
+        if report["coverage"] == "paused for scheduled refresh":
+            status = "interrupted"
+        elif report["errors"] or report["coverage"] == "incomplete":
+            status = "partial" if report["pages"] else "failed"
+        else:
+            status = "completed"
+    except Exception as error:
+        status = "failed"
+        report = {"errors": [type(error).__name__]}
+    report["seed_url"] = source["seed_url"]
+    connection.execute(
+        """UPDATE crawl_runs SET finished_at = now(), status = %s, report = %s
+           WHERE id = %s""", (status, Jsonb(report), run_id),
+    )
+    log_report = {field: value for field, value in report.items() if field not in {"listing_urls", "listing_keys"}}
+    print(json.dumps({"run_id": run_id, "source": key, "kind": kind, "status": status, **log_report}), flush=True)
+    return status == "interrupted"
 
 
 def schedule():
@@ -162,7 +283,8 @@ def main():
         initialize(database_url)
         return
     print(f"Starting job-board update at {datetime.now(EAT).isoformat()}", flush=True)
-    asyncio.run(run(database_url, args.sources, args.max_pages, args.engine, backfill=args.command in {"backfill", "scheduled"}))
+    kind = {"scheduled": "refresh", "backfill": "backfill", "run": "manual"}[args.command]
+    asyncio.run(run(database_url, args.sources, args.max_pages, args.engine, kind=kind))
 
 
 if __name__ == "__main__":
