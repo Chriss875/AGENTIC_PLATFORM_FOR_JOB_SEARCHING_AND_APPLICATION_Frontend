@@ -14,7 +14,7 @@ from scrape_sources import Client, access_failure, api_postings, listing_links, 
 
 
 async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
-                      refresh_urls=None, resume_report=None, should_pause=None, save_progress=None):
+                      refresh_urls=None, resume_report=None, should_pause=None, save_progress=None, retry_urls=None):
     name, seed, mode = source["source_key"], source["seed_url"], source["adapter"]
     report = resume_report if resume_report is not None else new_report(name)
     report.update(engine="crawlee", coverage="complete")
@@ -155,7 +155,14 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                     checkpoint()
                 yield_to_refresh()
 
-            await crawler.run([Request.from_url(seed, label="listing")], purge_request_queue=False)
+            requests_to_run = [Request.from_url(seed, label="listing")]
+            if retry_urls is not None:
+                requests_to_run = [Request.from_url(url, label="detail") for url in retry_urls if allowed(url)]
+                if len(requests_to_run) != len(retry_urls):
+                    report["errors"].append("Some queued retries are disallowed by source policy")
+                report["coverage"] = "failed detail URLs rechecked"
+            if requests_to_run:
+                await crawler.run(requests_to_run, purge_request_queue=False)
     finally:
         client.session.close()
     if refresh_urls is not None:

@@ -5,7 +5,9 @@ import json
 import os
 from pathlib import Path
 import plistlib
+import re
 import sys
+from urllib.parse import urlparse
 from dotenv import load_dotenv
 import psycopg
 from psycopg.rows import dict_row
@@ -99,7 +101,7 @@ def refresh_requested(connection, key):
     ).fetchone()["pending"]
 
 
-async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kind="manual"):
+async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kind="manual", retry_urls=None):
     refresh = kind == "refresh"
     backfill = kind == "backfill"
     batch_key = {"refresh": 731428, "backfill": 731429, "manual": 731430}[kind]
@@ -146,7 +148,7 @@ async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kin
                         continue
                     try:
                         paused = await run_registered_source(
-                            connection, database_url, source, kind, engine, page_limit
+                            connection, database_url, source, kind, engine, page_limit, retry_urls
                         )
                         if paused:
                             next_pass.append(source)
@@ -169,7 +171,7 @@ async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kin
             print(f"Linked {reconcile(write_connection)} matching cross-posts", flush=True)
 
 
-async def run_registered_source(connection, database_url, source, kind, engine, page_limit):
+async def run_registered_source(connection, database_url, source, kind, engine, page_limit, retry_urls):
     key, adapter = source["source_key"], source["adapter"]
     policy = connection.execute(
         """SELECT access_review_reason, retry_after_at
@@ -245,6 +247,7 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
             report = await crawl_board(
                 source, database_url, budget, LOG_DIR / "crawlee", run_id,
                 refresh_urls=refresh_urls,
+                retry_urls=retry_urls,
                 resume_report=old_report,
                 save_progress=save_progress if kind == "backfill" else None,
                 should_pause=(lambda: refresh_requested(connection, key)) if kind == "backfill" else None,
@@ -282,6 +285,34 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
     return report.get("coverage") == "paused for scheduled refresh"
 
 
+def failed_detail_urls(database_url, run_id):
+    with psycopg.connect(database_url, row_factory=dict_row) as connection:
+        row = connection.execute(
+            "SELECT source_key, report FROM crawl_runs WHERE id = %s AND status = 'partial'",
+            (run_id,),
+        ).fetchone()
+    if not row:
+        raise ValueError("Retry needs the ID of a partially completed run")
+    errors = row["report"].get("errors", ())
+    if row["report"].get("access_policy") or any(
+        re.search(r"HTTPError: (?:401|403|429)\b|access challenge", error, re.I) for error in errors
+    ):
+        raise ValueError("Source access was blocked or throttled. Review its access status before another run.")
+    links = set()
+    for error in errors:
+        # Older reports store error messages as strings. Retry only known detail
+        # routes and transient HTTP/server or network errors.
+        link, separator, message = error.partition(": ")
+        if not separator:
+            continue
+        if not re.match(r"HTTPError: (?:500|502|504)\b|(?:ConnectionError|ReadTimeout|ConnectTimeout):", message):
+            continue
+        path = urlparse(link).path
+        if re.fullmatch(r"/(?:en/)?jobs?/[^/]+/?", path):
+            links.add(link)
+    return row["source_key"], sorted(links)
+
+
 def schedule():
     return {
         "Label": LABEL,
@@ -298,10 +329,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("init", "run", "backfill", "scheduled", "plist"))
     parser.add_argument("--sources", nargs="+")
+    parser.add_argument("--retry-run", type=int, help="Retry transient detail errors from a partial run")
     parser.add_argument("--max-pages", type=int, choices=range(1, 101))
     parser.add_argument("--engine", choices=("crawlee", "legacy"), default="crawlee",
                         help="Choose the queue runner for a manual troubleshooting run")
     args = parser.parse_args()
+    if args.retry_run is not None and (args.command != "run" or args.sources or args.engine != "crawlee"):
+        parser.error("--retry-run requires a manual Crawlee run without --sources")
     if args.engine == "legacy" and args.command != "run":
         parser.error("--engine legacy is available only for manual runs")
     if args.command == "backfill" and args.max_pages is not None:
@@ -317,7 +351,17 @@ def main():
         return
     print(f"Starting job-board update at {datetime.now(EAT).isoformat()}", flush=True)
     kind = {"scheduled": "refresh", "backfill": "backfill", "run": "manual"}[args.command]
-    asyncio.run(run(database_url, args.sources, args.max_pages, args.engine, kind=kind))
+    retry_urls = None
+    if args.retry_run is not None:
+        try:
+            key, retry_urls = failed_detail_urls(database_url, args.retry_run)
+        except ValueError as error:
+            parser.error(str(error))
+        args.sources = [key]
+        if not retry_urls:
+            print("No detail URLs with eligible transient errors were recorded.")
+            return
+    asyncio.run(run(database_url, args.sources, args.max_pages, args.engine, kind=kind, retry_urls=retry_urls))
 
 
 if __name__ == "__main__":
