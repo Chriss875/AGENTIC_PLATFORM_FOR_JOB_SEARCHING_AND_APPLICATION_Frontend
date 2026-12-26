@@ -409,12 +409,9 @@
       {
         "key": "maersk-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.maersk.com/Careers",
-        "review": {
-          "outcome": "access_refused",
-          "reason": "robots.txt disallows the vacancies page",
-          "checked": "2026-12-26"
-        }
+        "url": "https://maersk.wd3.myworkdayjobs.com/en-US/Maersk_Careers",
+        "verification_url": "https://www.maersk.com/careers",
+        "adapter": "workday_tz"
       }
     ]
   },
