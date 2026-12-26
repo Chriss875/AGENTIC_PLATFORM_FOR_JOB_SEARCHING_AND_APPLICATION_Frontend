@@ -52,7 +52,9 @@
       {
         "key": "nbc-tanzania-careers",
         "kind": "careers_info",
-        "url": "https://www.nbc.co.tz/en/vacancies/"
+        "url": "https://absa.wd3.myworkdayjobs.com/NBC_Careers",
+        "verification_url": "https://www.nbc.co.tz/en/vacancies/",
+        "adapter": "workday_tz"
       }
     ]
   },
@@ -207,7 +209,9 @@
       {
         "key": "tanzania-cigarette-careers",
         "kind": "group_portal",
-        "url": "https://jobs.jti.com/job/"
+        "url": "https://jobs.jti.com/search/?q=Tanzania",
+        "verification_url": "https://jobs.jti.com/job/",
+        "adapter": "successfactors_search_tz"
       }
     ]
   },
@@ -518,7 +522,9 @@
       {
         "key": "tanga-cement-careers",
         "kind": "careers_info",
-        "url": "https://www.simbacement.co.tz/en/career"
+        "url": "https://heidelbergmaterials.wd3.myworkdayjobs.com/Simba_Cement_Career_Site",
+        "verification_url": "https://www.simbacement.co.tz/en/career",
+        "adapter": "workday_tz"
       }
     ]
   },
@@ -588,8 +594,9 @@
       {
         "key": "eacop-tanzania-careers",
         "kind": "vacancy_listing",
-        "url": "https://www.eacop.com/eacop-careers/",
-        "verification_url": "https://www.eacop.com/job_category/eacop-career-opportunities-in-tanzania/page/3/"
+        "url": "https://eacop.wd3.myworkdayjobs.com/EACOP",
+        "verification_url": "https://www.eacop.com/job_category/eacop-career-opportunities-in-tanzania/page/3/",
+        "adapter": "workday_tz"
       }
     ]
   },
@@ -676,8 +683,9 @@
       {
         "key": "ey-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.ey.com/ey/",
-        "verification_url": "https://eyglobal.recsolu.com/jobs/1n2Xlayuawdfq9cQGWUlPg?locale=en"
+        "url": "https://careers.ey.com/ey/search/?q=Tanzania",
+        "verification_url": "https://eyglobal.recsolu.com/jobs/1n2Xlayuawdfq9cQGWUlPg?locale=en",
+        "adapter": "successfactors_search_tz"
       }
     ]
   },
@@ -707,7 +715,8 @@
         "key": "dar-stock-exchange-careers",
         "kind": "vacancy_listing",
         "url": "https://dse.co.tz/en/about-dse/contact-us/job-opportunities-at-dse",
-        "verification_url": "https://dse.co.tz/en/about-dse/contact-us/job-opportunities-at-dse/senior-accountant-cmw256h4401u124prmyjgqe5q"
+        "verification_url": "https://dse.co.tz/en/about-dse/contact-us/job-opportunities-at-dse/senior-accountant-cmw256h4401u124prmyjgqe5q",
+        "adapter": "dse_tz"
       }
     ]
   },
@@ -767,7 +776,8 @@
         "key": "bayer-tanzania-careers",
         "kind": "group_portal",
         "url": "https://bayer.wd103.myworkdayjobs.com/en-US/Bayer_External_Career_Site",
-        "verification_url": "https://bayer.wd103.myworkdayjobs.com/en-US/Bayer_External_Career_Site/job/Mbeya-Tanzania/Graduate-Trainee-Program---Tanzania_JR10003948"
+        "verification_url": "https://bayer.wd103.myworkdayjobs.com/en-US/Bayer_External_Career_Site/job/Mbeya-Tanzania/Graduate-Trainee-Program---Tanzania_JR10003948",
+        "adapter": "workday_tz"
       }
     ]
   },
@@ -781,8 +791,9 @@
       {
         "key": "yara-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://jobs.yara.com/",
-        "verification_url": "https://www.yara.co.tz/about-yara/careers/"
+        "url": "https://jobs.yara.com/search/?q=Tanzania",
+        "verification_url": "https://www.yara.co.tz/about-yara/careers/",
+        "adapter": "successfactors_search_tz"
       }
     ]
   },
@@ -853,7 +864,9 @@
       {
         "key": "orica-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.orica.com/search/"
+        "url": "https://careers.orica.com/search/?q=Tanzania",
+        "verification_url": "https://careers.orica.com/search/",
+        "adapter": "successfactors_search_tz"
       }
     ]
   },
@@ -1010,7 +1023,8 @@
       {
         "key": "melia-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.melia.com/search/"
+        "url": "https://careers.melia.com/search/?q=Tanzania",
+        "adapter": "melia_tz"
       }
     ]
   },
@@ -1223,7 +1237,9 @@
       {
         "key": "aums-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://jobs.perentigroup.com/go/AUMS-Jobs/7836510/"
+        "url": "https://jobs.perentigroup.com/search/?q=Tanzania",
+        "verification_url": "https://jobs.perentigroup.com/go/AUMS-Jobs/7836510/",
+        "adapter": "successfactors_search_tz"
       }
     ]
   },
@@ -1251,8 +1267,9 @@
       {
         "key": "scania-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://jobs.scania.com/go/Jobs-at-Scania/9096601/",
-        "verification_url": "https://jobs.scania.com/content/Career-Location-T3/?locale=en_US"
+        "url": "https://jobs.scania.com/search/?q=Tanzania",
+        "verification_url": "https://jobs.scania.com/content/Career-Location-T3/?locale=en_US",
+        "adapter": "successfactors_search_tz"
       }
     ]
   },
@@ -1294,7 +1311,9 @@
       {
         "key": "wartsila-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.wartsila.com/"
+        "url": "https://careers.wartsila.com/search/?q=Tanzania",
+        "verification_url": "https://careers.wartsila.com/",
+        "adapter": "successfactors_search_tz"
       }
     ]
   },

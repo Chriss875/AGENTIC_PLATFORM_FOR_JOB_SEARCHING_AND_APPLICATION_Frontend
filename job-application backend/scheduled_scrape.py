@@ -14,6 +14,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from company_careers import ADAPTER
 from crawl_board import crawl_board
+from official_careers import DSE_ADAPTER, MELIA_ADAPTER, SEARCH_ADAPTER, WORKDAY_ADAPTER
 from scrape_sources import EAT, SOURCES, initialize_database, reconcile, run_source
 from source_registry import initialize_registry
 
@@ -22,6 +23,7 @@ ROOT = Path(__file__).resolve().parent
 LOG_DIR = ROOT / "instance" / "scraper"
 HOURS = (3, 8, 16)
 LABEL = "com.rafiki.job-board-ingestion"
+COMPANY_LABEL = "com.rafiki.company-ingestion"
 SOURCE_DEFAULTS = (
     ("ajiracotz", "Ajira.co.tz", "job_board", 8),
     ("mabumbe", "Mabumbe", "job_board", 3),
@@ -104,10 +106,10 @@ def refresh_requested(connection, key):
     ).fetchone()["pending"]
 
 
-async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kind="manual", retry_urls=None):
+async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kind="manual", retry_urls=None, company_refresh=False):
     refresh = kind == "refresh"
     backfill = kind == "backfill"
-    batch_key = {"refresh": 731428, "backfill": 731429, "manual": 731430}[kind]
+    batch_key = 731432 if company_refresh else {"refresh": 731428, "backfill": 731429, "manual": 731430}[kind]
     with psycopg.connect(database_url, autocommit=True, row_factory=dict_row) as connection:
         if not connection.execute("SELECT pg_try_advisory_lock(%s) AS acquired", (batch_key,)).fetchone()["acquired"]:
             print(f"A {kind} batch is already running.", flush=True)
@@ -115,7 +117,10 @@ async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kin
         sources = connection.execute(
             """SELECT * FROM crawl_sources WHERE enabled AND source_key <> 'zoom'
                AND (%(keys)s::text[] IS NULL OR source_key = ANY(%(keys)s::text[]))
-               ORDER BY source_key""", {"keys": keys},
+               AND (NOT %(company_refresh)s OR category = 'company')
+               AND (NOT %(board_refresh)s OR category <> 'company')
+               ORDER BY source_key""", {"keys": keys, "company_refresh": company_refresh,
+                     "board_refresh": refresh and not company_refresh and keys is None},
         ).fetchall()
         if backfill and keys:
             order = {key: index for index, key in enumerate(keys)}
@@ -196,7 +201,7 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
     previous = None
     refresh_urls = None
     budget = page_limit or source["page_budget"]
-    is_api = adapter in {"cv", "ekazi", "portal", "kazi"}
+    is_api = adapter in {"cv", "ekazi", "portal", "kazi", WORKDAY_ADAPTER}
     if kind == "refresh" and not is_api:
         refresh_urls = []
         if key in {"ajiracotz", "work.tz", "ajiraleo", "jobweb", "mabumbe"}:
@@ -230,7 +235,9 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
         ).fetchone()["id"]
 
     try:
-        adapters = ({adapter for _, adapter in SOURCES.values()} - {"microdata"}) | {ADAPTER}
+        adapters = ({adapter for _, adapter in SOURCES.values()} - {"microdata"}) | {
+            ADAPTER, DSE_ADAPTER, MELIA_ADAPTER, SEARCH_ADAPTER, WORKDAY_ADAPTER,
+        }
         if adapter not in adapters:
             raise ValueError("No supported adapter is configured")
         if engine == "legacy":
@@ -247,8 +254,9 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
                     (Jsonb({**progress, "seed_url": source["seed_url"]}), run_id),
                 )
 
+            storage = "company-crawlee" if kind == "refresh" and source["category"] == "company" else "crawlee"
             report = await crawl_board(
-                source, database_url, budget, LOG_DIR / "crawlee", run_id,
+                source, database_url, budget, LOG_DIR / storage, run_id,
                 refresh_urls=refresh_urls,
                 retry_urls=retry_urls,
                 resume_report=old_report,
@@ -325,21 +333,23 @@ def failed_detail_urls(database_url, run_id):
     return row["source_key"], sorted(links)
 
 
-def schedule():
+def schedule(*, companies=False):
+    command = "company-scheduled" if companies else "scheduled"
+    log_name = "company-scheduled" if companies else "scheduled"
     return {
-        "Label": LABEL,
+        "Label": COMPANY_LABEL if companies else LABEL,
         "ProgramArguments": [str(ROOT / ".venv" / "bin" / "python"), "-u",
-                             str(ROOT / "scheduled_scrape.py"), "scheduled"],
+                             str(ROOT / "scheduled_scrape.py"), command],
         "WorkingDirectory": str(ROOT),
-        "StartCalendarInterval": [{"Hour": hour, "Minute": 0} for hour in HOURS],
-        "StandardOutPath": str(LOG_DIR / "scheduled.log"),
-        "StandardErrorPath": str(LOG_DIR / "scheduled-errors.log"),
+        "StartCalendarInterval": [{"Hour": hour, "Minute": 0} for hour in ((3,) if companies else HOURS)],
+        "StandardOutPath": str(LOG_DIR / f"{log_name}.log"),
+        "StandardErrorPath": str(LOG_DIR / f"{log_name}-errors.log"),
     }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("init", "run", "backfill", "scheduled", "plist"))
+    parser.add_argument("command", choices=("init", "run", "backfill", "scheduled", "plist", "company-scheduled", "company-plist"))
     parser.add_argument("--sources", nargs="+")
     parser.add_argument("--retry-run", type=int, help="Retry transient detail errors from a partial run")
     parser.add_argument("--max-pages", type=int, choices=range(1, 101))
@@ -352,8 +362,8 @@ def main():
         parser.error("--engine legacy is available only for manual runs")
     if args.command == "backfill" and args.max_pages is not None:
         parser.error("A backfill follows all available pages")
-    if args.command == "plist":
-        sys.stdout.buffer.write(plistlib.dumps(schedule()))
+    if args.command in {"plist", "company-plist"}:
+        sys.stdout.buffer.write(plistlib.dumps(schedule(companies=args.command == "company-plist")))
         return
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     load_dotenv(ROOT / ".env")
@@ -362,7 +372,7 @@ def main():
         initialize(database_url)
         return
     print(f"Starting job-board update at {datetime.now(EAT).isoformat()}", flush=True)
-    kind = {"scheduled": "refresh", "backfill": "backfill", "run": "manual"}[args.command]
+    kind = {"scheduled": "refresh", "company-scheduled": "refresh", "backfill": "backfill", "run": "manual"}[args.command]
     retry_urls = None
     if args.retry_run is not None:
         try:
@@ -373,7 +383,8 @@ def main():
         if not retry_urls:
             print("No detail URLs with eligible transient errors were recorded.")
             return
-    asyncio.run(run(database_url, args.sources, args.max_pages, args.engine, kind=kind, retry_urls=retry_urls))
+    asyncio.run(run(database_url, args.sources, args.max_pages, args.engine, kind=kind, retry_urls=retry_urls,
+                    company_refresh=args.command == "company-scheduled"))
 
 
 if __name__ == "__main__":
