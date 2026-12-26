@@ -139,8 +139,15 @@ def identity_keys(posting):
     return [hashlib.sha256(k.encode()).hexdigest() for k in keys]
 
 
+class RobotsUnavailable(ValueError):
+    """The host could not supply its crawl policy after a retry."""
+
+
 def access_failure(error):
     """Return the site cooldown or manual review reason for an access response."""
+    if isinstance(error, RobotsUnavailable):
+        retry_at = datetime.now(timezone.utc) + timedelta(hours=1)
+        return {"retry_at": retry_at.isoformat(), "reason": "robots.txt unavailable"}
     if isinstance(error, ValueError) and "access challenge" in str(error):
         return {"review_required": True, "reason": "Access challenge"}
     if not isinstance(error, requests.HTTPError) or error.response is None:
@@ -150,7 +157,7 @@ def access_failure(error):
     if status in {401, 403}:
         return {"review_required": True, "reason": f"HTTP {status}"}
     header = response.headers.get("Retry-After")
-    if status != 429 and not (status == 503 and header):
+    if status != 429 and not (status in {500, 502, 503, 504} and header):
         return None
     now = datetime.now(timezone.utc)
     retry_at = now + timedelta(hours=1)
@@ -179,17 +186,36 @@ class Client:
         self.last_request = 0
         self.delay = max(2, minimum_delay)
         self.robots = RobotFileParser()
-        response = self.raw(urljoin(url, "/robots.txt"), robots_request=True)
-        if response.status_code == 404:
-            self.robots.parse(["User-agent: *", "Allow: /"])
-        else:
-            response.raise_for_status()
-            if "Just a moment" in response.text[:3000]:
-                raise ValueError("Source returned an access challenge")
-            if "<html" in response.text[:3000].lower() or "<!doctype html" in response.text[:3000].lower():
-                raise ValueError("Source returned HTML instead of robots.txt")
-            self.robots.parse(response.text.splitlines())
-        self.delay = max(self.delay, self.robots.crawl_delay(USER_AGENT) or 0)
+        try:
+            response = self.fetch_robots(urljoin(url, "/robots.txt"))
+            if response.status_code == 404:
+                self.robots.parse(["User-agent: *", "Allow: /"])
+            else:
+                response.raise_for_status()
+                if "Just a moment" in response.text[:3000]:
+                    raise ValueError("Source returned an access challenge")
+                if "<html" in response.text[:3000].lower() or "<!doctype html" in response.text[:3000].lower():
+                    raise ValueError("Source returned HTML instead of robots.txt")
+                self.robots.parse(response.text.splitlines())
+            self.delay = max(self.delay, self.robots.crawl_delay(USER_AGENT) or 0)
+        except Exception:
+            self.session.close()
+            raise
+
+    def fetch_robots(self, url):
+        for attempt in range(2):
+            try:
+                response = self.raw(url, robots_request=True)
+                # Leave explicit access denials and Retry-After responses to the scheduler.
+                if response.status_code in {500, 502, 503, 504} and not response.headers.get("Retry-After"):
+                    response.raise_for_status()
+                return response
+            except requests.exceptions.SSLError:
+                raise
+            except (requests.Timeout, requests.ConnectionError, requests.HTTPError) as error:
+                if attempt == 1:
+                    raise RobotsUnavailable(f"robots.txt unavailable after retry: {error}") from error
+                time.sleep(max(10, self.delay))
 
     def raw(self, url, robots_request=False, *, method="GET", payload=None):
         for _ in range(5):

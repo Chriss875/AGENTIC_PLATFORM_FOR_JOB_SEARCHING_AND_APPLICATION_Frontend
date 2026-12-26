@@ -13,7 +13,7 @@ from official_careers import (
     BROWSER_NEWS_ADAPTER, MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, atcl_detail, atcl_links, cornerstone_postings, dse_links, monitor_items, monitored_postings, ncba_detail, ncba_links, oracle_posting, oracle_postings, perseus_posting, search_links, street_address_detail,
     tpc_postings, watch_links, workday_posting, workday_postings,
 )
-from scrape_sources import EAT, access_failure, new_report, official_copies, requisition_key, same_employer
+from scrape_sources import Client, EAT, RobotsUnavailable, USER_AGENT, access_failure, new_report, official_copies, requisition_key, same_employer
 
 
 class OfficialCareersTests(unittest.TestCase):
@@ -434,3 +434,47 @@ class OfficialCopyTests(unittest.TestCase):
     def test_cornerstone_links_share_one_job_number(self):
         link = "https://axian-group.csod.com/ux/ats/careersite/1/home/requisition/6088?c=axian-group&referrer=x"
         self.assertEqual(requisition_key(link), "cornerstone:axian-group|6088")
+
+
+class RobotsRetryTests(unittest.TestCase):
+    site = "https://employer.example/careers"
+
+    def response(self, status, text="", headers=None):
+        response = requests.Response()
+        response.status_code = status
+        response.url = "https://employer.example/robots.txt"
+        response._content = text.encode()
+        response.headers.update(headers or {})
+        return response
+
+    @patch("scrape_sources.time.sleep")
+    @patch.object(Client, "raw")
+    def test_temporary_failure_retries_and_uses_the_returned_policy(self, raw, sleep):
+        raw.side_effect = [
+            requests.Timeout("robots request timed out"),
+            self.response(200, "User-agent: *\nDisallow: /careers"),
+        ]
+        client = Client(self.site)
+        self.addCleanup(client.session.close)
+        self.assertFalse(client.robots.can_fetch(USER_AGENT, self.site))
+        self.assertEqual(raw.call_count, 2)
+        sleep.assert_called_once_with(10)
+
+    @patch("scrape_sources.time.sleep")
+    @patch.object(Client, "raw")
+    def test_repeated_timeout_leaves_the_source_in_cooldown(self, raw, sleep):
+        raw.side_effect = requests.Timeout("robots request timed out")
+        with self.assertRaises(RobotsUnavailable) as error:
+            Client(self.site)
+        self.assertEqual(raw.call_count, 2)
+        self.assertEqual(access_failure(error.exception)["reason"], "robots.txt unavailable")
+
+    @patch("scrape_sources.time.sleep")
+    @patch.object(Client, "raw")
+    def test_publishers_retry_after_is_not_retried_inline(self, raw, sleep):
+        raw.return_value = self.response(429, headers={"Retry-After": "3600"})
+        with self.assertRaises(requests.HTTPError) as error:
+            Client(self.site)
+        self.assertEqual(raw.call_count, 1)
+        sleep.assert_not_called()
+        self.assertEqual(access_failure(error.exception)["reason"], "HTTP 429")

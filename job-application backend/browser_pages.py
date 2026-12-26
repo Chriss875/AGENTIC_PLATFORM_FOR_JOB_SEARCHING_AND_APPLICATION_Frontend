@@ -43,7 +43,8 @@ class BrowserReader:
         try:
             return await self.open(url, capture)
         except requests.HTTPError as error:
-            if error.response.status_code < 500 or error.response.status_code == 503:
+            if (error.response.status_code < 500 or error.response.status_code == 503
+                    or error.response.headers.get("Retry-After")):
                 raise
             await asyncio.sleep(10)
             return await self.open(url, capture)
