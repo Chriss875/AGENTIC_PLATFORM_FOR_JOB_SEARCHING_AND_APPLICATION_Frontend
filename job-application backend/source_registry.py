@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
@@ -13,6 +14,7 @@ from psycopg.rows import dict_row
 
 ROOT = Path(__file__).resolve().parent
 COMPANY_CATALOGUE = ROOT / "company_sources.json"
+LINKEDIN_CATALOGUE = ROOT / "company_linkedin.json"
 CATEGORIES = ("company", "ngo", "government", "international")
 SOURCE_KINDS = ("vacancy_listing", "group_portal", "careers_info", "official_channel")
 SCHEMA = """
@@ -23,6 +25,13 @@ CREATE TABLE IF NOT EXISTS organizations (
     sector text,
     reference_url text NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS organization_linkedin_pages (
+    organization_key text PRIMARY KEY REFERENCES organizations (organization_key),
+    page_url text NOT NULL,
+    page_scope text NOT NULL CHECK (page_scope IN ('local', 'group')),
+    evidence_url text NOT NULL,
+    verified_on date NOT NULL
 );
 ALTER TABLE crawl_sources ADD COLUMN IF NOT EXISTS organization_key text
     REFERENCES organizations (organization_key);
@@ -95,6 +104,41 @@ def list_registry(connection, category):
     ).fetchall()
 
 
+def seed_linkedin_pages(connection, catalogue, verified_on):
+    added = 0
+    for key, page in catalogue.items():
+        slug = page["slug"]
+        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", slug, re.ASCII):
+            raise ValueError(f"Invalid LinkedIn company page slug for {key}: {slug!r}")
+        url = f"https://www.linkedin.com/company/{slug}/"
+        added += connection.execute(
+            """INSERT INTO organization_linkedin_pages
+                   (organization_key, page_url, page_scope, evidence_url, verified_on)
+               VALUES (%s, %s, %s, %s, %s)
+               ON CONFLICT (organization_key) DO UPDATE
+               SET page_url=EXCLUDED.page_url, page_scope=EXCLUDED.page_scope,
+                   evidence_url=EXCLUDED.evidence_url, verified_on=EXCLUDED.verified_on
+               WHERE organization_linkedin_pages.verified_on <= EXCLUDED.verified_on
+                   AND (organization_linkedin_pages.page_url, organization_linkedin_pages.page_scope,
+                        organization_linkedin_pages.evidence_url, organization_linkedin_pages.verified_on)
+                       IS DISTINCT FROM (EXCLUDED.page_url, EXCLUDED.page_scope,
+                                         EXCLUDED.evidence_url, EXCLUDED.verified_on)""",
+            (key, url, page["scope"], https_url(page.get("evidence_url", url)), verified_on),
+        ).rowcount
+    return added
+
+
+def list_linkedin_pages(connection):
+    return connection.execute(
+        """SELECT o.name, o.organization_key, p.page_url, p.page_scope,
+                  p.evidence_url, p.verified_on::text AS verified_on
+           FROM organizations o
+           LEFT JOIN organization_linkedin_pages p USING (organization_key)
+           WHERE o.category = 'company'
+           ORDER BY o.name"""
+    ).fetchall()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -102,6 +146,9 @@ def main():
     seed.add_argument("--catalogue", type=Path, default=COMPANY_CATALOGUE)
     listing = commands.add_parser("list", help="Show organizations and source readiness")
     listing.add_argument("--category", choices=CATEGORIES)
+    linkedin_seed = commands.add_parser("linkedin-seed", help="Add verified company pages for reference")
+    linkedin_seed.add_argument("--catalogue", type=Path, default=LINKEDIN_CATALOGUE)
+    commands.add_parser("linkedin-list", help="Show verified LinkedIn pages and coverage gaps")
     args = parser.parse_args()
     load_dotenv(ROOT / ".env")
     with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as connection:
@@ -110,6 +157,13 @@ def main():
             initialize_registry(connection)
             organizations, sources = seed_registry(connection, catalogue)
             print(f"Added {organizations} organizations and {sources} sources.")
+        elif args.command == "linkedin-seed":
+            catalogue = json.loads(args.catalogue.read_text(encoding="utf-8"))
+            initialize_registry(connection)
+            changed = seed_linkedin_pages(connection, catalogue["companies"], catalogue["verified_on"])
+            print(f"Added or updated {changed} LinkedIn company pages.")
+        elif args.command == "linkedin-list":
+            print(json.dumps(list_linkedin_pages(connection), indent=2, ensure_ascii=False))
         else:
             print(json.dumps(list_registry(connection, args.category), indent=2, ensure_ascii=False))
 
