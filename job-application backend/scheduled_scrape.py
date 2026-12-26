@@ -258,6 +258,15 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
             status = "partial" if report["pages"] else "failed"
         else:
             status = "completed"
+    except OSError as error:
+        status = "interrupted" if kind == "backfill" else "failed"
+        report = connection.execute("SELECT report FROM crawl_runs WHERE id = %s", (run_id,)).fetchone()["report"]
+        report["coverage"] = "incomplete"
+        report["last_os_error"] = {
+            "type": type(error).__name__,
+            "errno": error.errno,
+            "message": error.strerror or str(error),
+        }
     except Exception as error:
         status = "failed"
         report = {"errors": [type(error).__name__]}
