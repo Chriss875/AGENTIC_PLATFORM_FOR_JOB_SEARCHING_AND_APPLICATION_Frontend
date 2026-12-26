@@ -10,7 +10,7 @@ from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup
 from pypdf import PdfReader
 
-from scrape_sources import EAT, clean, deadline, explicit_deadline, parse_html
+from scrape_sources import EAT, clean, deadline, explicit_deadline, json_nodes, parse_html
 
 
 DSE_ADAPTER = "dse_tz"
@@ -380,6 +380,64 @@ def monitor_items(html, url, mode):
         return [line for line in lines if VACANCY.search(line)]
     links = {urljoin(url, anchor["href"]).split("#")[0].split("?")[0] for anchor in soup.select("a[href]")}
     return lines + sorted(link for link in links if re.search(r"/(?:jobs?|vacanc\w*|careers?)/.|vacanc|\.pdf$", link, re.I))
+
+
+def monitored_postings(html, seed, employer):
+    """Read employer-published JobPosting records embedded on a monitored site."""
+    soup = BeautifulSoup(html, "html.parser")
+    seed_url = urlsplit(seed)
+    for script in soup.select('script[type="application/ld+json"]'):
+        try:
+            data = json.loads(script.get_text())
+        except ValueError:
+            continue
+        for job in json_nodes(data):
+            types = job.get("@type")
+            if types != "JobPosting" and not (isinstance(types, list) and "JobPosting" in types):
+                continue
+            raw_url = job.get("url")
+            if not isinstance(raw_url, str) or not raw_url.strip():
+                continue
+            link = urlsplit(urljoin(seed, raw_url))._replace(fragment="")
+            if link.scheme != "https" or link.netloc != seed_url.netloc:
+                continue
+            if (link.path.rstrip("/"), link.query) == (seed_url.path.rstrip("/"), seed_url.query):
+                continue
+
+            locations = job.get("jobLocation")
+            if not isinstance(locations, list):
+                locations = [locations]
+            location = None
+            for place in locations:
+                address = place.get("address") if isinstance(place, dict) else None
+                if not isinstance(address, dict):
+                    continue
+                country = address.get("addressCountry")
+                if isinstance(country, dict):
+                    country = country.get("name")
+                if str(country).strip().casefold() in {"tz", "tza", "tanzania", "united republic of tanzania"}:
+                    location = clean(address.get("addressLocality")) or "Tanzania"
+                    break
+            if not location:
+                continue
+
+            title = clean(job.get("title"))
+            body = clean(job.get("description"))
+            if not title or not body:
+                continue
+            closing_time = min(
+                (date for date in (deadline(job.get("validThrough")), explicit_deadline(body)) if date),
+                default=None,
+            )
+            yield {
+                "source_url": link.geturl(),
+                "application_url": link.geturl(),
+                "title": title,
+                "employer": employer,
+                "location": location,
+                "posting_text": body,
+                "deadline_at": closing_time,
+            }
 
 
 def added_items(items, previous):

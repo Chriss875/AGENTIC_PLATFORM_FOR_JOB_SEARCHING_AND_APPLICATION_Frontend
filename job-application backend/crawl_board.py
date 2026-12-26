@@ -15,7 +15,7 @@ from company_careers import ADAPTER, successfactors_detail, successfactors_links
 from official_careers import (
     ATCL_ADAPTER, BROWSER_ADAPTERS, CORNERSTONE_ADAPTER, DSE_ADAPTER, FEED_ADAPTERS, MELIA_ADAPTER, MONITOR_ADAPTERS, NCBA_ADAPTER, ORACLE_ADAPTER, PERSEUS_ADAPTER, SEARCH_ADAPTER,
     TPC_ADAPTER, WATCH_ADAPTER, WORKABLE_ADAPTER, WORKDAY_ADAPTER, added_items, atcl_detail, atcl_links,
-    cornerstone_postings, dse_detail, dse_links, monitor_items,
+    cornerstone_postings, dse_detail, dse_links, monitor_items, monitored_postings,
     ncba_detail, ncba_links, oracle_postings, perseus_postings, search_links, street_address_detail, tpc_postings, watch_links,
     workable_postings, workday_postings,
 )
@@ -143,6 +143,10 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                 if mode in MONITOR_ADAPTERS:
                     report["page_items"] = monitor_items(response.text, url, mode)
                     report["pages"] += 1
+                    for posting in monitored_postings(response.text, url, source["display_name"]):
+                        if allowed(posting["source_url"]):
+                            report["discovered"] += 1
+                            persist_posting(connection, name, posting, report)
                     previous = connection.execute(
                         """SELECT report->'page_items' FROM crawl_runs
                            WHERE source_key = %s AND status = 'completed' AND report->>'seed_url' = %s

@@ -110,7 +110,9 @@ def refresh_requested(connection, key):
     ).fetchone()["pending"]
 
 
-async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kind="manual", retry_urls=None, company_refresh=False):
+async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kind="manual", retry_urls=None, company_refresh=False, pilot=False):
+    if pilot and (kind != "manual" or engine != "crawlee" or len(keys or []) != 1):
+        raise ValueError("A pilot requires exactly one registered Crawlee source")
     refresh = kind == "refresh"
     backfill = kind == "backfill"
     batch_key = 731432 if company_refresh else {"refresh": 731428, "backfill": 731429, "manual": 731430}[kind]
@@ -119,11 +121,11 @@ async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kin
             print(f"A {kind} batch is already running.", flush=True)
             return
         sources = connection.execute(
-            """SELECT * FROM crawl_sources WHERE enabled AND source_key <> 'zoom'
+            """SELECT * FROM crawl_sources WHERE (enabled OR %(pilot)s) AND source_key <> 'zoom'
                AND (%(keys)s::text[] IS NULL OR source_key = ANY(%(keys)s::text[]))
                AND (NOT %(company_refresh)s OR category = 'company')
                AND (NOT %(board_refresh)s OR category <> 'company')
-               ORDER BY source_key""", {"keys": keys, "company_refresh": company_refresh,
+               ORDER BY source_key""", {"keys": keys, "pilot": pilot, "company_refresh": company_refresh,
                      "board_refresh": refresh and not company_refresh and keys is None},
         ).fetchall()
         if backfill and keys:
@@ -356,11 +358,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("init", "run", "backfill", "scheduled", "plist", "company-scheduled", "company-plist"))
     parser.add_argument("--sources", nargs="+")
+    parser.add_argument("--pilot-source", help="Run one registered source without enabling it")
     parser.add_argument("--retry-run", type=int, help="Retry transient detail errors from a partial run")
     parser.add_argument("--max-pages", type=int, choices=range(1, 101))
     parser.add_argument("--engine", choices=("crawlee", "legacy"), default="crawlee",
                         help="Choose the queue runner for a manual troubleshooting run")
     args = parser.parse_args()
+    if args.pilot_source and (args.command != "run" or args.sources or args.retry_run is not None
+                              or args.engine != "crawlee"):
+        parser.error("--pilot-source requires a manual Crawlee run without --sources or --retry-run")
     if args.retry_run is not None and (args.command != "run" or args.sources or args.engine != "crawlee"):
         parser.error("--retry-run requires a manual Crawlee run without --sources")
     if args.engine == "legacy" and args.command != "run":
@@ -388,8 +394,11 @@ def main():
         if not retry_urls:
             print("No detail URLs with eligible transient errors were recorded.")
             return
-    asyncio.run(run(database_url, args.sources, args.max_pages, args.engine, kind=kind, retry_urls=retry_urls,
-                    company_refresh=args.command == "company-scheduled"))
+    asyncio.run(run(
+        database_url, [args.pilot_source] if args.pilot_source else args.sources, args.max_pages, args.engine,
+        kind=kind, retry_urls=retry_urls, company_refresh=args.command == "company-scheduled",
+        pilot=bool(args.pilot_source),
+    ))
 
 
 if __name__ == "__main__":

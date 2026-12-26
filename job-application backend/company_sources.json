@@ -837,13 +837,10 @@
     "sources": [
       {
         "key": "shelys-pharmaceuticals-careers",
-        "kind": "group_portal",
-        "url": "https://www.aspenpharma.com/careers-at-aspen/",
-        "review": {
-          "outcome": "no_listing",
-          "reason": "No Tanzania vacancies listed",
-          "checked": "2026-12-26"
-        }
+        "kind": "careers_info",
+        "url": "https://shelysafrica.com/job-openings/",
+        "verification_url": "https://shelysafrica.com/",
+        "adapter": "page_monitor"
       }
     ]
   },

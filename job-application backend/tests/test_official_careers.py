@@ -1,10 +1,11 @@
 from datetime import datetime, timezone
+import json
 import unittest
 
 from bs4 import BeautifulSoup
 
 from official_careers import (
-    BROWSER_NEWS_ADAPTER, MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, atcl_detail, atcl_links, cornerstone_postings, dse_links, monitor_items, ncba_detail, ncba_links, oracle_posting, oracle_postings, perseus_posting, search_links, street_address_detail,
+    BROWSER_NEWS_ADAPTER, MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, atcl_detail, atcl_links, cornerstone_postings, dse_links, monitor_items, monitored_postings, ncba_detail, ncba_links, oracle_posting, oracle_postings, perseus_posting, search_links, street_address_detail,
     tpc_postings, watch_links, workday_posting, workday_postings,
 )
 from scrape_sources import EAT, new_report, official_copies, requisition_key, same_employer
@@ -64,6 +65,33 @@ class OfficialCareersTests(unittest.TestCase):
         html = """<meta itemprop="addressLocality" content="Geita"><meta itemprop="addressCountry" content="TZ">
                   <h1 itemprop="title">Fitter</h1><div itemprop="description">Repair rigs.</div>"""
         self.assertEqual(street_address_detail(html, "https://x.example/job/a/1/", "AUMS")["location"], "Geita")
+
+
+class MonitoredPostingsTests(unittest.TestCase):
+    def test_imports_only_postings_with_explicit_tanzania_location_and_own_advert_url(self):
+        job = {
+            "@type": ["JobPosting", "Thing"],
+            "url": "/jobs/analyst",
+            "title": "Analyst",
+            "description": "<p>Analyse payments.</p>",
+            "validThrough": "2027-01-15",
+            "jobLocation": [
+                {"address": {"addressCountry": "KE", "addressLocality": "Nairobi"}},
+                {"address": {"addressCountry": {"name": "TZ"}, "addressLocality": "Arusha"}},
+            ],
+        }
+        html = '<script type="application/ld+json">' + json.dumps({"@graph": [
+            job,
+            dict(job, url="/jobs/engineer", validThrough=None),
+            dict(job, url="https://other.example/job/analyst"),
+            dict(job, url="/careers/"),
+            dict(job, jobLocation=[job["jobLocation"][0]]),
+        ]}) + '</script>'
+        analyst, engineer = monitored_postings(html, "https://employer.example/careers", "Employer")
+        self.assertEqual(analyst["source_url"], "https://employer.example/jobs/analyst")
+        self.assertEqual(analyst["location"], "Arusha")
+        self.assertEqual(analyst["deadline_at"], datetime(2027, 1, 15, 23, 59, 59, tzinfo=EAT))
+        self.assertIsNone(engineer["deadline_at"])
 
 
 class WorkdayTests(unittest.TestCase):
