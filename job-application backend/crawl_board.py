@@ -10,6 +10,7 @@ from crawlee.storage_clients import FileSystemStorageClient
 from crawlee.storages import RequestQueue
 import psycopg
 import requests
+from company_careers import ADAPTER, successfactors_detail, successfactors_links
 from scrape_sources import Client, access_failure, api_postings, listing_links, new_report, next_page, parse_detail, persist_posting
 
 
@@ -109,7 +110,8 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                 response = await asyncio.to_thread(client.get, url)
                 listing_keys.add(context.request.unique_key)
                 soup = BeautifulSoup(response.text, "html.parser")
-                links = listing_links(soup, url, client, mode, expired_links, report)
+                links = (successfactors_links(soup, url) if mode == ADAPTER
+                         else listing_links(soup, url, client, mode, expired_links, report))
                 report["pages"] += 1
                 same_host_links = {link for link in links if urlparse(link).netloc == client.host}
                 if refresh_urls is not None:
@@ -147,7 +149,13 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                 url = context.request.url
                 report["discovered"] += 1
                 response = await asyncio.to_thread(client.get, url)
-                link, posting = parse_detail(response, url, mode, report)
+                if mode == ADAPTER:
+                    link = url
+                    posting = successfactors_detail(response.text, url, source["display_name"])
+                    if posting is None:
+                        report["unparsed_or_nonjob"] += 1
+                else:
+                    link, posting = parse_detail(response, url, mode, report)
                 if posting:
                     posting["source_url"] = link
                     persist_posting(connection, name, posting, report)

@@ -12,8 +12,10 @@ from dotenv import load_dotenv
 import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
+from company_careers import ADAPTER
 from crawl_board import crawl_board
 from scrape_sources import EAT, SOURCES, initialize_database, reconcile, run_source
+from source_registry import initialize_registry
 
 
 ROOT = Path(__file__).resolve().parent
@@ -84,6 +86,7 @@ def initialize(database_url):
     initialize_database(database_url)
     with psycopg.connect(database_url) as connection:
         connection.execute(SCHEMA)
+        initialize_registry(connection)
         with connection.cursor() as cursor:
             cursor.executemany(
                 """INSERT INTO crawl_sources
@@ -227,7 +230,7 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
         ).fetchone()["id"]
 
     try:
-        adapters = {adapter for _, adapter in SOURCES.values()} - {"microdata"}
+        adapters = ({adapter for _, adapter in SOURCES.values()} - {"microdata"}) | {ADAPTER}
         if adapter not in adapters:
             raise ValueError("No supported adapter is configured")
         if engine == "legacy":
