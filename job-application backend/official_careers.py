@@ -2,11 +2,13 @@
 
 from collections import Counter
 from datetime import datetime, time, timedelta, timezone
+import io
 import json
 import re
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
+from pypdf import PdfReader
 
 from scrape_sources import EAT, clean, deadline, explicit_deadline, parse_html
 
@@ -23,11 +25,20 @@ TPC_ADAPTER = "tpc_tz"
 NCBA_ADAPTER = "ncba_tz"
 WATCH_ADAPTER = "vacancy_watch"
 WORKABLE_ADAPTER = "workable_tz"
-FEED_ADAPTERS = {ORACLE_ADAPTER, TPC_ADAPTER, WORKABLE_ADAPTER, WORKDAY_ADAPTER}
+PERSEUS_ADAPTER = "perseus_pdf_tz"
+FEED_ADAPTERS = {ORACLE_ADAPTER, PERSEUS_ADAPTER, TPC_ADAPTER, WORKABLE_ADAPTER, WORKDAY_ADAPTER}
 # For pages that can be read but not imported: report what appeared since the last check.
 MONITOR_ADAPTER = "page_monitor"
 MONITOR_TZ_ADAPTER = "page_monitor_tz"  # Worldwide pages: only lines that name a Tanzanian place.
-MONITOR_ADAPTERS = {MONITOR_ADAPTER, MONITOR_TZ_ADAPTER}
+BROWSER_MONITOR_ADAPTER = "browser_monitor"
+BROWSER_MONITOR_TZ_ADAPTER = "browser_monitor_tz"
+BROWSER_NEWS_ADAPTER = "browser_monitor_news"  # Company news pages: only lines that mention a vacancy.
+BROWSER_MONITORS = {BROWSER_MONITOR_ADAPTER, BROWSER_MONITOR_TZ_ADAPTER, BROWSER_NEWS_ADAPTER}
+MONITOR_ADAPTERS = {MONITOR_ADAPTER, MONITOR_TZ_ADAPTER} | BROWSER_MONITORS
+VACANCY = re.compile(r"\b(?:vacanc\w*|hiring|recruitment|job opportunit\w*|ajira|nafasi za kazi|internship)\b", re.I)
+ATCL_ADAPTER = "atcl_tz"
+CORNERSTONE_ADAPTER = "cornerstone_tz"
+BROWSER_ADAPTERS = {ATCL_ADAPTER, CORNERSTONE_ADAPTER} | BROWSER_MONITORS
 TZ_PLACE = re.compile(
     r"\b(?:Tanzania|Zanzibar|Dar[ -]es[ -]Salaam|Arusha|Mwanza|Dodoma|Mbeya|Moshi|Kilimanjaro|Tanga|Morogoro|"
     r"Mtwara|Tabora|Kigoma|Shinyanga|Geita|Iringa|Serengeti)\b", re.I,
@@ -363,8 +374,10 @@ def monitor_items(html, url, mode):
     lines = [line[:200] for line in lines if re.search(r"[A-Za-z]{3}", line) and not re.search(r"\bago\b", line)]
     if not lines:
         raise ValueError("Careers page has no readable text to monitor")
-    if mode == MONITOR_TZ_ADAPTER:
+    if mode in {MONITOR_TZ_ADAPTER, BROWSER_MONITOR_TZ_ADAPTER}:
         return [line for line in lines if TZ_PLACE.search(line)]
+    if mode == BROWSER_NEWS_ADAPTER:
+        return [line for line in lines if VACANCY.search(line)]
     links = {urljoin(url, anchor["href"]).split("#")[0].split("?")[0] for anchor in soup.select("a[href]")}
     return lines + sorted(link for link in links if re.search(r"/(?:jobs?|vacanc\w*|careers?)/.|vacanc|\.pdf$", link, re.I))
 
@@ -372,3 +385,103 @@ def monitor_items(html, url, mode):
 def added_items(items, previous):
     """Return what the page gained, counting repeats such as a second "Dar es Salaam" row."""
     return list((Counter(items) - Counter(previous)).elements())
+
+
+def atcl_links(soup, current):
+    """List Air Tanzania's open positions and check that none are missing from the page."""
+    count = re.search(r"(\d+) positions? open", soup.get_text(" ", strip=True))
+    links = {}
+    for anchor in soup.select("a[href]"):
+        url = urljoin(current, anchor["href"])
+        if re.fullmatch(r"/vacancies/[0-9a-f-]{36}", urlsplit(url).path):
+            links[url] = None
+    if count is None or int(count[1]) != len(links):
+        raise ValueError("Air Tanzania's listed position count does not match its job links")
+    return list(links)
+
+
+def atcl_detail(html, url, employer):
+    soup = BeautifulSoup(html, "html.parser")
+    title = soup.select_one("h1, h2")
+    if title is None:
+        return None
+    page = soup.get_text("\n", strip=True)
+    body = page[page.find(title.get_text("\n", strip=True)):]
+    closing = re.search(r"Deadline:\s*(\d{1,2} [A-Za-z]+),? (\d{4})", body)
+    location = re.search(r"Closes in[^\n]*\n([^\n]+)", body)
+    return {
+        "title": re.sub(r"\s+-\s+\d+ Posts?$", "", title.get_text(" ", strip=True)),
+        "employer": employer,
+        "location": location[1] if location else "Tanzania",
+        "posting_text": body,
+        "deadline_at": deadline(f"{closing[1]} {closing[2]}") if closing else None,
+        "application_url": url,
+    }
+
+
+def cornerstone_postings(replies, url, employer, report):
+    """Yield Tanzania jobs from the search replies a Cornerstone careers page receives."""
+    replies = [reply["data"] for reply in replies if "requisitions" in (reply.get("data") or {})]
+    if not replies:
+        raise ValueError("Cornerstone careers page returned no search results")
+    page = urlsplit(url)
+    jobs = {job["requisitionId"]: job for reply in replies for job in reply["requisitions"]}
+    report["pages"] += 1
+    if len(jobs) < max(reply["totalCount"] for reply in replies):
+        report["coverage"] = "page limit reached"
+    for number, job in jobs.items():
+        if "TZ" not in {place.get("country") for place in job.get("locations") or []}:
+            continue
+        report["discovered"] += 1
+        title = clean(job["displayJobTitle"])
+        body = clean(job.get("externalDescription"))
+        if "INTERNAL JOB DESCRIPTION" in body.upper()[:60]:
+            body = ""
+        link = f"https://{page.netloc}{page.path.rstrip('/')}/requisition/{number}?c={page.netloc.split('.')[0]}"
+        yield {
+            "source_url": link,
+            "title": title,
+            "employer": employer,
+            "location": "Tanzania",
+            "posting_text": body or f"{title}\nReference: req{number}\nSee the employer's page for the full description.",
+            "deadline_at": deadline(job.get("postingExpirationDate")),
+            "application_url": link,
+        }
+
+
+def perseus_posting(text, title, url, employer):
+    """Read one Perseus advert from its PDF text, or return None when the job is outside Tanzania."""
+    body = " ".join(text.split())
+    location = re.search(r"Location:\s*(.{0,80}?Tanzania)", body)
+    if not location:
+        return None
+    closing = re.search(r"Applications close on (\d{1,2}(?:st|nd|rd|th)? [A-Za-z]+ \d{4})", body)
+    return {
+        "source_url": url,
+        "title": title,
+        "employer": employer,
+        "location": location[1],
+        "posting_text": body,
+        "deadline_at": deadline(closing[1]) if closing else None,
+        "application_url": url,
+    }
+
+
+def perseus_postings(client, url, employer, report):
+    """Yield Tanzania jobs from the PDF adverts on Perseus Mining's opportunities page."""
+    soup = BeautifulSoup(client.get(url).text, "html.parser")
+    report["pages"] += 1
+    if "Current Opportunities" not in soup.get_text(" ", strip=True):
+        raise ValueError("Perseus opportunities page has changed")
+    for tag in soup.select("header, footer, nav"):
+        tag.decompose()
+    adverts = {urljoin(url, anchor["href"]): anchor.get_text(" ", strip=True)
+               for anchor in soup.select("a[href]") if anchor["href"].lower().endswith(".pdf")}
+    for link, title in adverts.items():
+        report["discovered"] += 1
+        pages = PdfReader(io.BytesIO(client.get(link).content)).pages
+        posting = perseus_posting(" ".join(page.extract_text() or "" for page in pages), title, link, employer)
+        if posting is None:
+            report["unparsed_or_nonjob"] += 1
+        else:
+            yield posting

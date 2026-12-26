@@ -4,7 +4,7 @@ import unittest
 from bs4 import BeautifulSoup
 
 from official_careers import (
-    MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, dse_links, monitor_items, ncba_detail, ncba_links, oracle_posting, oracle_postings, search_links, street_address_detail,
+    BROWSER_NEWS_ADAPTER, MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, atcl_detail, atcl_links, cornerstone_postings, dse_links, monitor_items, ncba_detail, ncba_links, oracle_posting, oracle_postings, perseus_posting, search_links, street_address_detail,
     tpc_postings, watch_links, workday_posting, workday_postings,
 )
 from scrape_sources import EAT, new_report, requisition_key
@@ -222,6 +222,15 @@ class LocalEmployerTests(unittest.TestCase):
             watch_links(BeautifulSoup("Branch Manager, apply now", "html.parser"), "u")
 
 
+class PerseusTests(unittest.TestCase):
+    def test_reads_pdf_text_for_tanzania_only(self):
+        text = "HR MANAGER Location: Nyanzaga Mine\n Site, Tanzania Employment: Fixed. Applications close on 08th January 2027. Only"
+        posting = perseus_posting(text, "HR Manager", "https://perseusmining.com/a.pdf", "Perseus")
+        self.assertEqual(posting["location"], "Nyanzaga Mine Site, Tanzania")
+        self.assertEqual(posting["deadline_at"], datetime(2027, 1, 8, 23, 59, 59, tzinfo=EAT))
+        self.assertIsNone(perseus_posting(text.replace("Tanzania", "Ghana"), "HR Manager", "u", "Perseus"))
+
+
 class PageMonitorTests(unittest.TestCase):
     url = "https://example.co.tz/careers"
 
@@ -237,6 +246,10 @@ class PageMonitorTests(unittest.TestCase):
         new = monitor_items("<p>Clerk</p><p>Dar es Salaam</p><p>Nairobi</p><p>Dar es Salaam</p>", self.url, MONITOR_TZ_ADAPTER)
         self.assertEqual(added_items(new, old), ["Dar es Salaam"])
 
+    def test_news_page_reports_only_vacancies(self):
+        page = "<p>Waziri atembelea ofisi</p><p>Tangazo la nafasi za kazi</p><p>Sales Vacancies</p>"
+        self.assertEqual(monitor_items(page, self.url, BROWSER_NEWS_ADAPTER), ["Tangazo la nafasi za kazi", "Sales Vacancies"])
+
     def test_page_without_text_fails_visibly(self):
         with self.assertRaises(ValueError):
             monitor_items("<div id=app></div>", self.url, MONITOR_TZ_ADAPTER)
@@ -246,3 +259,35 @@ class PageMonitorTests(unittest.TestCase):
         job = '{"title":"Driver","city":"Arusha","country":"Tanzania","jobId":"7"},{"title":"Cook","country":"Kenya"}'
         self.assertEqual(monitor_items(page % job, self.url, MONITOR_TZ_ADAPTER), ["Driver (Arusha, 7)"])
         self.assertEqual(monitor_items(page % "", self.url, MONITOR_TZ_ADAPTER), [])
+
+
+class BrowserPageTests(unittest.TestCase):
+    def test_atcl_listing_must_match_its_own_count(self):
+        link = '<a href="/vacancies/4c5a9001-1f21-47a9-afe8-6af98bfa5673">Captain</a>'
+        page = "https://recruitment.atcl.co.tz/"
+        self.assertEqual(len(atcl_links(BeautifulSoup("1 position open" + link, "html.parser"), page)), 1)
+        with self.assertRaises(ValueError):
+            atcl_links(BeautifulSoup("2 positions open" + link, "html.parser"), page)
+
+    def test_atcl_detail_reads_location_and_deadline(self):
+        html = """<nav>Sign in</nav><h1>Captain - 50 Posts</h1><p>Closes in 36 days</p><p>Dar es salam, Tanzania</p>
+            <p>Must hold a licence.</p><p>Deadline: 31 Jan, 2027</p>"""
+        posting = atcl_detail(html, "https://recruitment.atcl.co.tz/vacancies/x", "Air Tanzania")
+        self.assertEqual((posting["title"], posting["location"]), ("Captain", "Dar es salam, Tanzania"))
+        self.assertEqual(posting["deadline_at"], datetime(2027, 1, 31, 23, 59, 59, tzinfo=EAT))
+
+    def test_cornerstone_keeps_tanzania_and_never_invents_a_description(self):
+        def job(number, country):
+            return {"requisitionId": number, "displayJobTitle": "Auditor", "locations": [{"country": country}],
+                    "externalDescription": "&lt;&lt;INTERNAL JOB DESCRIPTION&gt;&gt;", "postingExpirationDate": "30/12/2026"}
+
+        report = new_report("yas")
+        replies = [{"data": {"totalCount": 2, "requisitions": [job(1, "TZ"), job(2, "KE")]}}]
+        url = "https://axian-group.csod.com/ux/ats/careersite/1/home?c=axian-group&country=tz"
+        jobs = list(cornerstone_postings(replies, url, "Yas", report))
+        self.assertEqual([item["source_url"] for item in jobs],
+                         ["https://axian-group.csod.com/ux/ats/careersite/1/home/requisition/1?c=axian-group"])
+        self.assertEqual(jobs[0]["deadline_at"], datetime(2026, 12, 30, 23, 59, 59, tzinfo=EAT))
+        self.assertIn("See the employer's page", jobs[0]["posting_text"])
+        with self.assertRaises(ValueError):
+            list(cornerstone_postings([], url, "Yas", report))

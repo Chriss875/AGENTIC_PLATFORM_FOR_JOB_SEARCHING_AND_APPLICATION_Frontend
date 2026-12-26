@@ -159,10 +159,11 @@
         "url": "https://axian-group.csod.com/ux/ats/careersite/1/home?c=axian-group&country=tz",
         "verification_url": "https://yas.co.tz/careers/",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "scraped",
+          "reason": "Scraped in a browser; only adverts with a closing date are saved",
           "checked": "2026-12-26"
-        }
+        },
+        "adapter": "cornerstone_tz"
       }
     ]
   },
@@ -269,12 +270,15 @@
       {
         "key": "bakhresa-group-careers",
         "kind": "official_channel",
-        "url": "https://www.linkedin.com/company/bakhresagroup/",
+        "url": "https://bakhresa.com/careers/",
         "review": {
-          "outcome": "linkedin_only",
-          "reason": "Only a LinkedIn page is verified",
+          "outcome": "monitored",
+          "reason": "Own careers page; the one advert is from July 2025",
+          "monitoring": "daily",
           "checked": "2026-12-26"
-        }
+        },
+        "verification_url": "https://www.linkedin.com/company/bakhresagroup/",
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -288,12 +292,15 @@
       {
         "key": "tanzania-breweries-careers",
         "kind": "group_portal",
-        "url": "https://careers.smartrecruiters.com/abinbev1",
+        "url": "https://www.tanzaniabreweries.co.tz/careers-new-build",
         "review": {
-          "outcome": "access_refused",
-          "reason": "SmartRecruiters robots.txt disallows the feed",
+          "outcome": "monitored",
+          "reason": "Own careers page; the SmartRecruiters portal refuses crawlers",
+          "monitoring": "limited",
           "checked": "2026-12-26"
-        }
+        },
+        "verification_url": "https://careers.smartrecruiters.com/abinbev1",
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -371,10 +378,11 @@
         "url": "https://recruitment.atcl.co.tz/",
         "verification_url": "https://recruitment.atcl.co.tz/vacancies/4c5a9001-1f21-47a9-afe8-6af98bfa5673",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "scraped",
+          "reason": "Scraped in a browser; adverts give closing dates",
           "checked": "2026-12-26"
-        }
+        },
+        "adapter": "atcl_tz"
       }
     ]
   },
@@ -444,12 +452,14 @@
       {
         "key": "oryx-energies-tanzania-careers",
         "kind": "careers_info",
-        "url": "https://www.oryxenergies.com/tz/join-us",
+        "url": "https://www.oryxenergies.com/tz/join-us/search-for-jobs",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "monitored",
+          "reason": "Says there are no open positions",
           "checked": "2026-12-26"
-        }
+        },
+        "verification_url": "https://www.oryxenergies.com/tz/join-us",
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -463,12 +473,15 @@
       {
         "key": "uba-tanzania-careers",
         "kind": "careers_info",
-        "url": "https://www.ubatanzania.co.tz/careers/",
+        "url": "https://www.ubagroup.com/careers/",
         "review": {
-          "outcome": "site_error",
-          "reason": "TLS certificate error",
+          "outcome": "monitored",
+          "reason": "Group careers page; the Tanzania site's certificate has expired",
+          "monitoring": "limited",
           "checked": "2026-12-26"
-        }
+        },
+        "verification_url": "https://www.ubatanzania.co.tz/careers/",
+        "adapter": "browser_monitor_tz"
       }
     ]
   },
@@ -518,12 +531,14 @@
       {
         "key": "access-bank-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.accessbankplc.com/careers",
+        "url": "https://careers.accessbankplc.com/jobs",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "monitored",
+          "reason": "Group jobs page; no Tanzania vacancies listed today",
           "checked": "2026-12-26"
-        }
+        },
+        "verification_url": "https://careers.accessbankplc.com/careers",
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -537,12 +552,14 @@
       {
         "key": "britam-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.britam.com/careers",
+        "url": "https://britam.taleo.net/careersection/ke/jobsearch.ftl",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "monitored",
+          "reason": "One Tanzania job, with no closing date",
           "checked": "2026-12-26"
-        }
+        },
+        "verification_url": "https://www.britam.com/careers",
+        "adapter": "browser_monitor_tz"
       }
     ]
   },
@@ -558,10 +575,13 @@
         "kind": "careers_info",
         "url": "https://www.pwc.co.tz/careers/experienced-jobs.html",
         "review": {
-          "outcome": "access_refused",
-          "reason": "Portal robots.txt disallows crawling",
+          "outcome": "monitored",
+          "reason": "Its own jobs page shows no results today",
+          "monitoring": "daily",
           "checked": "2026-12-26"
-        }
+        },
+        "verification_url": "https://www.pwc.co.tz/careers/experienced-jobs.html",
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -932,13 +952,15 @@
       {
         "key": "nic-insurance-tanzania-careers",
         "kind": "official_channel",
-        "url": "https://nicinsurance.co.tz/news",
-        "verification_url": "https://www.nicinsurance.co.tz/news/01a24eb8-2ca2-7186-b369-d80da697f14f",
+        "url": "https://www.nicinsurance.co.tz/news",
+        "verification_url": "https://nicinsurance.co.tz/news",
         "review": {
-          "outcome": "site_error",
-          "reason": "TLS certificate error",
+          "outcome": "monitored",
+          "reason": "Vacancies are posted on its news page",
+          "monitoring": "daily",
           "checked": "2026-12-26"
-        }
+        },
+        "adapter": "browser_monitor_news"
       }
     ]
   },
@@ -952,13 +974,14 @@
       {
         "key": "mtibwa-sugar-careers",
         "kind": "careers_info",
-        "url": "https://www.mtibwa-sugar.co.tz/news-careers/careers-at-mtibwa",
-        "verification_url": "https://www.mtibwa-sugar.co.tz/news-careers/apply-for-a-job",
+        "url": "https://www.mtibwa-sugar.co.tz/news-careers/current-vacancies",
+        "verification_url": "https://www.mtibwa-sugar.co.tz/news-careers/careers-at-mtibwa",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "monitored",
+          "reason": "Vacancies page; none today",
           "checked": "2026-12-26"
-        }
+        },
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -1071,12 +1094,11 @@
         "url": "https://perseusmining.com/current-opportunities/",
         "verification_url": "https://perseusmining.com/wp-content/uploads/2026/10/Condition-Monitoring-Tech-Advert.pdf",
         "review": {
-          "outcome": "document_adverts",
-          "reason": "Adverts are PDF files; needs a PDF reader",
-          "checked": "2026-12-26",
-          "monitoring": "daily"
+          "outcome": "scraped",
+          "reason": "PDF adverts are read and give closing dates",
+          "checked": "2026-12-26"
         },
-        "adapter": "page_monitor"
+        "adapter": "perseus_pdf_tz"
       }
     ]
   },
@@ -1125,12 +1147,14 @@
       {
         "key": "ericsson-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://jobs.ericsson.com/careers",
+        "url": "https://jobs.ericsson.com/careers?query=Tanzania&location=Tanzania",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "monitored",
+          "reason": "No Tanzania jobs today",
           "checked": "2026-12-26"
-        }
+        },
+        "verification_url": "https://jobs.ericsson.com/careers",
+        "adapter": "browser_monitor_tz"
       }
     ]
   },
@@ -1202,8 +1226,8 @@
         "kind": "group_portal",
         "url": "https://www.sc.com/en/global-careers/",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "access_refused",
+          "reason": "robots.txt disallows the search service behind the jobs page",
           "checked": "2026-12-26"
         }
       }
@@ -1457,10 +1481,11 @@
         "kind": "careers_info",
         "url": "https://www.selcom.net/careers",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "monitored",
+          "reason": "Careers page is empty today",
           "checked": "2026-12-26"
-        }
+        },
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -1474,12 +1499,14 @@
       {
         "key": "jubilee-insurance-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://jubileeinsurance.com/ke/careers/",
+        "url": "https://jubileetanzania.co.tz/careers/",
         "review": {
-          "outcome": "no_listing",
-          "reason": "Registered page is Kenya's; no Tanzania listing verified",
+          "outcome": "monitored",
+          "reason": "Tanzania careers page; no vacancies listed today",
           "checked": "2026-12-26"
-        }
+        },
+        "verification_url": "https://jubileeinsurance.com/ke/careers/",
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1650,12 +1677,14 @@
       {
         "key": "adani-ports-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.adani.com/",
+        "url": "https://eibd.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2021",
         "review": {
-          "outcome": "no_listing",
-          "reason": "No Tanzania vacancies listed",
+          "outcome": "scraped",
+          "reason": "Ports and Logistics jobs feed",
           "checked": "2026-12-26"
-        }
+        },
+        "verification_url": "https://careers.adani.com/",
+        "adapter": "oracle_tz"
       }
     ]
   },
@@ -1669,12 +1698,14 @@
       {
         "key": "msc-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.msc.com/en/careers/working-at-msc",
+        "url": "https://msc.csod.com/ux/ats/careersite/4/home?c=msc&country=tz",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "scraped",
+          "reason": "Scraped in a browser; no Tanzania jobs today",
           "checked": "2026-12-26"
-        }
+        },
+        "verification_url": "https://www.msc.com/en/careers/working-at-msc",
+        "adapter": "cornerstone_tz"
       }
     ]
   },
@@ -1784,10 +1815,11 @@
         "kind": "group_portal",
         "url": "https://www.bdo-ea.com/en-gb/careers",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "monitored",
+          "reason": "East Africa careers page",
           "checked": "2026-12-26"
-        }
+        },
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -1825,8 +1857,8 @@
         "url": "https://www.g4s.com/en-tz/content-pages/careers-with-g4s",
         "verification_url": "https://careers.g4s.com/tn/tiro/dar-es-salaam/head-of-finance/3583/44701789120",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "access_refused",
+          "reason": "Bot protection returns an empty page, even in a browser",
           "checked": "2026-12-26"
         }
       }
@@ -1867,10 +1899,11 @@
         "url": "https://dlight.zohorecruit.in/jobs/Careers",
         "verification_url": "https://www.linkedin.com/posts/dlightdesign_jobs-at-dlight-activity-7101058185385394176-KT94",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "monitored",
+          "reason": "No Tanzania jobs today",
           "checked": "2026-12-26"
-        }
+        },
+        "adapter": "browser_monitor_tz"
       }
     ]
   },
@@ -1906,13 +1939,15 @@
       {
         "key": "ttcl-tanzania-careers",
         "kind": "official_channel",
-        "url": "https://www.linkedin.com/company/ttcl/jobs/",
-        "verification_url": "https://tz.linkedin.com/jobs/view/ict-officer-at-tanzania-telecommunications-corporation-4393499543",
+        "url": "https://www.ttcl.co.tz/blog",
+        "verification_url": "https://www.linkedin.com/company/ttcl/jobs/",
         "review": {
-          "outcome": "linkedin_only",
-          "reason": "Only a LinkedIn page is verified",
+          "outcome": "monitored",
+          "reason": "No careers page; its news page is checked for vacancies",
+          "monitoring": "limited",
           "checked": "2026-12-26"
-        }
+        },
+        "adapter": "browser_monitor_news"
       }
     ]
   },
@@ -1926,13 +1961,14 @@
       {
         "key": "equity-bank-tanzania-careers",
         "kind": "vacancy_listing",
-        "url": "https://equitygroupholdings.com/tz/careers",
-        "verification_url": "https://www.linkedin.com/posts/equity-bank-tanzania_equitybanktanzania-wearehiring-careeropportunities-activity-7491108168522076161-uuAI",
+        "url": "https://equitybank.taleo.net/careersection/ext_new/jobsearch.ftl",
+        "verification_url": "https://equitygroupholdings.com/tz/careers",
         "review": {
-          "outcome": "browser_only",
-          "reason": "Jobs load only through scripts; no public feed found",
+          "outcome": "monitored",
+          "reason": "Taleo portal; no jobs today",
           "checked": "2026-12-26"
-        }
+        },
+        "adapter": "browser_monitor"
       }
     ]
   }

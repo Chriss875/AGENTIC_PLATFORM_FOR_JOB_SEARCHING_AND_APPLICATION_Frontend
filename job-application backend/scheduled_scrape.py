@@ -14,7 +14,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from company_careers import ADAPTER
 from crawl_board import crawl_board
-from official_careers import DSE_ADAPTER, FEED_ADAPTERS, MELIA_ADAPTER, MONITOR_ADAPTERS, NCBA_ADAPTER, SEARCH_ADAPTER, WATCH_ADAPTER
+from official_careers import BROWSER_ADAPTERS, DSE_ADAPTER, FEED_ADAPTERS, MELIA_ADAPTER, MONITOR_ADAPTERS, NCBA_ADAPTER, SEARCH_ADAPTER, WATCH_ADAPTER
 from scrape_sources import EAT, SOURCES, initialize_database, reconcile, run_source
 from source_registry import initialize_registry
 
@@ -241,7 +241,7 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
     try:
         adapters = ({adapter for _, adapter in SOURCES.values()} - {"microdata"}) | {
             ADAPTER, DSE_ADAPTER, MELIA_ADAPTER, NCBA_ADAPTER, SEARCH_ADAPTER, WATCH_ADAPTER, *FEED_ADAPTERS,
-            *MONITOR_ADAPTERS,
+            *MONITOR_ADAPTERS, *BROWSER_ADAPTERS,
         }
         if adapter not in adapters:
             raise ValueError("No supported adapter is configured")
