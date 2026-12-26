@@ -4,7 +4,7 @@ import unittest
 from bs4 import BeautifulSoup
 
 from official_careers import (
-    dse_links, ncba_detail, ncba_links, oracle_posting, oracle_postings, search_links, street_address_detail,
+    MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, dse_links, monitor_items, ncba_detail, ncba_links, oracle_posting, oracle_postings, search_links, street_address_detail,
     tpc_postings, watch_links, workday_posting, workday_postings,
 )
 from scrape_sources import EAT, new_report, requisition_key
@@ -220,3 +220,29 @@ class LocalEmployerTests(unittest.TestCase):
         self.assertEqual(watch_links(BeautifulSoup("No Open Position Available", "html.parser"), "u"), [])
         with self.assertRaises(ValueError):
             watch_links(BeautifulSoup("Branch Manager, apply now", "html.parser"), "u")
+
+
+class PageMonitorTests(unittest.TestCase):
+    url = "https://example.co.tz/careers"
+
+    def test_reports_only_new_adverts(self):
+        before = "<header>News 1</header><p>Our Openings</p><p>Posted 2 days ago</p>"
+        after = "<header>News 2</header><p>Our Openings</p><p>Posted 3 days ago</p><a href='/uploads/Fitter.pdf'>Fitter</a>"
+        old, new = (monitor_items(html, self.url, MONITOR_ADAPTER) for html in (before, after))
+        self.assertEqual(added_items(old, old), [])
+        self.assertEqual(added_items(new, old), ["Fitter", "https://example.co.tz/uploads/Fitter.pdf"])
+
+    def test_worldwide_page_reports_only_tanzanian_places(self):
+        old = monitor_items("<p>Clerk</p><p>Dar es Salaam</p>", self.url, MONITOR_TZ_ADAPTER)
+        new = monitor_items("<p>Clerk</p><p>Dar es Salaam</p><p>Nairobi</p><p>Dar es Salaam</p>", self.url, MONITOR_TZ_ADAPTER)
+        self.assertEqual(added_items(new, old), ["Dar es Salaam"])
+
+    def test_page_without_text_fails_visibly(self):
+        with self.assertRaises(ValueError):
+            monitor_items("<div id=app></div>", self.url, MONITOR_TZ_ADAPTER)
+
+    def test_search_results_kept_in_a_script(self):
+        page = '<script>x={"eagerLoadRefineSearch":{"data":{"jobs":[%s]}},"y":1}</script>'
+        job = '{"title":"Driver","city":"Arusha","country":"Tanzania","jobId":"7"},{"title":"Cook","country":"Kenya"}'
+        self.assertEqual(monitor_items(page % job, self.url, MONITOR_TZ_ADAPTER), ["Driver (Arusha, 7)"])
+        self.assertEqual(monitor_items(page % "", self.url, MONITOR_TZ_ADAPTER), [])

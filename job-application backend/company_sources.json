@@ -13,8 +13,10 @@
         "review": {
           "outcome": "site_error",
           "reason": "Careers portal answers 520",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -121,8 +123,10 @@
         "review": {
           "outcome": "no_listing",
           "reason": "Country page lists no vacancies",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -232,8 +236,10 @@
         "review": {
           "outcome": "site_error",
           "reason": "Linked new-jobs page is 404",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -345,8 +351,10 @@
         "review": {
           "outcome": "no_listing",
           "reason": "Openings section is empty",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -419,8 +427,10 @@
         "review": {
           "outcome": "no_listing",
           "reason": "Page links to a general portal, no vacancies listed",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -476,8 +486,10 @@
         "review": {
           "outcome": "needs_adapter",
           "reason": "BambooHR link redirects to another host that is not yet verified",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -598,12 +610,15 @@
       {
         "key": "marriott-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.marriott.com/",
+        "url": "https://careers.marriott.com/jobs?filter%5Bcountry%5D%5B0%5D=Tanzania%2C%20United%20Republic%20of",
         "review": {
           "outcome": "needs_adapter",
           "reason": "One Tanzania job listed; closing date not yet checked",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "verification_url": "https://careers.marriott.com/",
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -621,8 +636,10 @@
         "review": {
           "outcome": "no_closing_date",
           "reason": "Sampled adverts have no closing date",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -640,8 +657,10 @@
         "review": {
           "outcome": "no_closing_date",
           "reason": "Four roles listed without a closing date",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -675,8 +694,10 @@
         "review": {
           "outcome": "sample_adverts",
           "reason": "Camel Cement shows sample adverts",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -710,8 +731,10 @@
         "review": {
           "outcome": "no_listing",
           "reason": "No vacancies listed",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -762,8 +785,10 @@
         "review": {
           "outcome": "no_closing_date",
           "reason": "Sampled adverts have no closing date",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor_tz"
       }
     ]
   },
@@ -836,8 +861,10 @@
         "review": {
           "outcome": "no_closing_date",
           "reason": "Two adverts without a closing date",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -872,8 +899,10 @@
         "review": {
           "outcome": "no_closing_date",
           "reason": "East Africa roles are Kenya or rolling adverts",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor_tz"
       }
     ]
   },
@@ -948,8 +977,10 @@
         "review": {
           "outcome": "document_adverts",
           "reason": "Adverts are attached files; needs a document reader",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -999,8 +1030,10 @@
         "review": {
           "outcome": "no_closing_date",
           "reason": "Sampled adverts have no closing date",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1018,8 +1051,10 @@
         "review": {
           "outcome": "no_closing_date",
           "reason": "Lists Tanzania jobs without a closing date",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1038,8 +1073,10 @@
         "review": {
           "outcome": "document_adverts",
           "reason": "Adverts are PDF files; needs a PDF reader",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1111,8 +1148,10 @@
         "review": {
           "outcome": "no_listing",
           "reason": "General invitation, no vacancies listed",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1216,13 +1255,15 @@
       {
         "key": "dhl-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.dhl.com/global/en",
-        "verification_url": "https://careers.dhl.com/global/en/job/DPDHGLOBALAV366409ENGLOBALEXTERNAL/Depot-Clerk",
+        "url": "https://careers.dhl.com/global/en/search-results?keywords=Tanzania",
+        "verification_url": "https://careers.dhl.com/global/en",
         "review": {
           "outcome": "no_listing",
           "reason": "Search shows no Tanzania jobs",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor_tz"
       }
     ]
   },
@@ -1241,8 +1282,10 @@
         "review": {
           "outcome": "no_closing_date",
           "reason": "One role shown without a closing date",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1260,8 +1303,10 @@
         "review": {
           "outcome": "no_listing",
           "reason": "Page lists no open vacancies",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1294,8 +1339,10 @@
         "review": {
           "outcome": "no_listing",
           "reason": "Page is unfinished",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1313,8 +1360,10 @@
         "review": {
           "outcome": "no_listing",
           "reason": "No Tanzania jobs verified; a sampled job link was 404",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor_tz"
       }
     ]
   },
@@ -1328,12 +1377,15 @@
       {
         "key": "alaf-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.safalgroup.com/people/vacancies/",
+        "url": "https://safal.mcidirecthire.com/external/currentopportunities",
         "review": {
           "outcome": "browser_only",
           "reason": "Jobs load only through scripts; no public feed found",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "verification_url": "https://www.safalgroup.com/people/vacancies/",
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1362,13 +1414,15 @@
       {
         "key": "sun-king-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://sunking.com/work-with-us/",
-        "verification_url": "https://sunking.pinpointhq.com/",
+        "url": "https://tz.sunking.com/work-with-us/",
+        "verification_url": "https://sunking.com/work-with-us/",
         "review": {
           "outcome": "no_listing",
           "reason": "General application form, no dated vacancies",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1502,13 +1556,15 @@
       {
         "key": "johari-rotana-careers",
         "kind": "group_portal",
-        "url": "https://careers.rotana.com/",
-        "verification_url": "https://careers.rotana.com/_/j/57A8E075DD",
+        "url": "https://apply.workable.com/rotana-hotels/",
+        "verification_url": "https://careers.rotana.com/",
         "review": {
           "outcome": "no_closing_date",
           "reason": "Two Tanzania jobs on Workable, neither with a closing date",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "workable_tz"
       }
     ]
   },
@@ -1561,8 +1617,10 @@
         "review": {
           "outcome": "no_listing",
           "reason": "No vacancies listed",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1747,8 +1805,10 @@
         "review": {
           "outcome": "no_listing",
           "reason": "No vacancies listed",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1787,8 +1847,10 @@
         "review": {
           "outcome": "no_closing_date",
           "reason": "Sampled adverts have no closing date; no Tanzania jobs seen",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor_tz"
       }
     ]
   },
@@ -1827,8 +1889,10 @@
         "review": {
           "outcome": "sample_adverts",
           "reason": "Only adverts marked Test Position",
-          "checked": "2026-12-26"
-        }
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },

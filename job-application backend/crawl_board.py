@@ -12,9 +12,10 @@ import psycopg
 import requests
 from company_careers import ADAPTER, successfactors_detail, successfactors_links
 from official_careers import (
-    DSE_ADAPTER, FEED_ADAPTERS, MELIA_ADAPTER, NCBA_ADAPTER, ORACLE_ADAPTER, SEARCH_ADAPTER, TPC_ADAPTER,
-    WATCH_ADAPTER, WORKDAY_ADAPTER, dse_detail, dse_links, ncba_detail, ncba_links, oracle_postings, search_links,
-    street_address_detail, tpc_postings, watch_links, workday_postings,
+    DSE_ADAPTER, FEED_ADAPTERS, MELIA_ADAPTER, MONITOR_ADAPTERS, NCBA_ADAPTER, ORACLE_ADAPTER, SEARCH_ADAPTER,
+    TPC_ADAPTER, WATCH_ADAPTER, WORKABLE_ADAPTER, WORKDAY_ADAPTER, added_items, dse_detail, dse_links, monitor_items,
+    ncba_detail, ncba_links, oracle_postings, search_links, street_address_detail, tpc_postings, watch_links,
+    workable_postings, workday_postings,
 )
 from scrape_sources import Client, access_failure, api_postings, listing_links, new_report, next_page, parse_detail, persist_posting
 
@@ -113,6 +114,8 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                             feed = oracle_postings(client, url, source["display_name"], report)
                         elif mode == TPC_ADAPTER:
                             feed = tpc_postings(client, url, source["display_name"], report)
+                        elif mode == WORKABLE_ADAPTER:
+                            feed = workable_postings(client, url, source["display_name"], report)
                         else:
                             feed = api_postings(client, url, mode, page_budget or 0, report)
                         for posting in feed:
@@ -122,6 +125,17 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
 
                 response = await asyncio.to_thread(client.get, url)
                 listing_keys.add(context.request.unique_key)
+                if mode in MONITOR_ADAPTERS:
+                    report["page_items"] = monitor_items(response.text, url, mode)
+                    report["pages"] += 1
+                    previous = connection.execute(
+                        """SELECT report->'page_items' FROM crawl_runs
+                           WHERE source_key = %s AND status = 'completed' AND report->>'seed_url' = %s
+                             AND report ? 'page_items' ORDER BY id DESC LIMIT 1""", (name, seed),
+                    ).fetchone()
+                    report["new_items"] = added_items(report["page_items"], previous[0])[:50] if previous else []
+                    print(f"{name}: {len(report['new_items'])} new items", flush=True)
+                    return
                 soup = BeautifulSoup(response.text, "html.parser")
                 if mode in {ADAPTER, MELIA_ADAPTER}:
                     links = successfactors_links(soup, url)

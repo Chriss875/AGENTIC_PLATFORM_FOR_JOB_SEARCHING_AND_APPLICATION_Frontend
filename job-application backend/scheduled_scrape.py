@@ -14,7 +14,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from company_careers import ADAPTER
 from crawl_board import crawl_board
-from official_careers import DSE_ADAPTER, FEED_ADAPTERS, MELIA_ADAPTER, NCBA_ADAPTER, SEARCH_ADAPTER, WATCH_ADAPTER
+from official_careers import DSE_ADAPTER, FEED_ADAPTERS, MELIA_ADAPTER, MONITOR_ADAPTERS, NCBA_ADAPTER, SEARCH_ADAPTER, WATCH_ADAPTER
 from scrape_sources import EAT, SOURCES, initialize_database, reconcile, run_source
 from source_registry import initialize_registry
 
@@ -62,6 +62,10 @@ ALTER TABLE crawl_sources ADD COLUMN IF NOT EXISTS min_request_delay_seconds int
     CHECK (min_request_delay_seconds >= 2);
 ALTER TABLE crawl_sources ADD COLUMN IF NOT EXISTS retry_after_at timestamptz;
 ALTER TABLE crawl_sources ADD COLUMN IF NOT EXISTS access_review_reason text;
+CREATE OR REPLACE VIEW company_page_changes AS
+SELECT r.id AS run_id, s.source_key, s.display_name, r.finished_at, r.report->'new_items' AS new_items, s.seed_url
+FROM crawl_runs r JOIN crawl_sources s USING (source_key)
+WHERE jsonb_array_length(COALESCE(r.report->'new_items', '[]'::jsonb)) > 0;
 CREATE OR REPLACE VIEW crawl_source_health AS
 SELECT s.source_key, s.display_name, s.enabled,
        s.refresh_requested_at, latest.started_at AS last_refresh_attempt_at,
@@ -237,6 +241,7 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
     try:
         adapters = ({adapter for _, adapter in SOURCES.values()} - {"microdata"}) | {
             ADAPTER, DSE_ADAPTER, MELIA_ADAPTER, NCBA_ADAPTER, SEARCH_ADAPTER, WATCH_ADAPTER, *FEED_ADAPTERS,
+            *MONITOR_ADAPTERS,
         }
         if adapter not in adapters:
             raise ValueError("No supported adapter is configured")
@@ -300,7 +305,7 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
         """UPDATE crawl_runs SET finished_at = now(), status = %s, report = %s
            WHERE id = %s""", (status, Jsonb(report), run_id),
     )
-    log_report = {field: value for field, value in report.items() if field not in {"listing_urls", "listing_keys"}}
+    log_report = {field: value for field, value in report.items() if field not in {"listing_urls", "listing_keys", "page_items"}}
     print(json.dumps({"run_id": run_id, "source": key, "kind": kind, "status": status, **log_report}), flush=True)
     return report.get("coverage") == "paused for scheduled refresh"
 

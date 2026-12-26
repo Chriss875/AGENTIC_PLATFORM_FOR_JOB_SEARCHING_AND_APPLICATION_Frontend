@@ -1,6 +1,8 @@
 """Adapters verified against employer-owned vacancy pages."""
 
+from collections import Counter
 from datetime import datetime, time, timedelta, timezone
+import json
 import re
 from urllib.parse import urljoin, urlsplit
 
@@ -20,7 +22,16 @@ ORACLE_PAGE_SIZE = 200
 TPC_ADAPTER = "tpc_tz"
 NCBA_ADAPTER = "ncba_tz"
 WATCH_ADAPTER = "vacancy_watch"
-FEED_ADAPTERS = {ORACLE_ADAPTER, TPC_ADAPTER, WORKDAY_ADAPTER}
+WORKABLE_ADAPTER = "workable_tz"
+FEED_ADAPTERS = {ORACLE_ADAPTER, TPC_ADAPTER, WORKABLE_ADAPTER, WORKDAY_ADAPTER}
+# For pages that can be read but not imported: report what appeared since the last check.
+MONITOR_ADAPTER = "page_monitor"
+MONITOR_TZ_ADAPTER = "page_monitor_tz"  # Worldwide pages: only lines that name a Tanzanian place.
+MONITOR_ADAPTERS = {MONITOR_ADAPTER, MONITOR_TZ_ADAPTER}
+TZ_PLACE = re.compile(
+    r"\b(?:Tanzania|Zanzibar|Dar[ -]es[ -]Salaam|Arusha|Mwanza|Dodoma|Mbeya|Moshi|Kilimanjaro|Tanga|Morogoro|"
+    r"Mtwara|Tabora|Kigoma|Shinyanga|Geita|Iringa|Serengeti)\b", re.I,
+)
 
 
 def dse_links(soup, current):
@@ -302,3 +313,62 @@ def watch_links(soup, current):
     if re.search(r"no open positions? available|do not have any job (?:opportunities|vacancies)|no jobs found", page, re.I):
         return []
     raise ValueError("The no-vacancies message is gone; jobs may be open and need a parser")
+
+
+def workable_postings(client, url, employer, report):
+    """Yield Tanzania jobs from a Workable account; most have no closing date, which the importer rejects."""
+    account = urlsplit(url).path.strip("/").split("/")[0]
+    base = f"https://{client.host}/api"
+
+    def fetch(address, **request):
+        response = client.raw(address, **request)
+        response.raise_for_status()
+        return response.json()
+
+    results = fetch(f"{base}/v3/accounts/{account}/jobs", method="POST", payload={"query": "Tanzania"})
+    report["pages"] += 1
+    if results.get("nextPage"):
+        report["coverage"] = "page limit reached"
+    for job in results["results"]:
+        if "TZ" not in {place.get("countryCode") for place in [job["location"], *(job.get("locations") or [])]}:
+            continue
+        report["discovered"] += 1
+        info = fetch(f"{base}/v2/accounts/{account}/jobs/{job['shortcode']}")
+        body = "\n".join(text for text in (clean(info.get(field)) for field in ("description", "requirements", "benefits")) if text)
+        link = f"https://{client.host}/{account}/j/{job['shortcode']}/"
+        yield {
+            "source_url": link,
+            "title": clean(job["title"]),
+            "employer": employer,
+            "location": clean(job["location"].get("city")) or "Tanzania",
+            "posting_text": body,
+            "deadline_at": explicit_deadline(body),
+            "application_url": link,
+        }
+
+
+def monitor_items(html, url, mode):
+    """List the lines and job links on a careers page so that two checks can be compared."""
+    results = re.search(r'"eagerLoadRefineSearch":(?=\{)', html)
+    if results:
+        # Phenom portals keep their search results in a script; no match is a valid empty result.
+        search = json.JSONDecoder().raw_decode(html, results.end())[0]
+        return [f"{job['title']} ({job.get('city') or 'Tanzania'}, {job.get('jobId')})"
+                for job in search["data"]["jobs"] if job.get("country") == "Tanzania"]
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup.select("script, style, noscript, nav, header, footer, select"):
+        tag.decompose()
+    lines = [" ".join(line.split()) for line in soup.get_text("\n").split("\n")]
+    # Relative dates and bare numbers change daily without any new advert.
+    lines = [line[:200] for line in lines if re.search(r"[A-Za-z]{3}", line) and not re.search(r"\bago\b", line)]
+    if not lines:
+        raise ValueError("Careers page has no readable text to monitor")
+    if mode == MONITOR_TZ_ADAPTER:
+        return [line for line in lines if TZ_PLACE.search(line)]
+    links = {urljoin(url, anchor["href"]).split("#")[0].split("?")[0] for anchor in soup.select("a[href]")}
+    return lines + sorted(link for link in links if re.search(r"/(?:jobs?|vacanc\w*|careers?)/.|vacanc|\.pdf$", link, re.I))
+
+
+def added_items(items, previous):
+    """Return what the page gained, counting repeats such as a second "Dar es Salaam" row."""
+    return list((Counter(items) - Counter(previous)).elements())
