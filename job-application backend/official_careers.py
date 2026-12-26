@@ -23,6 +23,8 @@ ORACLE_PAGE_SIZE = 200
 TPC_ADAPTER = "tpc_tz"
 NCBA_ADAPTER = "ncba_tz"
 WATCH_ADAPTER = "vacancy_watch"
+CITI_ADAPTER = "citi_tz"
+BAYER_ADAPTER = "bayer_tz"
 WORKABLE_ADAPTER = "workable_tz"
 PERSEUS_ADAPTER = "perseus_pdf_tz"
 FEED_ADAPTERS = {ORACLE_ADAPTER, PERSEUS_ADAPTER, TPC_ADAPTER, WORKABLE_ADAPTER, WORKDAY_ADAPTER}
@@ -321,6 +323,52 @@ def ncba_detail(html, url, employer):
         "deadline_at": deadline(closing[1]) if closing else None,
         "application_url": url,
     }
+
+
+def bayer_links(html, current):
+    """Read Bayer's published job results after its Tanzania country filter is applied."""
+    marker = re.search(r"window\.__PRELOAD_STATE__\s*=\s*(\{)", html)
+    if not marker:
+        raise ValueError("Bayer's public search state is missing")
+    data = json.JSONDecoder().raw_decode(html, marker.start(1))[0]["jobSearch"]
+    if data["params"].get("filter", {}).get("country") != ["Tanzania, United Republic of"]:
+        raise ValueError("Bayer did not apply the Tanzania country filter")
+    jobs = data["jobs"]
+    if data.get("isLoading") or len(jobs) != data["totalJob"]:
+        raise ValueError("Bayer's Tanzania search returned an incomplete result set")
+    links = {}
+    for job in jobs:
+        if not any(place.get("countryAbbr") == "TZ" for place in job["locations"]):
+            raise ValueError("Bayer returned a job outside Tanzania")
+        link = urlsplit(urljoin(current, "/" + job["originalURL"].lstrip("/")))
+        if not re.fullmatch(r"/[^/]+/job/JR\d+/?", link.path):
+            raise ValueError("Bayer returned an unrecognized job link")
+        links[link._replace(query="", fragment="").geturl()] = None
+    return list(links)
+
+
+def citi_links(soup, current):
+    """Read the server-rendered Dar es Salaam location results on Citi's careers site."""
+    results = soup.select_one("#search-results")
+    listing = results.select_one("#search-results-list") if results else None
+    count = results.get("data-total-job-results", "") if results else ""
+    heading = results.select_one("h2.sr-heading") if results else None
+    if (listing is None or not count.isdecimal() or heading is None
+            or not re.fullmatch(rf"{count} jobs? in Dar es Salaam", heading.get_text(" ", strip=True), re.I)):
+        raise ValueError("Citi's Tanzania search did not return a recognized result count")
+    if count == "0":
+        if not listing.select_one("#no-results"):
+            raise ValueError("Citi's Tanzania search has no explicit empty state")
+        return []
+    links = {}
+    host = urlsplit(current).netloc
+    for anchor in listing.select("a[href]"):
+        link = urlsplit(urljoin(current, anchor["href"]))
+        if link.scheme == "https" and link.netloc == host and re.fullmatch(r"/job/[^/]+/[^/]+/\d+/\d+/?", link.path):
+            links[link._replace(query="", fragment="").geturl()] = None
+    if len(links) != int(count):
+        raise ValueError("Citi's job count does not match the available links; check pagination")
+    return list(links)
 
 
 def watch_links(soup, current):

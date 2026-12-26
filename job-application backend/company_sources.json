@@ -1020,6 +1020,13 @@
         "url": "https://bayer.wd103.myworkdayjobs.com/en-US/Bayer_External_Career_Site",
         "verification_url": "https://bayer.wd103.myworkdayjobs.com/en-US/Bayer_External_Career_Site/job/Mbeya-Tanzania/Graduate-Trainee-Program---Tanzania_JR10003948",
         "adapter": "workday_tz"
+      },
+      {
+        "key": "bayer-tanzania-public-careers",
+        "kind": "vacancy_listing",
+        "url": "https://jobs.bayer.com/jobs?filter%5Bcountry%5D=Tanzania%2C+United+Republic+of",
+        "verification_url": "https://jobs.bayer.com/",
+        "adapter": "bayer_tz"
       }
     ]
   },
@@ -1567,6 +1574,13 @@
         "url": "https://citi.wd5.myworkdayjobs.com/en-US/2",
         "verification_url": "https://jobs.citi.com/location/dar-es-salaam-dar-es-salaam-region-tanzania-jobs/287/149590-160260-160263/4",
         "adapter": "workday_tz"
+      },
+      {
+        "key": "citibank-tanzania-local-careers",
+        "kind": "vacancy_listing",
+        "url": "https://jobs.citi.com/location/dar-es-salaam-dar-es-salaam-region-tanzania-jobs/287/149590-160260-160263/4",
+        "verification_url": "https://www.citigroup.com/citi/about/countries-and-jurisdictions/tanzania.html",
+        "adapter": "citi_tz"
       }
     ]
   },

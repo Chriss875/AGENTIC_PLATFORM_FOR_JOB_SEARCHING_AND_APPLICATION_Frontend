@@ -10,7 +10,7 @@ import requests
 from browser_pages import BrowserReader
 
 from official_careers import (
-    BROWSER_NEWS_ADAPTER, MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, atcl_detail, atcl_links, cornerstone_postings, dse_links, monitor_items, monitored_postings, ncba_detail, ncba_links, oracle_posting, oracle_postings, perseus_posting, search_links, street_address_detail,
+    BROWSER_NEWS_ADAPTER, MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, atcl_detail, atcl_links, bayer_links, citi_links, cornerstone_postings, dse_links, monitor_items, monitored_postings, ncba_detail, ncba_links, oracle_posting, oracle_postings, perseus_posting, search_links, street_address_detail,
     tpc_postings, watch_links, workday_posting, workday_postings,
 )
 from scrape_sources import Client, EAT, RobotsUnavailable, USER_AGENT, access_failure, new_report, nmb_portal_copies, official_copies, requisition_key, same_employer, workday_deadline_corrections
@@ -97,6 +97,49 @@ class MonitoredPostingsTests(unittest.TestCase):
         self.assertEqual(analyst["location"], "Arusha")
         self.assertEqual(analyst["deadline_at"], datetime(2027, 1, 15, 23, 59, 59, tzinfo=EAT))
         self.assertIsNone(engineer["deadline_at"])
+
+
+class BayerSearchTests(unittest.TestCase):
+    def test_tanzania_search_requires_full_results_from_the_applied_filter(self):
+        url = "https://jobs.bayer.com/jobs"
+        job = {"originalURL": "graduate-trainee-program-tanzania/job/JR10003948",
+               "locations": [{"countryAbbr": "TZ"}]}
+        data = {"params": {"filter": {"country": ["Tanzania, United Republic of"]}},
+                "jobs": [job], "totalJob": 1}
+        def page(search):
+            return "<script>window.__PRELOAD_STATE__ = " + json.dumps({"jobSearch": search}) + ";</script>"
+        links = bayer_links(page(data), url)
+        self.assertEqual(links, ["https://jobs.bayer.com/graduate-trainee-program-tanzania/job/JR10003948"])
+        self.assertEqual(requisition_key(links[0]), "workday:bayer|JR10003948")
+        for invalid in ({**data, "params": {"filter": {}}}, {**data, "totalJob": 2},
+                        {**data, "jobs": [{**job, "locations": [{"countryAbbr": "KE"}]}]}):
+            with self.assertRaises(ValueError):
+                bayer_links(page(invalid), url)
+
+
+class CitiSearchTests(unittest.TestCase):
+    url = "https://jobs.citi.com/location/dar-es-salaam/287/149590-160260-160263/4"
+
+    def test_empty_results_exclude_response_errors(self):
+        empty = """<section id="search-results" data-total-job-results="0">
+            <h2 class="sr-heading">0 Jobs in Dar es Salaam</h2>
+            <section id="search-results-list"><p id="no-results">No results found</p></section>
+        </section>"""
+        self.assertEqual(citi_links(BeautifulSoup(empty, "html.parser"), self.url), [])
+        for html in (empty.replace("no-results", "error"), empty.replace("Dar es Salaam", "London")):
+            with self.assertRaises(ValueError):
+                citi_links(BeautifulSoup(html, "html.parser"), self.url)
+
+    def test_job_links_are_scoped_to_the_result_widget(self):
+        html = """<a href="/job/other/role/287/123">Unrelated role</a>
+            <section id="search-results" data-total-job-results="1">
+                <h2 class="sr-heading">1 Job in Dar es Salaam</h2>
+                <section id="search-results-list">
+                    <a href="/job/dar-es-salaam/analyst/287/123?tracking=1">Analyst</a>
+                </section>
+            </section>"""
+        self.assertEqual(citi_links(BeautifulSoup(html, "html.parser"), self.url),
+                         ["https://jobs.citi.com/job/dar-es-salaam/analyst/287/123"])
 
 
 class RecruitmentPortalDedupTests(unittest.TestCase):

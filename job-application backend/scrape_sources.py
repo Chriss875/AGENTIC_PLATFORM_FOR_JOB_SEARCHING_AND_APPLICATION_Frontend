@@ -103,6 +103,9 @@ def requisition_key(url):
     """Identify a Workday, Oracle or Cornerstone job by employer and job number, however a board formats its link."""
     page = urlparse(url or "")
     host = page.netloc.lower()
+    if page.scheme == "https" and host == "jobs.bayer.com":
+        job = re.search(r"/job/(JR\d+)(?:/|$)", page.path, re.I)
+        return f"workday:bayer|{job[1].upper()}" if job else None
     if page.scheme == "https" and host.endswith(".oraclecloud.com"):
         job = re.search(r"/sites/[^/]+/(?:job|(?:jobs|requisitions)/preview)/(\d+)(?:/|$)", page.path)
         return f"oracle:{host.split('.')[0]}|{job[1]}" if job else None

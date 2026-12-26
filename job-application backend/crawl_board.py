@@ -14,9 +14,9 @@ import requests
 from browser_pages import BrowserReader
 from company_careers import ADAPTER, successfactors_detail, successfactors_links
 from official_careers import (
-    ATCL_ADAPTER, BROWSER_ADAPTERS, CORNERSTONE_ADAPTER, DSE_ADAPTER, FEED_ADAPTERS, MELIA_ADAPTER, MONITOR_ADAPTERS, NCBA_ADAPTER, ORACLE_ADAPTER, PERSEUS_ADAPTER, SEARCH_ADAPTER,
-    TPC_ADAPTER, WATCH_ADAPTER, WORKABLE_ADAPTER, WORKDAY_ADAPTER, added_items, atcl_detail, atcl_links,
-    cornerstone_postings, dse_detail, dse_links, monitor_items, monitored_postings,
+    ATCL_ADAPTER, BAYER_ADAPTER, BROWSER_ADAPTERS, CITI_ADAPTER, CORNERSTONE_ADAPTER, DSE_ADAPTER, FEED_ADAPTERS, MELIA_ADAPTER, MONITOR_ADAPTERS, NCBA_ADAPTER, ORACLE_ADAPTER, PERSEUS_ADAPTER, SEARCH_ADAPTER,
+    TPC_ADAPTER, WATCH_ADAPTER, WORKABLE_ADAPTER, WORKDAY_ADAPTER, added_items, atcl_detail, atcl_links, bayer_links,
+    citi_links, cornerstone_postings, dse_detail, dse_links, monitor_items, monitored_postings,
     ncba_detail, ncba_links, oracle_postings, perseus_postings, search_links, street_address_detail, tpc_postings, watch_links,
     workable_postings, workday_postings,
 )
@@ -164,6 +164,10 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                     links = search_links(soup, url)
                 elif mode == DSE_ADAPTER:
                     links = dse_links(soup, url)
+                elif mode == CITI_ADAPTER:
+                    links = citi_links(soup, url)
+                elif mode == BAYER_ADAPTER:
+                    links = bayer_links(response.text, url)
                 elif mode == ATCL_ADAPTER:
                     links = atcl_links(soup, url)
                 elif mode == NCBA_ADAPTER:
@@ -226,6 +230,8 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                 else:
                     link, posting = parse_detail(response, url, mode, report)
                 if posting:
+                    if mode == BAYER_ADAPTER:
+                        posting["application_url"] = link
                     posting["source_url"] = link
                     persist_posting(connection, name, posting, report)
                 if report["discovered"] % 10 == 0:
