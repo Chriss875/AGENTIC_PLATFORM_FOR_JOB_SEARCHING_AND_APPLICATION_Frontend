@@ -13,7 +13,7 @@ from official_careers import (
     BROWSER_NEWS_ADAPTER, MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, atcl_detail, atcl_links, cornerstone_postings, dse_links, monitor_items, monitored_postings, ncba_detail, ncba_links, oracle_posting, oracle_postings, perseus_posting, search_links, street_address_detail,
     tpc_postings, watch_links, workday_posting, workday_postings,
 )
-from scrape_sources import Client, EAT, RobotsUnavailable, USER_AGENT, access_failure, new_report, nmb_portal_copies, official_copies, requisition_key, same_employer
+from scrape_sources import Client, EAT, RobotsUnavailable, USER_AGENT, access_failure, new_report, nmb_portal_copies, official_copies, requisition_key, same_employer, workday_deadline_corrections
 
 
 class OfficialCareersTests(unittest.TestCase):
@@ -100,6 +100,21 @@ class MonitoredPostingsTests(unittest.TestCase):
 
 
 class RecruitmentPortalDedupTests(unittest.TestCase):
+    def test_earlier_workday_deadline_requires_the_same_requisition(self):
+        home = "https://fourseasons.wd3.myworkdayjobs.com"
+        advert = home + "/search/job/Four-Seasons-Serengeti/Director-of-Housekeeping_REQ10395903"
+        same_role = home + "/en-US/search/job/Four-Seasons-Serengeti/Director-of-Housekeeping_REQ10395903"
+        other_role = same_role.replace("REQ10395903", "REQ10395904")
+        later = datetime(2027, 1, 15, 23, 59, 59, tzinfo=EAT)
+        confirmed = datetime(2027, 1, 14, 23, 59, 59, tzinfo=EAT)
+        corrections = list(workday_deadline_corrections([
+            (1, advert, same_role, confirmed.isoformat(), later),
+            (2, advert, other_role, confirmed.isoformat(), later),
+            (3, advert, same_role, later.isoformat(), confirmed),
+            (4, advert, same_role, None, later),
+        ]))
+        self.assertEqual(corrections, [(1, confirmed)])
+
     def test_nmb_application_landing_page_links_cross_posts_without_combining_other_roles(self):
         url = "https://careers.nmbbank.co.tz/nmb_career/career.aspx"
         close = datetime(2027, 1, 1, 23, 59, tzinfo=EAT)

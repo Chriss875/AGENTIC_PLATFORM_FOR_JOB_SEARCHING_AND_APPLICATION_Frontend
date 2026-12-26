@@ -747,6 +747,16 @@ def nmb_portal_copies(jobs):
                 yield ident, target
 
 
+def workday_deadline_corrections(observations):
+    """Use earlier deadlines from the employer feed for the same Workday requisition."""
+    for ident, current_url, official_url, official_date, current_deadline in observations:
+        requisition = requisition_key(current_url)
+        confirmed = deadline(official_date)
+        if (requisition and requisition.startswith("workday:") and requisition == requisition_key(official_url)
+                and confirmed and (current_deadline is None or confirmed < current_deadline)):
+            yield ident, confirmed
+
+
 def reconcile(connection):
     """Link cross-posts that contain the same role, employer and copied job text."""
     groups = {}
@@ -777,6 +787,18 @@ def reconcile(connection):
                     "INSERT INTO posting_dedup_keys(key,posting_id) VALUES (%s,%s) ON CONFLICT (key) DO NOTHING",
                     (hashlib.sha256(requisition.encode()).hexdigest(), ident),
                 )
+        workday_observations = connection.execute("""
+            SELECT p.id,p.application_url,o.fields->>'application_url',o.fields->>'deadline_at',p.deadline_at
+            FROM posting_source_observations o JOIN crawl_sources s ON s.source_key=o.source
+            JOIN source_postings p ON p.id=o.posting_id
+            WHERE s.category='company' AND s.adapter='workday_tz' AND p.duplicate_of IS NULL
+        """).fetchall()
+        for ident, confirmed in workday_deadline_corrections(workday_observations):
+            connection.execute("""
+                UPDATE source_postings SET deadline_at=%s
+                WHERE id=%s AND (deadline_at IS NULL OR deadline_at > %s)
+            """, (confirmed, ident, confirmed))
+
         official = {row[0] for row in connection.execute(
             """SELECT o.posting_id FROM posting_source_observations o
                JOIN crawl_sources s ON s.source_key = o.source AND s.category = 'company'"""
