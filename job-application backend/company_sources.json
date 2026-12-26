@@ -9,7 +9,14 @@
       {
         "key": "crdb-bank-careers",
         "kind": "careers_info",
-        "url": "https://crdbbank.co.tz/en/about-us/careers"
+        "url": "https://crdbbank.co.tz/en/about-us/careers",
+        "review": {
+          "outcome": "site_error",
+          "reason": "Careers portal answers 520",
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -24,7 +31,12 @@
         "key": "nmb-bank-careers",
         "kind": "vacancy_listing",
         "url": "https://careers.nmbbank.co.tz",
-        "verification_url": "https://www.nmbbank.co.tz/careers/careers-faqs/358-where-do-i-go-to-view-and-apply-for-available-roles-at-nmb"
+        "verification_url": "https://www.nmbbank.co.tz/careers/careers-faqs/358-where-do-i-go-to-view-and-apply-for-available-roles-at-nmb",
+        "review": {
+          "outcome": "access_refused",
+          "reason": "Portal answers 403 Forbidden",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -37,8 +49,10 @@
     "sources": [
       {
         "key": "kcb-bank-tanzania-careers",
-        "kind": "vacancy_listing",
-        "url": "https://kcbbank.co.tz/careers"
+        "kind": "group_portal",
+        "url": "https://eoin.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3001",
+        "verification_url": "https://kcbgroup.com/careers",
+        "adapter": "oracle_tz"
       }
     ]
   },
@@ -68,7 +82,8 @@
       {
         "key": "exim-bank-tanzania-careers",
         "kind": "careers_info",
-        "url": "https://www.eximbank.co.tz/en/careers"
+        "url": "https://www.eximbank.co.tz/en/careers",
+        "adapter": "vacancy_watch"
       }
     ]
   },
@@ -82,7 +97,12 @@
       {
         "key": "stanbic-bank-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.standardbank.com/careers/"
+        "url": "https://www.standardbank.com/careers/",
+        "review": {
+          "outcome": "no_listing",
+          "reason": "Page links to a search, no vacancies listed",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -96,7 +116,14 @@
       {
         "key": "vodacom-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.vodafone.com/tanzania/"
+        "url": "https://careers.vodafone.com/tanzania/",
+        "review": {
+          "outcome": "no_listing",
+          "reason": "Country page lists no vacancies",
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -110,8 +137,9 @@
       {
         "key": "airtel-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://erey.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs",
-        "verification_url": "https://erey.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/954"
+        "url": "https://erey.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1",
+        "verification_url": "https://erey.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs",
+        "adapter": "oracle_tz"
       }
     ]
   },
@@ -126,7 +154,13 @@
         "key": "yas-tanzania-careers",
         "kind": "group_portal",
         "url": "https://axian-group.csod.com/ux/ats/careersite/1/home?c=axian-group&country=tz",
-        "verification_url": "https://yas.co.tz/careers/"
+        "verification_url": "https://yas.co.tz/careers/",
+        "review": {
+          "outcome": "scraped",
+          "reason": "Scraped in a browser; only adverts with a closing date are saved",
+          "checked": "2026-12-26"
+        },
+        "adapter": "cornerstone_tz"
       }
     ]
   },
@@ -156,8 +190,9 @@
       {
         "key": "barrick-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://ehkn.fa.ca2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs?locationId=300000000275321&locationLevel=country&mode=location&selectedLocationsFacet=300000000275321",
-        "verification_url": "https://ehkn.fa.ca2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs?lastSelectedFacet=LOCATIONS&location=Tanzania%2525252C++United+Republic+of&locationId=300000000275321&locationLevel=country&mode=location&selectedLocationsFacet=300000000275321"
+        "url": "https://ehkn.fa.ca2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001",
+        "verification_url": "https://ehkn.fa.ca2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs?locationId=300000000275321&locationLevel=country&mode=location&selectedLocationsFacet=300000000275321",
+        "adapter": "oracle_tz"
       }
     ]
   },
@@ -195,7 +230,14 @@
       {
         "key": "twiga-cement-careers",
         "kind": "careers_info",
-        "url": "https://www.twigacement.com/en/job-search"
+        "url": "https://www.twigacement.com/en/job-search",
+        "review": {
+          "outcome": "site_error",
+          "reason": "Linked new-jobs page is 404",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -225,7 +267,15 @@
       {
         "key": "bakhresa-group-careers",
         "kind": "official_channel",
-        "url": "https://www.linkedin.com/company/bakhresagroup/"
+        "url": "https://bakhresa.com/careers/",
+        "review": {
+          "outcome": "monitored",
+          "reason": "Own careers page; the one advert is from July 2025",
+          "monitoring": "daily",
+          "checked": "2026-12-26"
+        },
+        "verification_url": "https://www.linkedin.com/company/bakhresagroup/",
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -239,7 +289,15 @@
       {
         "key": "tanzania-breweries-careers",
         "kind": "group_portal",
-        "url": "https://careers.smartrecruiters.com/abinbev1"
+        "url": "https://www.tanzaniabreweries.co.tz/careers-new-build",
+        "review": {
+          "outcome": "monitored",
+          "reason": "Own careers page; the SmartRecruiters portal refuses crawlers",
+          "monitoring": "limited",
+          "checked": "2026-12-26"
+        },
+        "verification_url": "https://careers.smartrecruiters.com/abinbev1",
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -254,7 +312,12 @@
         "key": "serengeti-breweries-careers",
         "kind": "group_portal",
         "url": "https://diageo.wd3.myworkdayjobs.com/en-US/Diageo_Careers",
-        "verification_url": "https://diageo.wd3.myworkdayjobs.com/en-US/Diageo_Careers/job/Sales-Executive_JR1132989"
+        "verification_url": "https://diageo.wd3.myworkdayjobs.com/en-US/Diageo_Careers/job/Sales-Executive_JR1132989",
+        "review": {
+          "outcome": "access_refused",
+          "reason": "Rate-limited the crawler",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -269,7 +332,12 @@
         "key": "coca-cola-kwanza-careers",
         "kind": "group_portal",
         "url": "https://www.ccbagroup.com/careers/",
-        "verification_url": "https://ccba.erecruit.co/candidateapp/Jobs/View/CCB261118-3"
+        "verification_url": "https://ccba.erecruit.co/candidateapp/Jobs/View/CCB261118-3",
+        "review": {
+          "outcome": "access_refused",
+          "reason": "Portal robots.txt disallows crawling",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -283,7 +351,14 @@
       {
         "key": "kilombero-sugar-careers",
         "kind": "vacancy_listing",
-        "url": "https://www.kilomberosugar.co.tz/en/career"
+        "url": "https://www.kilomberosugar.co.tz/en/career",
+        "review": {
+          "outcome": "no_listing",
+          "reason": "Openings section is empty",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -298,7 +373,13 @@
         "key": "air-tanzania-careers",
         "kind": "vacancy_listing",
         "url": "https://recruitment.atcl.co.tz/",
-        "verification_url": "https://recruitment.atcl.co.tz/vacancies/4c5a9001-1f21-47a9-afe8-6af98bfa5673"
+        "verification_url": "https://recruitment.atcl.co.tz/vacancies/4c5a9001-1f21-47a9-afe8-6af98bfa5673",
+        "review": {
+          "outcome": "scraped",
+          "reason": "Scraped in a browser; adverts give closing dates",
+          "checked": "2026-12-26"
+        },
+        "adapter": "atcl_tz"
       }
     ]
   },
@@ -312,7 +393,9 @@
       {
         "key": "dp-world-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.dpworld.com/en/careers"
+        "url": "https://ehpv.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1",
+        "verification_url": "https://www.dpworld.com/en/careers",
+        "adapter": "oracle_tz"
       }
     ]
   },
@@ -326,7 +409,9 @@
       {
         "key": "maersk-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.maersk.com/Careers"
+        "url": "https://maersk.wd3.myworkdayjobs.com/en-US/Maersk_Careers",
+        "verification_url": "https://www.maersk.com/careers",
+        "adapter": "workday_tz"
       }
     ]
   },
@@ -340,7 +425,14 @@
       {
         "key": "totalenergies-tanzania-careers",
         "kind": "careers_info",
-        "url": "https://totalenergies.co.tz/careers"
+        "url": "https://totalenergies.co.tz/careers",
+        "review": {
+          "outcome": "no_listing",
+          "reason": "Page links to a general portal, no vacancies listed",
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -354,7 +446,14 @@
       {
         "key": "oryx-energies-tanzania-careers",
         "kind": "careers_info",
-        "url": "https://www.oryxenergies.com/tz/join-us"
+        "url": "https://www.oryxenergies.com/tz/join-us/search-for-jobs",
+        "review": {
+          "outcome": "monitored",
+          "reason": "Says there are no open positions",
+          "checked": "2026-12-26"
+        },
+        "verification_url": "https://www.oryxenergies.com/tz/join-us",
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -368,7 +467,15 @@
       {
         "key": "uba-tanzania-careers",
         "kind": "careers_info",
-        "url": "https://www.ubatanzania.co.tz/careers/"
+        "url": "https://www.ubagroup.com/careers/",
+        "review": {
+          "outcome": "monitored",
+          "reason": "Group careers page; the Tanzania site's certificate has expired",
+          "monitoring": "limited",
+          "checked": "2026-12-26"
+        },
+        "verification_url": "https://www.ubatanzania.co.tz/careers/",
+        "adapter": "browser_monitor_tz"
       }
     ]
   },
@@ -382,7 +489,14 @@
       {
         "key": "im-bank-tanzania-careers",
         "kind": "careers_info",
-        "url": "https://imbank.co.tz/careers/"
+        "url": "https://imbank.co.tz/careers/",
+        "review": {
+          "outcome": "needs_adapter",
+          "reason": "BambooHR link redirects to another host that is not yet verified",
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -396,7 +510,8 @@
       {
         "key": "azania-bank-careers",
         "kind": "careers_info",
-        "url": "https://azaniabank.co.tz/careers/"
+        "url": "https://azaniabank.co.tz/careers/",
+        "adapter": "vacancy_watch"
       }
     ]
   },
@@ -410,7 +525,14 @@
       {
         "key": "access-bank-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.accessbankplc.com/careers"
+        "url": "https://careers.accessbankplc.com/jobs",
+        "review": {
+          "outcome": "monitored",
+          "reason": "Group jobs page; no Tanzania vacancies listed today",
+          "checked": "2026-12-26"
+        },
+        "verification_url": "https://careers.accessbankplc.com/careers",
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -424,7 +546,14 @@
       {
         "key": "britam-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.britam.com/careers"
+        "url": "https://britam.taleo.net/careersection/ke/jobsearch.ftl",
+        "review": {
+          "outcome": "monitored",
+          "reason": "One Tanzania job, with no closing date",
+          "checked": "2026-12-26"
+        },
+        "verification_url": "https://www.britam.com/careers",
+        "adapter": "browser_monitor_tz"
       }
     ]
   },
@@ -438,7 +567,15 @@
       {
         "key": "pwc-tanzania-careers",
         "kind": "careers_info",
-        "url": "https://www.pwc.co.tz/careers/experienced-jobs.html"
+        "url": "https://www.pwc.co.tz/careers/experienced-jobs.html",
+        "review": {
+          "outcome": "monitored",
+          "reason": "Its own jobs page shows no results today",
+          "monitoring": "daily",
+          "checked": "2026-12-26"
+        },
+        "verification_url": "https://www.pwc.co.tz/careers/experienced-jobs.html",
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -452,7 +589,12 @@
       {
         "key": "deloitte-tanzania-careers",
         "kind": "careers_info",
-        "url": "https://www.deloitte.com/tz/en/careers.html"
+        "url": "https://www.deloitte.com/tz/en/careers.html",
+        "review": {
+          "outcome": "access_refused",
+          "reason": "Jobs are on SmartRecruiters, whose robots.txt disallows the feed",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -465,8 +607,10 @@
     "sources": [
       {
         "key": "four-seasons-serengeti-careers",
-        "kind": "vacancy_listing",
-        "url": "https://careers.fourseasons.com/us/en/search-results?keywords=Tanzania"
+        "kind": "group_portal",
+        "url": "https://fourseasons.wd3.myworkdayjobs.com/en-US/search",
+        "verification_url": "https://careers.fourseasons.com/us/en/search-results?keywords=Tanzania",
+        "adapter": "workday_tz"
       }
     ]
   },
@@ -480,7 +624,15 @@
       {
         "key": "marriott-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.marriott.com/"
+        "url": "https://careers.marriott.com/jobs?filter%5Bcountry%5D%5B0%5D=Tanzania%2C%20United%20Republic%20of",
+        "review": {
+          "outcome": "needs_adapter",
+          "reason": "One Tanzania job listed; closing date not yet checked",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "verification_url": "https://careers.marriott.com/",
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -494,7 +646,14 @@
       {
         "key": "asilia-africa-tanzania-careers",
         "kind": "vacancy_listing",
-        "url": "https://www.asiliaafrica.com/about-us/careers/"
+        "url": "https://www.asiliaafrica.com/about-us/careers/",
+        "review": {
+          "outcome": "no_closing_date",
+          "reason": "Sampled adverts have no closing date",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -508,7 +667,14 @@
       {
         "key": "coastal-aviation-careers",
         "kind": "careers_info",
-        "url": "https://coastal.co.tz/en/careers"
+        "url": "https://coastal.co.tz/en/careers",
+        "review": {
+          "outcome": "no_closing_date",
+          "reason": "Four roles listed without a closing date",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -538,7 +704,14 @@
       {
         "key": "amsons-industries-careers",
         "kind": "careers_info",
-        "url": "https://www.camelcement.com/careers"
+        "url": "https://www.camelcement.com/careers",
+        "review": {
+          "outcome": "sample_adverts",
+          "reason": "Camel Cement shows sample adverts",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -551,8 +724,10 @@
     "sources": [
       {
         "key": "unilever-tanzania-careers",
-        "kind": "vacancy_listing",
-        "url": "https://careers.unilever.com/en/location/tanzania-jobs/34155/149590/2"
+        "kind": "group_portal",
+        "url": "https://unilever.wd3.myworkdayjobs.com/en-US/Unilever_Experienced_Professionals",
+        "verification_url": "https://careers.unilever.com/en/location/tanzania-jobs/34155/149590/2",
+        "adapter": "workday_tz"
       }
     ]
   },
@@ -566,7 +741,14 @@
       {
         "key": "vivo-energy-tanzania-careers",
         "kind": "careers_info",
-        "url": "https://engen.co.tz/careers/"
+        "url": "https://engen.co.tz/careers/",
+        "review": {
+          "outcome": "no_listing",
+          "reason": "No vacancies listed",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -580,7 +762,9 @@
       {
         "key": "puma-energy-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.pumaenergy.com/careers/"
+        "url": "https://trafigura.wd3.myworkdayjobs.com/en-US/Puma_Energy_Careers",
+        "verification_url": "https://www.pumaenergy.com/careers/",
+        "adapter": "workday_tz"
       }
     ]
   },
@@ -597,6 +781,12 @@
         "url": "https://eacop.wd3.myworkdayjobs.com/EACOP",
         "verification_url": "https://www.eacop.com/job_category/eacop-career-opportunities-in-tanzania/page/3/",
         "adapter": "workday_tz"
+      },
+      {
+        "key": "eacop-tanzania-vacancies",
+        "kind": "vacancy_listing",
+        "url": "https://www.eacop.com/job_category/eacop-career-opportunities-in-tanzania/",
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -611,7 +801,14 @@
         "key": "cfao-mobility-tanzania-careers",
         "kind": "group_portal",
         "url": "https://cfaocareers.talent-soft.com/homepage.aspx?LCID=1033",
-        "verification_url": "https://cfaocareers.talent-soft.com/job/job-sales-and-marketing-manager-m-f_4385.aspx?LCID=1033"
+        "verification_url": "https://cfaocareers.talent-soft.com/job/job-sales-and-marketing-manager-m-f_4385.aspx?LCID=1033",
+        "review": {
+          "outcome": "no_closing_date",
+          "reason": "Sampled adverts have no closing date",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor_tz"
       }
     ]
   },
@@ -625,8 +822,9 @@
       {
         "key": "sandvik-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.home.sandvik/en/careers/job-search/",
-        "verification_url": "https://www.home.sandvik/de/karriere/jobsuche/sales-and-product-service/R0097692/"
+        "url": "https://sandvik.wd3.myworkdayjobs.com/en-US/sandvik-jobs",
+        "verification_url": "https://www.home.sandvik/en/careers/job-search/",
+        "adapter": "workday_tz"
       }
     ]
   },
@@ -639,8 +837,10 @@
     "sources": [
       {
         "key": "shelys-pharmaceuticals-careers",
-        "kind": "group_portal",
-        "url": "https://www.aspenpharma.com/careers-at-aspen/"
+        "kind": "careers_info",
+        "url": "https://shelysafrica.com/job-openings/",
+        "verification_url": "https://shelysafrica.com/",
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -654,7 +854,12 @@
       {
         "key": "liquid-intelligent-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://liquid.tech/careers/"
+        "url": "https://liquid.tech/careers/",
+        "review": {
+          "outcome": "site_error",
+          "reason": "Server error 502",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -669,7 +874,14 @@
         "key": "mwananchi-communications-careers",
         "kind": "vacancy_listing",
         "url": "https://careers.mcl.co.tz/",
-        "verification_url": "https://careers.mcl.co.tz/home/job/preview/98"
+        "verification_url": "https://careers.mcl.co.tz/home/job/preview/98",
+        "review": {
+          "outcome": "no_closing_date",
+          "reason": "Two adverts without a closing date",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -700,7 +912,14 @@
         "key": "kpmg-tanzania-careers",
         "kind": "group_portal",
         "url": "https://kpmg.com/ke/en/careers.html",
-        "verification_url": "https://kpmg.com/ke/en/careers/kpmg-internship-attachments.html"
+        "verification_url": "https://kpmg.com/ke/en/careers/kpmg-internship-attachments.html",
+        "review": {
+          "outcome": "no_closing_date",
+          "reason": "East Africa roles are Kenya or rolling adverts",
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor_tz"
       }
     ]
   },
@@ -730,8 +949,15 @@
       {
         "key": "nic-insurance-tanzania-careers",
         "kind": "official_channel",
-        "url": "https://nicinsurance.co.tz/news",
-        "verification_url": "https://www.nicinsurance.co.tz/news/01a24eb8-2ca2-7186-b369-d80da697f14f"
+        "url": "https://www.nicinsurance.co.tz/news",
+        "verification_url": "https://nicinsurance.co.tz/news",
+        "review": {
+          "outcome": "monitored",
+          "reason": "Vacancies are posted on its news page",
+          "monitoring": "daily",
+          "checked": "2026-12-26"
+        },
+        "adapter": "browser_monitor_news"
       }
     ]
   },
@@ -745,8 +971,14 @@
       {
         "key": "mtibwa-sugar-careers",
         "kind": "careers_info",
-        "url": "https://www.mtibwa-sugar.co.tz/news-careers/careers-at-mtibwa",
-        "verification_url": "https://www.mtibwa-sugar.co.tz/news-careers/apply-for-a-job"
+        "url": "https://www.mtibwa-sugar.co.tz/news-careers/current-vacancies",
+        "verification_url": "https://www.mtibwa-sugar.co.tz/news-careers/careers-at-mtibwa",
+        "review": {
+          "outcome": "monitored",
+          "reason": "Vacancies page; none today",
+          "checked": "2026-12-26"
+        },
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -761,7 +993,14 @@
         "key": "tanica-careers",
         "kind": "official_channel",
         "url": "https://tanicacafe.co.tz/",
-        "verification_url": "https://tanicacafe.co.tz/2026/07/29/job-vacancy-announcement-4/"
+        "verification_url": "https://tanicacafe.co.tz/2026/07/29/job-vacancy-announcement-4/",
+        "review": {
+          "outcome": "document_adverts",
+          "reason": "Adverts are attached files; needs a document reader",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -778,6 +1017,13 @@
         "url": "https://bayer.wd103.myworkdayjobs.com/en-US/Bayer_External_Career_Site",
         "verification_url": "https://bayer.wd103.myworkdayjobs.com/en-US/Bayer_External_Career_Site/job/Mbeya-Tanzania/Graduate-Trainee-Program---Tanzania_JR10003948",
         "adapter": "workday_tz"
+      },
+      {
+        "key": "bayer-tanzania-public-careers",
+        "kind": "vacancy_listing",
+        "url": "https://jobs.bayer.com/jobs?filter%5Bcountry%5D=Tanzania%2C+United+Republic+of",
+        "verification_url": "https://jobs.bayer.com/",
+        "adapter": "bayer_tz"
       }
     ]
   },
@@ -807,7 +1053,14 @@
       {
         "key": "singita-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://singita.com/careers/"
+        "url": "https://singita.com/careers/",
+        "review": {
+          "outcome": "no_closing_date",
+          "reason": "Sampled adverts have no closing date",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -821,7 +1074,14 @@
       {
         "key": "africa-global-logistics-tanzania-careers",
         "kind": "vacancy_listing",
-        "url": "https://acareerbyagl.talent-soft.com/Pages/Offre/ListeOffre.aspx?LCID=1033&changefacet=1&facet_JobCountry=214&facet_JobGeographicalArea=-7180&mode=list"
+        "url": "https://acareerbyagl.talent-soft.com/Pages/Offre/ListeOffre.aspx?LCID=1033&changefacet=1&facet_JobCountry=214&facet_JobGeographicalArea=-7180&mode=list",
+        "review": {
+          "outcome": "no_closing_date",
+          "reason": "Lists Tanzania jobs without a closing date",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -836,7 +1096,13 @@
         "key": "perseus-mining-tanzania-careers",
         "kind": "group_portal",
         "url": "https://perseusmining.com/current-opportunities/",
-        "verification_url": "https://perseusmining.com/wp-content/uploads/2026/10/Condition-Monitoring-Tech-Advert.pdf"
+        "verification_url": "https://perseusmining.com/wp-content/uploads/2026/10/Condition-Monitoring-Tech-Advert.pdf",
+        "review": {
+          "outcome": "scraped",
+          "reason": "PDF adverts are read and give closing dates",
+          "checked": "2026-12-26"
+        },
+        "adapter": "perseus_pdf_tz"
       }
     ]
   },
@@ -849,8 +1115,10 @@
     "sources": [
       {
         "key": "epiroc-tanzania-careers",
-        "kind": "careers_info",
-        "url": "https://www.epiroc.com/en-tz/epiroc-careers"
+        "kind": "group_portal",
+        "url": "https://www.careerprofile.epiroc.com/search/?q=&locationsearch=Tanzania",
+        "verification_url": "https://www.careerprofile.epiroc.com/job/",
+        "adapter": "successfactors_search_tz"
       }
     ]
   },
@@ -880,7 +1148,14 @@
       {
         "key": "ericsson-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://jobs.ericsson.com/careers"
+        "url": "https://jobs.ericsson.com/careers?query=Tanzania&location=Tanzania",
+        "review": {
+          "outcome": "monitored",
+          "reason": "No Tanzania jobs today",
+          "checked": "2026-12-26"
+        },
+        "verification_url": "https://jobs.ericsson.com/careers",
+        "adapter": "browser_monitor_tz"
       }
     ]
   },
@@ -894,7 +1169,14 @@
       {
         "key": "momo-telecommunications-careers",
         "kind": "careers_info",
-        "url": "https://momo.tz/careers"
+        "url": "https://momo.tz/careers",
+        "review": {
+          "outcome": "no_listing",
+          "reason": "General invitation, no vacancies listed",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -908,7 +1190,12 @@
       {
         "key": "sgs-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://jobs.smartrecruiters.com/SGS"
+        "url": "https://jobs.smartrecruiters.com/SGS",
+        "review": {
+          "outcome": "access_refused",
+          "reason": "SmartRecruiters robots.txt disallows the feed",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -922,7 +1209,9 @@
       {
         "key": "absa-bank-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.absa.africa/careers/working-at-absa/"
+        "url": "https://absa.wd3.myworkdayjobs.com/en-US/ABSAcareersite",
+        "verification_url": "https://www.absa.africa/careers/working-at-absa/",
+        "adapter": "workday_tz"
       }
     ]
   },
@@ -936,7 +1225,12 @@
       {
         "key": "standard-chartered-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.sc.com/en/global-careers/"
+        "url": "https://www.sc.com/en/global-careers/",
+        "review": {
+          "outcome": "access_refused",
+          "reason": "robots.txt disallows the search service behind the jobs page",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -951,7 +1245,12 @@
         "key": "swissport-tanzania-careers",
         "kind": "group_portal",
         "url": "https://careers.swissport.com/jobs/locations",
-        "verification_url": "https://www.swissport.com/en/careers/regional-focus/working-in-africa"
+        "verification_url": "https://www.swissport.com/en/careers/regional-focus/working-in-africa",
+        "review": {
+          "outcome": "site_error",
+          "reason": "Connection failed",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -965,7 +1264,9 @@
       {
         "key": "impala-terminals-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.impalaterminals.com/careers/"
+        "url": "https://trafigura.wd3.myworkdayjobs.com/en-US/ImpalaCareerSite",
+        "verification_url": "https://www.impalaterminals.com/careers/",
+        "adapter": "workday_tz"
       }
     ]
   },
@@ -979,8 +1280,15 @@
       {
         "key": "dhl-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.dhl.com/global/en",
-        "verification_url": "https://careers.dhl.com/global/en/job/DPDHGLOBALAV366409ENGLOBALEXTERNAL/Depot-Clerk"
+        "url": "https://careers.dhl.com/global/en/search-results?keywords=Tanzania",
+        "verification_url": "https://careers.dhl.com/global/en",
+        "review": {
+          "outcome": "no_listing",
+          "reason": "Search shows no Tanzania jobs",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor_tz"
       }
     ]
   },
@@ -995,7 +1303,14 @@
         "key": "elewana-tanzania-careers",
         "kind": "group_portal",
         "url": "https://www.elewanacollection.com/careers",
-        "verification_url": "https://www.elewanacollection.com/careers?roles=f-b"
+        "verification_url": "https://www.elewanacollection.com/careers?roles=f-b",
+        "review": {
+          "outcome": "no_closing_date",
+          "reason": "One role shown without a closing date",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1009,7 +1324,14 @@
       {
         "key": "kibo-palace-careers",
         "kind": "careers_info",
-        "url": "https://kibopalacehotel.com/carrers/"
+        "url": "https://kibopalacehotel.com/carrers/",
+        "review": {
+          "outcome": "no_listing",
+          "reason": "Page lists no open vacancies",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1038,7 +1360,14 @@
       {
         "key": "lake-cement-careers",
         "kind": "careers_info",
-        "url": "https://www.lakecement.co.tz/careers"
+        "url": "https://www.lakecement.co.tz/careers",
+        "review": {
+          "outcome": "no_listing",
+          "reason": "Page is unfinished",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1052,7 +1381,14 @@
       {
         "key": "knauf-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://career.knauf.com/jobs"
+        "url": "https://career.knauf.com/jobs",
+        "review": {
+          "outcome": "no_listing",
+          "reason": "No Tanzania jobs verified; a sampled job link was 404",
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor_tz"
       }
     ]
   },
@@ -1066,7 +1402,15 @@
       {
         "key": "alaf-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.safalgroup.com/people/vacancies/"
+        "url": "https://safal.mcidirecthire.com/external/currentopportunities",
+        "review": {
+          "outcome": "browser_only",
+          "reason": "Jobs load only through scripts; no public feed found",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "verification_url": "https://www.safalgroup.com/people/vacancies/",
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1080,7 +1424,8 @@
       {
         "key": "tpc-sugar-careers",
         "kind": "careers_info",
-        "url": "https://onesuite.tpc.co.tz/Account/Recruitment"
+        "url": "https://onesuite.tpc.co.tz/Account/Recruitment",
+        "adapter": "tpc_tz"
       }
     ]
   },
@@ -1094,8 +1439,15 @@
       {
         "key": "sun-king-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://sunking.com/work-with-us/",
-        "verification_url": "https://sunking.pinpointhq.com/"
+        "url": "https://tz.sunking.com/work-with-us/",
+        "verification_url": "https://sunking.com/work-with-us/",
+        "review": {
+          "outcome": "no_listing",
+          "reason": "General application form, no dated vacancies",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1109,7 +1461,12 @@
       {
         "key": "azam-media-careers",
         "kind": "careers_info",
-        "url": "https://azamtvmax.azamtv.co.tz/careers"
+        "url": "https://azamtvmax.azamtv.co.tz/careers",
+        "review": {
+          "outcome": "site_error",
+          "reason": "TLS certificate error",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -1123,7 +1480,13 @@
       {
         "key": "selcom-paytech-careers",
         "kind": "careers_info",
-        "url": "https://www.selcom.net/careers"
+        "url": "https://www.selcom.net/careers",
+        "review": {
+          "outcome": "monitored",
+          "reason": "Careers page is empty today",
+          "checked": "2026-12-26"
+        },
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -1137,7 +1500,14 @@
       {
         "key": "jubilee-insurance-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://jubileeinsurance.com/ke/careers/"
+        "url": "https://jubileetanzania.co.tz/careers/",
+        "review": {
+          "outcome": "monitored",
+          "reason": "Tanzania careers page; no vacancies listed today",
+          "checked": "2026-12-26"
+        },
+        "verification_url": "https://jubileeinsurance.com/ke/careers/",
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1152,7 +1522,8 @@
         "key": "diamond-trust-bank-tanzania-careers",
         "kind": "vacancy_listing",
         "url": "https://www.diamondtrust.co.tz/careers",
-        "verification_url": "https://diamondtrust.co.tz/careers/Graduate_Management_Trainee"
+        "verification_url": "https://diamondtrust.co.tz/careers/Graduate_Management_Trainee",
+        "adapter": "vacancy_watch"
       }
     ]
   },
@@ -1166,7 +1537,8 @@
       {
         "key": "ncba-bank-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://ncbagroup.com/careers/join-our-team/"
+        "url": "https://ncbagroup.com/careers/join-our-team/",
+        "adapter": "ncba_tz"
       }
     ]
   },
@@ -1180,7 +1552,9 @@
       {
         "key": "ecobank-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://ecobank.com/group/about-us/careers"
+        "url": "https://fa-emqf-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1004",
+        "verification_url": "https://ecobank.com/group/about-us/careers",
+        "adapter": "oracle_tz"
       }
     ]
   },
@@ -1193,8 +1567,17 @@
     "sources": [
       {
         "key": "citibank-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://citi.wd5.myworkdayjobs.com/en-US/2",
+        "verification_url": "https://jobs.citi.com/location/dar-es-salaam-dar-es-salaam-region-tanzania-jobs/287/149590-160260-160263/4",
+        "adapter": "workday_tz"
+      },
+      {
+        "key": "citibank-tanzania-local-careers",
         "kind": "vacancy_listing",
-        "url": "https://jobs.citi.com/location/dar-es-salaam-dar-es-salaam-region-tanzania-jobs/287/149590-160260-160263/4"
+        "url": "https://jobs.citi.com/location/dar-es-salaam-dar-es-salaam-region-tanzania-jobs/287/149590-160260-160263/4",
+        "verification_url": "https://www.citigroup.com/citi/about/countries-and-jurisdictions/tanzania.html",
+        "adapter": "citi_tz"
       }
     ]
   },
@@ -1208,8 +1591,15 @@
       {
         "key": "johari-rotana-careers",
         "kind": "group_portal",
-        "url": "https://careers.rotana.com/",
-        "verification_url": "https://careers.rotana.com/_/j/57A8E075DD"
+        "url": "https://apply.workable.com/rotana-hotels/",
+        "verification_url": "https://careers.rotana.com/",
+        "review": {
+          "outcome": "no_closing_date",
+          "reason": "Two Tanzania jobs on Workable, neither with a closing date",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "workable_tz"
       }
     ]
   },
@@ -1222,8 +1612,10 @@
     "sources": [
       {
         "key": "capital-mining-services-tanzania-careers",
-        "kind": "group_portal",
-        "url": "https://www.capdrill.com/careers/"
+        "kind": "vacancy_listing",
+        "url": "https://cmstanzania.com/careers",
+        "verification_url": "https://cmstanzania.com/careers",
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1253,7 +1645,14 @@
       {
         "key": "mantrac-tanzania-careers",
         "kind": "vacancy_listing",
-        "url": "https://www.mantracgroup.com/en-ta/career-opportunities/"
+        "url": "https://www.mantracgroup.com/en-ta/career-opportunities/",
+        "review": {
+          "outcome": "no_listing",
+          "reason": "No vacancies listed",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1283,7 +1682,14 @@
       {
         "key": "adani-ports-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.adani.com/"
+        "url": "https://eibd.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2021",
+        "review": {
+          "outcome": "scraped",
+          "reason": "Ports and Logistics jobs feed",
+          "checked": "2026-12-26"
+        },
+        "verification_url": "https://careers.adani.com/",
+        "adapter": "oracle_tz"
       }
     ]
   },
@@ -1297,7 +1703,14 @@
       {
         "key": "msc-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.msc.com/en/careers/working-at-msc"
+        "url": "https://msc.csod.com/ux/ats/careersite/4/home?c=msc&country=tz",
+        "review": {
+          "outcome": "scraped",
+          "reason": "Scraped in a browser; no Tanzania jobs today",
+          "checked": "2026-12-26"
+        },
+        "verification_url": "https://www.msc.com/en/careers/working-at-msc",
+        "adapter": "cornerstone_tz"
       }
     ]
   },
@@ -1327,7 +1740,12 @@
       {
         "key": "schneider-electric-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.se.com/jobs/locations"
+        "url": "https://careers.se.com/jobs/locations",
+        "review": {
+          "outcome": "site_error",
+          "reason": "Connection failed",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -1342,7 +1760,12 @@
         "key": "huawei-tanzania-careers",
         "kind": "group_portal",
         "url": "https://career.huawei.com/reccampportal/globle/huawei-special-recruitment-en.html",
-        "verification_url": "https://www.huawei.com/en/huaweitech/publication/202602/young-tanzanians-journey-in-ict"
+        "verification_url": "https://www.huawei.com/en/huaweitech/publication/202602/young-tanzanians-journey-in-ict",
+        "review": {
+          "outcome": "access_refused",
+          "reason": "Returns a web page instead of robots.txt",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -1356,7 +1779,12 @@
       {
         "key": "nokia-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://jobs.nokia.com/en/sites/CX_1"
+        "url": "https://jobs.nokia.com/en/sites/CX_1",
+        "review": {
+          "outcome": "access_refused",
+          "reason": "Returns a web page instead of robots.txt",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -1371,7 +1799,12 @@
         "key": "rsm-tanzania-careers",
         "kind": "vacancy_listing",
         "url": "https://www.rsm.global/tanzania/careers",
-        "verification_url": "https://www.rsm.global/tanzania/career/taxassociate"
+        "verification_url": "https://www.rsm.global/tanzania/career/taxassociate",
+        "review": {
+          "outcome": "access_refused",
+          "reason": "Anti-bot challenge",
+          "checked": "2026-12-26"
+        }
       }
     ]
   },
@@ -1385,7 +1818,13 @@
       {
         "key": "bdo-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://www.bdo-ea.com/en-gb/careers"
+        "url": "https://www.bdo-ea.com/en-gb/careers",
+        "review": {
+          "outcome": "monitored",
+          "reason": "East Africa careers page",
+          "checked": "2026-12-26"
+        },
+        "adapter": "browser_monitor"
       }
     ]
   },
@@ -1399,7 +1838,14 @@
       {
         "key": "grant-thornton-tanzania-careers",
         "kind": "careers_info",
-        "url": "https://www.grantthornton.co.tz/careers/"
+        "url": "https://www.grantthornton.co.tz/careers/",
+        "review": {
+          "outcome": "no_listing",
+          "reason": "No vacancies listed",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1414,7 +1860,19 @@
         "key": "g4s-tanzania-careers",
         "kind": "careers_info",
         "url": "https://www.g4s.com/en-tz/content-pages/careers-with-g4s",
-        "verification_url": "https://careers.g4s.com/tn/tiro/dar-es-salaam/head-of-finance/3583/44701789120"
+        "verification_url": "https://careers.g4s.com/tn/tiro/dar-es-salaam/head-of-finance/3583/44701789120",
+        "review": {
+          "outcome": "access_refused",
+          "reason": "Bot protection returns an empty page, even in a browser",
+          "checked": "2026-12-26"
+        }
+      },
+      {
+        "key": "g4s-tanzania-local-careers",
+        "kind": "vacancy_listing",
+        "url": "https://careers.g4s.com/en/location/tanzania-jobs/3072/149590/2",
+        "verification_url": "https://careers.g4s.com/en/africa",
+        "adapter": "g4s_tz"
       }
     ]
   },
@@ -1429,7 +1887,14 @@
         "key": "bolt-tanzania-careers",
         "kind": "group_portal",
         "url": "https://bolt.eu/en/careers/positions/",
-        "verification_url": "https://bolt.eu/en/careers/positions/42b3e34f-b3bb-478a-bc07-f0d7758c644f/"
+        "verification_url": "https://bolt.eu/en/careers/positions/42b3e34f-b3bb-478a-bc07-f0d7758c644f/",
+        "review": {
+          "outcome": "no_closing_date",
+          "reason": "Sampled adverts have no closing date; no Tanzania jobs seen",
+          "checked": "2026-12-26",
+          "monitoring": "limited"
+        },
+        "adapter": "page_monitor_tz"
       }
     ]
   },
@@ -1444,7 +1909,13 @@
         "key": "dlight-tanzania-careers",
         "kind": "group_portal",
         "url": "https://dlight.zohorecruit.in/jobs/Careers",
-        "verification_url": "https://www.linkedin.com/posts/dlightdesign_jobs-at-dlight-activity-7101058185385394176-KT94"
+        "verification_url": "https://www.linkedin.com/posts/dlightdesign_jobs-at-dlight-activity-7101058185385394176-KT94",
+        "review": {
+          "outcome": "monitored",
+          "reason": "No Tanzania jobs today",
+          "checked": "2026-12-26"
+        },
+        "adapter": "browser_monitor_tz"
       }
     ]
   },
@@ -1459,7 +1930,14 @@
         "key": "halotel-tanzania-careers",
         "kind": "careers_info",
         "url": "https://halotel.co.tz/career/",
-        "verification_url": "https://halotel.co.tz/"
+        "verification_url": "https://halotel.co.tz/",
+        "review": {
+          "outcome": "sample_adverts",
+          "reason": "Only adverts marked Test Position",
+          "checked": "2026-12-26",
+          "monitoring": "daily"
+        },
+        "adapter": "page_monitor"
       }
     ]
   },
@@ -1473,8 +1951,15 @@
       {
         "key": "ttcl-tanzania-careers",
         "kind": "official_channel",
-        "url": "https://www.linkedin.com/company/ttcl/jobs/",
-        "verification_url": "https://tz.linkedin.com/jobs/view/ict-officer-at-tanzania-telecommunications-corporation-4393499543"
+        "url": "https://www.ttcl.co.tz/blog",
+        "verification_url": "https://www.linkedin.com/company/ttcl/jobs/",
+        "review": {
+          "outcome": "monitored",
+          "reason": "No careers page; its news page is checked for vacancies",
+          "monitoring": "limited",
+          "checked": "2026-12-26"
+        },
+        "adapter": "browser_monitor_news"
       }
     ]
   },
@@ -1488,8 +1973,14 @@
       {
         "key": "equity-bank-tanzania-careers",
         "kind": "vacancy_listing",
-        "url": "https://equitygroupholdings.com/tz/careers",
-        "verification_url": "https://www.linkedin.com/posts/equity-bank-tanzania_equitybanktanzania-wearehiring-careeropportunities-activity-7491108168522076161-uuAI"
+        "url": "https://equitybank.taleo.net/careersection/ext_new/jobsearch.ftl",
+        "verification_url": "https://equitygroupholdings.com/tz/careers",
+        "review": {
+          "outcome": "monitored",
+          "reason": "Taleo portal; no jobs today",
+          "checked": "2026-12-26"
+        },
+        "adapter": "browser_monitor"
       }
     ]
   }

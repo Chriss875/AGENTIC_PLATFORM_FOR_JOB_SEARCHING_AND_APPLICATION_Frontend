@@ -14,7 +14,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from company_careers import ADAPTER
 from crawl_board import crawl_board
-from official_careers import DSE_ADAPTER, MELIA_ADAPTER, SEARCH_ADAPTER, WORKDAY_ADAPTER
+from official_careers import BAYER_ADAPTER, BROWSER_ADAPTERS, CITI_ADAPTER, DSE_ADAPTER, FEED_ADAPTERS, G4S_ADAPTER, MELIA_ADAPTER, MONITOR_ADAPTERS, NCBA_ADAPTER, SEARCH_ADAPTER, WATCH_ADAPTER
 from scrape_sources import EAT, SOURCES, initialize_database, reconcile, run_source
 from source_registry import initialize_registry
 
@@ -62,6 +62,10 @@ ALTER TABLE crawl_sources ADD COLUMN IF NOT EXISTS min_request_delay_seconds int
     CHECK (min_request_delay_seconds >= 2);
 ALTER TABLE crawl_sources ADD COLUMN IF NOT EXISTS retry_after_at timestamptz;
 ALTER TABLE crawl_sources ADD COLUMN IF NOT EXISTS access_review_reason text;
+CREATE OR REPLACE VIEW company_page_changes AS
+SELECT r.id AS run_id, s.source_key, s.display_name, r.finished_at, r.report->'new_items' AS new_items, s.seed_url
+FROM crawl_runs r JOIN crawl_sources s USING (source_key)
+WHERE jsonb_array_length(COALESCE(r.report->'new_items', '[]'::jsonb)) > 0;
 CREATE OR REPLACE VIEW crawl_source_health AS
 SELECT s.source_key, s.display_name, s.enabled,
        s.refresh_requested_at, latest.started_at AS last_refresh_attempt_at,
@@ -106,7 +110,9 @@ def refresh_requested(connection, key):
     ).fetchone()["pending"]
 
 
-async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kind="manual", retry_urls=None, company_refresh=False):
+async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kind="manual", retry_urls=None, company_refresh=False, pilot=False):
+    if pilot and (kind != "manual" or engine != "crawlee" or len(keys or []) != 1):
+        raise ValueError("A pilot requires exactly one registered Crawlee source")
     refresh = kind == "refresh"
     backfill = kind == "backfill"
     batch_key = 731432 if company_refresh else {"refresh": 731428, "backfill": 731429, "manual": 731430}[kind]
@@ -115,11 +121,11 @@ async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kin
             print(f"A {kind} batch is already running.", flush=True)
             return
         sources = connection.execute(
-            """SELECT * FROM crawl_sources WHERE enabled AND source_key <> 'zoom'
+            """SELECT * FROM crawl_sources WHERE (enabled OR %(pilot)s) AND source_key <> 'zoom'
                AND (%(keys)s::text[] IS NULL OR source_key = ANY(%(keys)s::text[]))
                AND (NOT %(company_refresh)s OR category = 'company')
                AND (NOT %(board_refresh)s OR category <> 'company')
-               ORDER BY source_key""", {"keys": keys, "company_refresh": company_refresh,
+               ORDER BY source_key""", {"keys": keys, "pilot": pilot, "company_refresh": company_refresh,
                      "board_refresh": refresh and not company_refresh and keys is None},
         ).fetchall()
         if backfill and keys:
@@ -147,25 +153,37 @@ async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kin
                     if backfill and refresh_requested(connection, key):
                         next_pass.append(source)
                         continue
-                    locked = connection.execute(
-                        "SELECT pg_try_advisory_lock(731431, hashtext(%s)) AS acquired", (key,),
+                    host = urlparse(source["seed_url"]).netloc.lower()
+                    host_locked = connection.execute(
+                        "SELECT pg_try_advisory_lock(731433, hashtext(%s)) AS acquired", (host,),
                     ).fetchone()["acquired"]
-                    if not locked:
-                        print(f"{key}: {kind} waiting for the source lock", flush=True)
+                    if not host_locked:
+                        print(f"{key}: {kind} waiting for another run on {host}", flush=True)
                         next_pass.append(source)
                         continue
                     try:
-                        paused = await run_registered_source(
-                            connection, database_url, source, kind, engine, page_limit, retry_urls
-                        )
-                        if paused:
+                        locked = connection.execute(
+                            "SELECT pg_try_advisory_lock(731431, hashtext(%s)) AS acquired", (key,),
+                        ).fetchone()["acquired"]
+                        if not locked:
+                            print(f"{key}: {kind} waiting for the source lock", flush=True)
                             next_pass.append(source)
-                    finally:
-                        if refresh:
-                            connection.execute(
-                                "UPDATE crawl_sources SET refresh_requested_at = NULL WHERE source_key = %s", (key,),
+                            continue
+                        try:
+                            paused = await run_registered_source(
+                                connection, database_url, source, kind, engine, page_limit, retry_urls
                             )
-                        connection.execute("SELECT pg_advisory_unlock(731431, hashtext(%s))", (key,))
+                            if paused:
+                                next_pass.append(source)
+                        finally:
+                            if refresh:
+                                connection.execute(
+                                    "UPDATE crawl_sources SET refresh_requested_at = NULL WHERE source_key = %s",
+                                    (key,),
+                                )
+                            connection.execute("SELECT pg_advisory_unlock(731431, hashtext(%s))", (key,))
+                    finally:
+                        connection.execute("SELECT pg_advisory_unlock(731433, hashtext(%s))", (host,))
                 pending = next_pass
                 if pending:
                     await asyncio.sleep(15)
@@ -182,8 +200,11 @@ async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kin
 async def run_registered_source(connection, database_url, source, kind, engine, page_limit, retry_urls):
     key, adapter = source["source_key"], source["adapter"]
     policy = connection.execute(
-        """SELECT access_review_reason, retry_after_at
-           FROM crawl_sources WHERE source_key = %s""", (key,),
+        """SELECT access_review_reason,
+                  (SELECT max(retry_after_at) FROM crawl_sources
+                   WHERE split_part(lower(seed_url), '/', 3) = %s) AS retry_after_at
+           FROM crawl_sources WHERE source_key = %s""",
+        (urlparse(source["seed_url"]).netloc.lower(), key),
     ).fetchone()
     if policy["access_review_reason"]:
         print(f"{key}: held for access review ({policy['access_review_reason']})", flush=True)
@@ -201,7 +222,7 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
     previous = None
     refresh_urls = None
     budget = page_limit or source["page_budget"]
-    is_api = adapter in {"cv", "ekazi", "portal", "kazi", WORKDAY_ADAPTER}
+    is_api = adapter in {"cv", "ekazi", "portal", "kazi"} | FEED_ADAPTERS
     if kind == "refresh" and not is_api:
         refresh_urls = []
         if key in {"ajiracotz", "work.tz", "ajiraleo", "jobweb", "mabumbe"}:
@@ -236,7 +257,8 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
 
     try:
         adapters = ({adapter for _, adapter in SOURCES.values()} - {"microdata"}) | {
-            ADAPTER, DSE_ADAPTER, MELIA_ADAPTER, SEARCH_ADAPTER, WORKDAY_ADAPTER,
+            ADAPTER, BAYER_ADAPTER, CITI_ADAPTER, DSE_ADAPTER, G4S_ADAPTER, MELIA_ADAPTER, NCBA_ADAPTER, SEARCH_ADAPTER, WATCH_ADAPTER, *FEED_ADAPTERS,
+            *MONITOR_ADAPTERS, *BROWSER_ADAPTERS,
         }
         if adapter not in adapters:
             raise ValueError("No supported adapter is configured")
@@ -254,7 +276,7 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
                     (Jsonb({**progress, "seed_url": source["seed_url"]}), run_id),
                 )
 
-            storage = "company-crawlee" if kind == "refresh" and source["category"] == "company" else "crawlee"
+            storage = "company-crawlee" if source["category"] == "company" and kind != "backfill" else "crawlee"
             report = await crawl_board(
                 source, database_url, budget, LOG_DIR / storage, run_id,
                 refresh_urls=refresh_urls,
@@ -300,7 +322,7 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
         """UPDATE crawl_runs SET finished_at = now(), status = %s, report = %s
            WHERE id = %s""", (status, Jsonb(report), run_id),
     )
-    log_report = {field: value for field, value in report.items() if field not in {"listing_urls", "listing_keys"}}
+    log_report = {field: value for field, value in report.items() if field not in {"listing_urls", "listing_keys", "page_items"}}
     print(json.dumps({"run_id": run_id, "source": key, "kind": kind, "status": status, **log_report}), flush=True)
     return report.get("coverage") == "paused for scheduled refresh"
 
@@ -351,11 +373,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("init", "run", "backfill", "scheduled", "plist", "company-scheduled", "company-plist"))
     parser.add_argument("--sources", nargs="+")
+    parser.add_argument("--pilot-source", help="Run one registered source without enabling it")
     parser.add_argument("--retry-run", type=int, help="Retry transient detail errors from a partial run")
     parser.add_argument("--max-pages", type=int, choices=range(1, 101))
     parser.add_argument("--engine", choices=("crawlee", "legacy"), default="crawlee",
                         help="Choose the queue runner for a manual troubleshooting run")
     args = parser.parse_args()
+    if args.pilot_source and (args.command != "run" or args.sources or args.retry_run is not None
+                              or args.engine != "crawlee"):
+        parser.error("--pilot-source requires a manual Crawlee run without --sources or --retry-run")
     if args.retry_run is not None and (args.command != "run" or args.sources or args.engine != "crawlee"):
         parser.error("--retry-run requires a manual Crawlee run without --sources")
     if args.engine == "legacy" and args.command != "run":
@@ -383,8 +409,11 @@ def main():
         if not retry_urls:
             print("No detail URLs with eligible transient errors were recorded.")
             return
-    asyncio.run(run(database_url, args.sources, args.max_pages, args.engine, kind=kind, retry_urls=retry_urls,
-                    company_refresh=args.command == "company-scheduled"))
+    asyncio.run(run(
+        database_url, [args.pilot_source] if args.pilot_source else args.sources, args.max_pages, args.engine,
+        kind=kind, retry_urls=retry_urls, company_refresh=args.command == "company-scheduled",
+        pilot=bool(args.pilot_source),
+    ))
 
 
 if __name__ == "__main__":

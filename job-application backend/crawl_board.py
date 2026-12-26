@@ -7,13 +7,18 @@ from crawlee.configuration import Configuration
 from crawlee.crawlers import BasicCrawler
 from crawlee.events import LocalEventManager
 from crawlee.storage_clients import FileSystemStorageClient
+from crawlee.statistics import Statistics
 from crawlee.storages import RequestQueue
 import psycopg
 import requests
+from browser_pages import BrowserReader
 from company_careers import ADAPTER, successfactors_detail, successfactors_links
 from official_careers import (
-    DSE_ADAPTER, MELIA_ADAPTER, SEARCH_ADAPTER, WORKDAY_ADAPTER,
-    dse_detail, dse_links, search_links, street_address_detail, workday_postings,
+    ATCL_ADAPTER, BAYER_ADAPTER, BROWSER_ADAPTERS, CITI_ADAPTER, CORNERSTONE_ADAPTER, DSE_ADAPTER, FEED_ADAPTERS, G4S_ADAPTER, MELIA_ADAPTER, MONITOR_ADAPTERS, NCBA_ADAPTER, ORACLE_ADAPTER, PERSEUS_ADAPTER, SEARCH_ADAPTER,
+    TPC_ADAPTER, WATCH_ADAPTER, WORKABLE_ADAPTER, WORKDAY_ADAPTER, added_items, atcl_detail, atcl_links, bayer_links,
+    cornerstone_postings, dse_detail, dse_links, monitor_items, monitored_postings,
+    ncba_detail, ncba_links, oracle_postings, perseus_postings, search_links, street_address_detail, tpc_postings, watch_links,
+    talentbrew_links, workable_postings, workday_postings,
 )
 from scrape_sources import Client, access_failure, api_postings, listing_links, new_report, next_page, parse_detail, persist_posting
 
@@ -47,6 +52,11 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
             client.session.headers["User-Agent"], url
         )
 
+    browser = BrowserReader(client)
+
+    async def fetch(url):
+        return await browser.read(url) if mode in BROWSER_ADAPTERS else await asyncio.to_thread(client.get, url)
+
     report["request_delay_seconds"] = client.delay
     config = Configuration(storage_dir=str(storage_dir), purge_on_start=False)
     storage = FileSystemStorageClient()
@@ -65,6 +75,7 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
         use_session_pool=False,
         retry_on_blocked=False,
         request_handler_timeout=timedelta(minutes=10),
+        statistics=Statistics.with_default_state(statistics_log_format="inline") if save_progress is None else None,
         statistics_log_format="inline",
     )
     expired_links = set()
@@ -104,10 +115,18 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
             async def discover(context):
                 nonlocal overlap_pages
                 url = context.request.url
-                if mode in {"cv", "portal", "kazi", "ekazi", WORKDAY_ADAPTER}:
+                if mode in {"cv", "portal", "kazi", "ekazi"} | FEED_ADAPTERS:
                     def import_feed():
                         if mode == WORKDAY_ADAPTER:
                             feed = workday_postings(client, url, source["display_name"], report)
+                        elif mode == ORACLE_ADAPTER:
+                            feed = oracle_postings(client, url, source["display_name"], report)
+                        elif mode == TPC_ADAPTER:
+                            feed = tpc_postings(client, url, source["display_name"], report)
+                        elif mode == PERSEUS_ADAPTER:
+                            feed = perseus_postings(client, url, source["display_name"], report)
+                        elif mode == WORKABLE_ADAPTER:
+                            feed = workable_postings(client, url, source["display_name"], report)
                         else:
                             feed = api_postings(client, url, mode, page_budget or 0, report)
                         for posting in feed:
@@ -115,8 +134,29 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                     await asyncio.to_thread(import_feed)
                     return
 
-                response = await asyncio.to_thread(client.get, url)
+                if mode == CORNERSTONE_ADAPTER:
+                    rendered = await browser.read(url, capture="/rec-job-search/external/jobs")
+                    for posting in cornerstone_postings(rendered.data, url, source["display_name"], report):
+                        await asyncio.to_thread(persist_posting, connection, name, posting, report)
+                    return
+
+                response = await fetch(url)
                 listing_keys.add(context.request.unique_key)
+                if mode in MONITOR_ADAPTERS:
+                    report["page_items"] = monitor_items(response.text, url, mode)
+                    report["pages"] += 1
+                    for posting in monitored_postings(response.text, url, source["display_name"]):
+                        if allowed(posting["source_url"]):
+                            report["discovered"] += 1
+                            persist_posting(connection, name, posting, report)
+                    previous = connection.execute(
+                        """SELECT report->'page_items' FROM crawl_runs
+                           WHERE source_key = %s AND status = 'completed' AND report->>'seed_url' = %s
+                             AND report ? 'page_items' ORDER BY id DESC LIMIT 1""", (name, seed),
+                    ).fetchone()
+                    report["new_items"] = added_items(report["page_items"], previous[0])[:50] if previous else []
+                    print(f"{name}: {len(report['new_items'])} new items", flush=True)
+                    return
                 soup = BeautifulSoup(response.text, "html.parser")
                 if mode in {ADAPTER, MELIA_ADAPTER}:
                     links = successfactors_links(soup, url)
@@ -124,6 +164,17 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                     links = search_links(soup, url)
                 elif mode == DSE_ADAPTER:
                     links = dse_links(soup, url)
+                elif mode in {CITI_ADAPTER, G4S_ADAPTER}:
+                    location = "Dar es Salaam" if mode == CITI_ADAPTER else "Tanzania"
+                    links = talentbrew_links(soup, url, location)
+                elif mode == BAYER_ADAPTER:
+                    links = bayer_links(response.text, url)
+                elif mode == ATCL_ADAPTER:
+                    links = atcl_links(soup, url)
+                elif mode == NCBA_ADAPTER:
+                    links = ncba_links(soup, url)
+                elif mode == WATCH_ADAPTER:
+                    links = watch_links(soup, url)
                 else:
                     links = listing_links(soup, url, client, mode, expired_links, report)
                 report["pages"] += 1
@@ -162,11 +213,15 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
             async def extract(context):
                 url = context.request.url
                 report["discovered"] += 1
-                response = await asyncio.to_thread(client.get, url)
-                if mode in {ADAPTER, DSE_ADAPTER, MELIA_ADAPTER, SEARCH_ADAPTER}:
+                response = await fetch(url)
+                if mode in {ADAPTER, ATCL_ADAPTER, DSE_ADAPTER, MELIA_ADAPTER, NCBA_ADAPTER, SEARCH_ADAPTER}:
                     link = url
                     if mode == DSE_ADAPTER:
                         posting = dse_detail(response.text, url)
+                    elif mode == ATCL_ADAPTER:
+                        posting = atcl_detail(response.text, url, source["display_name"])
+                    elif mode == NCBA_ADAPTER:
+                        posting = ncba_detail(response.text, url, source["display_name"])
                     elif mode in {MELIA_ADAPTER, SEARCH_ADAPTER}:
                         posting = street_address_detail(response.text, url, source["display_name"])
                     else:
@@ -176,6 +231,8 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                 else:
                     link, posting = parse_detail(response, url, mode, report)
                 if posting:
+                    if mode == BAYER_ADAPTER:
+                        posting["application_url"] = link
                     posting["source_url"] = link
                     persist_posting(connection, name, posting, report)
                 if report["discovered"] % 10 == 0:
@@ -191,6 +248,7 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
             if requests_to_run:
                 await crawler.run(requests_to_run, purge_request_queue=False)
     finally:
+        await browser.close()
         client.session.close()
     if refresh_urls is not None:
         report["listing_urls"] = sorted(observed_urls)

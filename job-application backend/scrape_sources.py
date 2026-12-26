@@ -100,9 +100,18 @@ def normalize(text):
 
 
 def requisition_key(url):
-    """Identify a Workday job by employer and job number, however a board formats its link."""
+    """Identify a Workday, Oracle or Cornerstone job by employer and job number, however a board formats its link."""
     page = urlparse(url or "")
     host = page.netloc.lower()
+    if page.scheme == "https" and host == "jobs.bayer.com":
+        job = re.search(r"/job/(JR\d+)(?:/|$)", page.path, re.I)
+        return f"workday:bayer|{job[1].upper()}" if job else None
+    if page.scheme == "https" and host.endswith(".oraclecloud.com"):
+        job = re.search(r"/sites/[^/]+/(?:job|(?:jobs|requisitions)/preview)/(\d+)(?:/|$)", page.path)
+        return f"oracle:{host.split('.')[0]}|{job[1]}" if job else None
+    if page.scheme == "https" and host.endswith(".csod.com"):
+        job = re.search(r"/requisition/(\d+)(?:/|$)", page.path)
+        return f"cornerstone:{host.split('.')[0]}|{job[1]}" if job else None
     number = re.search(r"/job/.*_([A-Za-z]*-?\d+(?:-\d+)?)(?:/|$)", page.path)
     if page.scheme != "https" or not host.endswith(".myworkdayjobs.com") or not number:
         return None
@@ -133,8 +142,15 @@ def identity_keys(posting):
     return [hashlib.sha256(k.encode()).hexdigest() for k in keys]
 
 
+class RobotsUnavailable(ValueError):
+    """The host could not supply its crawl policy after a retry."""
+
+
 def access_failure(error):
     """Return the site cooldown or manual review reason for an access response."""
+    if isinstance(error, RobotsUnavailable):
+        retry_at = datetime.now(timezone.utc) + timedelta(hours=1)
+        return {"retry_at": retry_at.isoformat(), "reason": "robots.txt unavailable"}
     if isinstance(error, ValueError) and "access challenge" in str(error):
         return {"review_required": True, "reason": "Access challenge"}
     if not isinstance(error, requests.HTTPError) or error.response is None:
@@ -144,7 +160,7 @@ def access_failure(error):
     if status in {401, 403}:
         return {"review_required": True, "reason": f"HTTP {status}"}
     header = response.headers.get("Retry-After")
-    if status != 429 and not (status == 503 and header):
+    if status != 429 and not (status in {500, 502, 503, 504} and header):
         return None
     now = datetime.now(timezone.utc)
     retry_at = now + timedelta(hours=1)
@@ -173,17 +189,36 @@ class Client:
         self.last_request = 0
         self.delay = max(2, minimum_delay)
         self.robots = RobotFileParser()
-        response = self.raw(urljoin(url, "/robots.txt"), robots_request=True)
-        if response.status_code == 404:
-            self.robots.parse(["User-agent: *", "Allow: /"])
-        else:
-            response.raise_for_status()
-            if "Just a moment" in response.text[:3000]:
-                raise ValueError("Source returned an access challenge")
-            if "<html" in response.text[:3000].lower() or "<!doctype html" in response.text[:3000].lower():
-                raise ValueError("Source returned HTML instead of robots.txt")
-            self.robots.parse(response.text.splitlines())
-        self.delay = max(self.delay, self.robots.crawl_delay(USER_AGENT) or 0)
+        try:
+            response = self.fetch_robots(urljoin(url, "/robots.txt"))
+            if response.status_code == 404:
+                self.robots.parse(["User-agent: *", "Allow: /"])
+            else:
+                response.raise_for_status()
+                if "Just a moment" in response.text[:3000]:
+                    raise ValueError("Source returned an access challenge")
+                if "<html" in response.text[:3000].lower() or "<!doctype html" in response.text[:3000].lower():
+                    raise ValueError("Source returned HTML instead of robots.txt")
+                self.robots.parse(response.text.splitlines())
+            self.delay = max(self.delay, self.robots.crawl_delay(USER_AGENT) or 0)
+        except Exception:
+            self.session.close()
+            raise
+
+    def fetch_robots(self, url):
+        for attempt in range(2):
+            try:
+                response = self.raw(url, robots_request=True)
+                # Leave explicit access denials and Retry-After responses to the scheduler.
+                if response.status_code in {500, 502, 503, 504} and not response.headers.get("Retry-After"):
+                    response.raise_for_status()
+                return response
+            except requests.exceptions.SSLError:
+                raise
+            except (requests.Timeout, requests.ConnectionError, requests.HTTPError) as error:
+                if attempt == 1:
+                    raise RobotsUnavailable(f"robots.txt unavailable after retry: {error}") from error
+                time.sleep(max(10, self.delay))
 
     def raw(self, url, robots_request=False, *, method="GET", payload=None):
         for _ in range(5):
@@ -656,6 +691,75 @@ def run_source(name, database_url, max_pages, *, source_config=None, minimum_del
     return report
 
 
+def employer_words(name):
+    """Reduce "Perseus Mining (Tanzania) Limited" and "Perseus Mining (Nyanzaga)" to the same words."""
+    words = [word for word in normalize(re.sub(r"\(.*?\)", " ", name or "")).split()
+             if word not in {"limited", "ltd", "plc", "company", "co"}]
+    if words[1:] and words[-1] == "tanzania" and len(" ".join(words[:-1])) >= 3 and words[0] != "air":
+        words.pop()
+    return words
+
+
+def same_employer(first, second):
+    first, second = sorted((employer_words(first), employer_words(second)), key=len)
+    return len("".join(first)) >= 3 and second[:len(first)] == first
+
+
+def official_copies(jobs, official):
+    """Pair board copies with the one job the employer itself lists under the same title and deadline."""
+    roles = {}
+    for job in jobs:
+        role = normalize(re.split(r"\s+(?:jobs?\s+)?at\s+|\s+\|\s+", job[1], flags=re.I)[0])
+        roles.setdefault(role, []).append(job)
+    pairs = []
+    for same_role in roles.values():
+        for ident, _, employer, close in same_role:
+            if ident not in official:
+                continue
+            matches = [job for job in same_role if same_employer(employer, job[2]) and abs((close - job[3]).total_seconds()) <= 86400]
+            # Two official adverts with one title may be two separate jobs, so leave those alone.
+            if sum(job[0] in official for job in matches) == 1:
+                pairs += [(job[0], ident) for job in matches if job[0] != ident]
+    return pairs
+
+
+def nmb_portal_copies(jobs):
+    """Match NMB board adverts whose shared application page has no stable job ID."""
+    groups = {}
+    for ident, title, employer, close, source, apply, location in jobs:
+        link = urlparse(apply or "")
+        if not (link.scheme == "https" and link.netloc == "careers.nmbbank.co.tz"
+                and link.path.lower() == "/nmb_career/career.aspx"
+                and normalize(employer) in {"nmb bank", "nmb bank plc"}):
+            continue
+        place = normalize(location)
+        if place in {"head office", "nmb head office"}:
+            place = "dar es salaam"
+        if not place:
+            continue
+        key = (normalize(title), close.astimezone(EAT).date(), place)
+        groups.setdefault(key, []).append((ident, source, bool(link.fragment)))
+
+    for matches in groups.values():
+        sources = {source for _, source, _ in matches}
+        if len(sources) < 2 or len(sources) != len(matches):
+            continue
+        target = min(matches, key=lambda job: (not job[2], job[0]))[0]
+        for ident, _, _ in matches:
+            if ident != target:
+                yield ident, target
+
+
+def workday_deadline_corrections(observations):
+    """Use earlier deadlines from the employer feed for the same Workday requisition."""
+    for ident, current_url, official_url, official_date, current_deadline in observations:
+        requisition = requisition_key(current_url)
+        confirmed = deadline(official_date)
+        if (requisition and requisition.startswith("workday:") and requisition == requisition_key(official_url)
+                and confirmed and (current_deadline is None or confirmed < current_deadline)):
+            yield ident, confirmed
+
+
 def reconcile(connection):
     """Link cross-posts that contain the same role, employer and copied job text."""
     groups = {}
@@ -686,6 +790,33 @@ def reconcile(connection):
                     "INSERT INTO posting_dedup_keys(key,posting_id) VALUES (%s,%s) ON CONFLICT (key) DO NOTHING",
                     (hashlib.sha256(requisition.encode()).hexdigest(), ident),
                 )
+        workday_observations = connection.execute("""
+            SELECT p.id,p.application_url,o.fields->>'application_url',o.fields->>'deadline_at',p.deadline_at
+            FROM posting_source_observations o JOIN crawl_sources s ON s.source_key=o.source
+            JOIN source_postings p ON p.id=o.posting_id
+            WHERE s.category='company' AND s.adapter='workday_tz' AND p.duplicate_of IS NULL
+        """).fetchall()
+        for ident, confirmed in workday_deadline_corrections(workday_observations):
+            connection.execute("""
+                UPDATE source_postings SET deadline_at=%s
+                WHERE id=%s AND (deadline_at IS NULL OR deadline_at > %s)
+            """, (confirmed, ident, confirmed))
+
+        official = {row[0] for row in connection.execute(
+            """SELECT o.posting_id FROM posting_source_observations o
+               JOIN crawl_sources s ON s.source_key = o.source AND s.category = 'company'"""
+        ).fetchall()}
+        jobs = connection.execute("SELECT id,title,employer,deadline_at FROM current_jobs ORDER BY id").fetchall()
+        for duplicate, target in official_copies(jobs, official):
+            link(duplicate, target)
+            linked += 1
+        bank_jobs = connection.execute("""
+            SELECT id,title,employer,deadline_at,source,application_url,location
+            FROM current_jobs WHERE application_url LIKE 'https://careers.nmbbank.co.tz/%'
+        """).fetchall()
+        for duplicate, target in nmb_portal_copies(bank_jobs):
+            link(duplicate, target)
+            linked += 1
         rows = connection.execute("""
             SELECT id,title,employer,posting_text,deadline_at,source FROM current_jobs ORDER BY id
         """).fetchall()
