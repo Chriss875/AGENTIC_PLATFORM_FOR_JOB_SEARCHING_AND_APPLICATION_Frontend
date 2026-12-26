@@ -707,7 +707,8 @@
         "key": "dar-stock-exchange-careers",
         "kind": "vacancy_listing",
         "url": "https://dse.co.tz/en/about-dse/contact-us/job-opportunities-at-dse",
-        "verification_url": "https://dse.co.tz/en/about-dse/contact-us/job-opportunities-at-dse/senior-accountant-cmw256h4401u124prmyjgqe5q"
+        "verification_url": "https://dse.co.tz/en/about-dse/contact-us/job-opportunities-at-dse/senior-accountant-cmw256h4401u124prmyjgqe5q",
+        "adapter": "dse_tz"
       }
     ]
   },
@@ -1010,7 +1011,8 @@
       {
         "key": "melia-tanzania-careers",
         "kind": "group_portal",
-        "url": "https://careers.melia.com/search/"
+        "url": "https://careers.melia.com/search/?q=Tanzania",
+        "adapter": "melia_tz"
       }
     ]
   },
