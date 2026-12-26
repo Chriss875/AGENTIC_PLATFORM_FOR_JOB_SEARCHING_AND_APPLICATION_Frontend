@@ -1428,5 +1428,50 @@
         "verification_url": "https://www.linkedin.com/posts/dlightdesign_jobs-at-dlight-activity-7101058185385394176-KT94"
       }
     ]
+  },
+  {
+    "key": "halotel-tanzania",
+    "name": "Halotel (Viettel Tanzania)",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://halotel.co.tz/about/",
+    "sources": [
+      {
+        "key": "halotel-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://halotel.co.tz/career/",
+        "verification_url": "https://halotel.co.tz/"
+      }
+    ]
+  },
+  {
+    "key": "ttcl-tanzania",
+    "name": "Tanzania Telecommunications Corporation (TTCL)",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://www.ttcl.co.tz/",
+    "sources": [
+      {
+        "key": "ttcl-tanzania-careers",
+        "kind": "official_channel",
+        "url": "https://www.linkedin.com/company/ttcl/jobs/",
+        "verification_url": "https://tz.linkedin.com/jobs/view/ict-officer-at-tanzania-telecommunications-corporation-4393499543"
+      }
+    ]
+  },
+  {
+    "key": "equity-bank-tanzania",
+    "name": "Equity Bank Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://equitygroupholdings.com/tz/about-equity",
+    "sources": [
+      {
+        "key": "equity-bank-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://equitygroupholdings.com/tz/careers",
+        "verification_url": "https://www.linkedin.com/posts/equity-bank-tanzania_equitybanktanzania-wearehiring-careeropportunities-activity-7491108168522076161-uuAI"
+      }
+    ]
   }
 ]
