@@ -13,7 +13,7 @@ from official_careers import (
     BROWSER_NEWS_ADAPTER, MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, atcl_detail, atcl_links, cornerstone_postings, dse_links, monitor_items, monitored_postings, ncba_detail, ncba_links, oracle_posting, oracle_postings, perseus_posting, search_links, street_address_detail,
     tpc_postings, watch_links, workday_posting, workday_postings,
 )
-from scrape_sources import Client, EAT, RobotsUnavailable, USER_AGENT, access_failure, new_report, official_copies, requisition_key, same_employer
+from scrape_sources import Client, EAT, RobotsUnavailable, USER_AGENT, access_failure, new_report, nmb_portal_copies, official_copies, requisition_key, same_employer
 
 
 class OfficialCareersTests(unittest.TestCase):
@@ -97,6 +97,21 @@ class MonitoredPostingsTests(unittest.TestCase):
         self.assertEqual(analyst["location"], "Arusha")
         self.assertEqual(analyst["deadline_at"], datetime(2027, 1, 15, 23, 59, 59, tzinfo=EAT))
         self.assertIsNone(engineer["deadline_at"])
+
+
+class RecruitmentPortalDedupTests(unittest.TestCase):
+    def test_nmb_application_landing_page_links_cross_posts_without_combining_other_roles(self):
+        url = "https://careers.nmbbank.co.tz/nmb_career/career.aspx"
+        close = datetime(2027, 1, 1, 23, 59, tzinfo=EAT)
+        jobs = [
+            (1, "Manager; Syndication", "NMB Bank", close, "ajiracotz", url, "Head Office"),
+            (3, "Manager; Syndication", "NMB Bank Plc", close, "work.tz", url + "#position_2", "Dar es Salaam"),
+            (4, "Manager; Agency & Documentation", "NMB Bank Plc", close, "work.tz", url, "Dar es Salaam"),
+            (5, "Manager; Syndication", "NMB Bank Plc", close, "jobstanzania", url, "Mwanza"),
+        ]
+        self.assertEqual(list(nmb_portal_copies(jobs)), [(1, 3)])
+        another = (6, "Manager; Syndication", "NMB Bank Plc", close, "work.tz", url, "Dar es Salaam")
+        self.assertEqual(list(nmb_portal_copies([*jobs, another])), [])
 
 
 class BrowserAccessTests(unittest.IsolatedAsyncioTestCase):

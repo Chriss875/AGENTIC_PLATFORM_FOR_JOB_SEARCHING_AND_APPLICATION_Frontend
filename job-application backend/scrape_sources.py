@@ -720,6 +720,33 @@ def official_copies(jobs, official):
     return pairs
 
 
+def nmb_portal_copies(jobs):
+    """Match NMB board adverts whose shared application page has no stable job ID."""
+    groups = {}
+    for ident, title, employer, close, source, apply, location in jobs:
+        link = urlparse(apply or "")
+        if not (link.scheme == "https" and link.netloc == "careers.nmbbank.co.tz"
+                and link.path.lower() == "/nmb_career/career.aspx"
+                and normalize(employer) in {"nmb bank", "nmb bank plc"}):
+            continue
+        place = normalize(location)
+        if place in {"head office", "nmb head office"}:
+            place = "dar es salaam"
+        if not place:
+            continue
+        key = (normalize(title), close.astimezone(EAT).date(), place)
+        groups.setdefault(key, []).append((ident, source, bool(link.fragment)))
+
+    for matches in groups.values():
+        sources = {source for _, source, _ in matches}
+        if len(sources) < 2 or len(sources) != len(matches):
+            continue
+        target = min(matches, key=lambda job: (not job[2], job[0]))[0]
+        for ident, _, _ in matches:
+            if ident != target:
+                yield ident, target
+
+
 def reconcile(connection):
     """Link cross-posts that contain the same role, employer and copied job text."""
     groups = {}
@@ -756,6 +783,13 @@ def reconcile(connection):
         ).fetchall()}
         jobs = connection.execute("SELECT id,title,employer,deadline_at FROM current_jobs ORDER BY id").fetchall()
         for duplicate, target in official_copies(jobs, official):
+            link(duplicate, target)
+            linked += 1
+        bank_jobs = connection.execute("""
+            SELECT id,title,employer,deadline_at,source,application_url,location
+            FROM current_jobs WHERE application_url LIKE 'https://careers.nmbbank.co.tz/%'
+        """).fetchall()
+        for duplicate, target in nmb_portal_copies(bank_jobs):
             link(duplicate, target)
             linked += 1
         rows = connection.execute("""
