@@ -1,12 +1,12 @@
 """Adapters verified against employer-owned vacancy pages."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 import re
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
-from scrape_sources import clean, deadline, explicit_deadline, parse_html
+from scrape_sources import EAT, clean, deadline, explicit_deadline, parse_html
 
 
 DSE_ADAPTER = "dse_tz"
@@ -14,6 +14,13 @@ MELIA_ADAPTER = "melia_tz"
 SEARCH_ADAPTER = "successfactors_search_tz"
 WORKDAY_ADAPTER = "workday_tz"
 WORKDAY_PAGES = 5
+ORACLE_ADAPTER = "oracle_tz"
+ORACLE_PAGES = 5
+ORACLE_PAGE_SIZE = 200
+TPC_ADAPTER = "tpc_tz"
+NCBA_ADAPTER = "ncba_tz"
+WATCH_ADAPTER = "vacancy_watch"
+FEED_ADAPTERS = {ORACLE_ADAPTER, TPC_ADAPTER, WORKDAY_ADAPTER}
 
 
 def dse_links(soup, current):
@@ -149,3 +156,149 @@ def workday_postings(client, url, employer, report):
         if (page + 1) * 20 >= total:
             return
     report["coverage"] = "page limit reached"
+
+
+def oracle_in_tanzania(job):
+    places = job.get("secondaryLocations") or []
+    return "TZ" in {job.get("PrimaryLocationCountry"), *(place.get("CountryCode") for place in places)}
+
+
+def oracle_posting(info, url, employer):
+    """Convert one Oracle Recruiting job record."""
+    body = "\n".join(text for text in (clean(info.get(field)) for field in (
+        "ExternalDescriptionStr", "ExternalResponsibilitiesStr", "ExternalQualificationsStr",
+    )) if text)
+    end = info.get("ExternalPostedEndDate")
+    closing_time = datetime.fromisoformat(end) if end else None
+    if closing_time and closing_time.time() == time():
+        # The advert comes down at midnight, so the last full day to apply is the day before.
+        closing_time = datetime.combine(closing_time.date() - timedelta(days=1), time(23, 59, 59), EAT)
+    return {
+        "source_url": url,
+        "title": clean(info.get("Title")),
+        "employer": employer,
+        "location": clean(info.get("PrimaryLocation")) if info.get("PrimaryLocationCountry") == "TZ" else "Tanzania",
+        "posting_text": body,
+        "deadline_at": min((day for day in (closing_time, explicit_deadline(body)) if day), default=None),
+        "application_url": url,
+    }
+
+
+def oracle_postings(client, url, employer, report):
+    """Yield Tanzania jobs from the public feed behind an Oracle Recruiting careers page."""
+    site = re.search(r"/sites/([\w-]+)", urlsplit(url).path)
+    if not site:
+        raise ValueError("Oracle careers URL has no site number")
+    site = site[1]
+    feed = f"https://{client.host}/hcmRestApi/resources/latest"
+
+    def fetch(address):
+        response = client.raw(address)
+        response.raise_for_status()
+        items = response.json()["items"]
+        return items[0] if items else None
+
+    seen = set()
+    for page in range(ORACLE_PAGES):
+        # Keyword search misses jobs that name the country only as a location, so filter every job here.
+        results = fetch(
+            f"{feed}/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations"
+            f"&finder=findReqs;siteNumber={site},limit={ORACLE_PAGE_SIZE},offset={page * ORACLE_PAGE_SIZE},"
+            "sortBy=POSTING_DATES_DESC"
+        )
+        if results is None:
+            raise ValueError("Oracle careers feed returned no result set")
+        report["pages"] += 1
+        for job in results["requisitionList"]:
+            if job["Id"] in seen:
+                continue
+            seen.add(job["Id"])
+            if not oracle_in_tanzania(job):
+                continue
+            report["discovered"] += 1
+            info = fetch(
+                f"{feed}/recruitingCEJobRequisitionDetails?expand=all&onlyData=true"
+                f'&finder=ById;Id="{job["Id"]}",siteNumber={site}'
+            )
+            if info is None:
+                report["unparsed_or_nonjob"] += 1
+                continue
+            yield oracle_posting(
+                info, f"https://{client.host}/hcmUI/CandidateExperience/en/sites/{site}/job/{job['Id']}", employer
+            )
+        if (page + 1) * ORACLE_PAGE_SIZE >= results["TotalJobsCount"]:
+            return
+    report["coverage"] = "page limit reached"
+
+
+def tpc_postings(client, url, employer, report):
+    """Yield externally advertised jobs from the grid behind TPC's recruitment page."""
+    response = client.raw(f"https://{client.host}/StaffRequisition/GetAdvertisedJobsExternal")
+    response.raise_for_status()
+    report["pages"] += 1
+    for job in response.json()["Data"]:
+        report["discovered"] += 1
+        closing = re.fullmatch(r"/Date\((\d+)\)/", job.get("ClosingDate") or "")
+        # The grid stores a date as local midnight; the job stays open through that day.
+        day = datetime.fromtimestamp(int(closing[1]) / 1000, EAT).date() if closing else None
+        link = f"{url}?requisition={job['staffRequisitionID']}"
+        facts = [
+            ("Position", job["PositionTitle"]), ("Department", job.get("Level05")), ("Section", job.get("Level06")),
+            ("Employment type", job.get("PartFullTime")), ("Location", job.get("Province")),
+            ("Vacancies", job.get("Vacancies")),
+        ]
+        yield {
+            "source_url": link,
+            "title": clean(job["PositionTitle"]),
+            "employer": employer,
+            "location": clean(job.get("Province")) or "Tanzania",
+            "posting_text": "\n".join(f"{name}: {value}" for name, value in facts if value),
+            "deadline_at": datetime.combine(day, time(23, 59, 59), EAT) if day else None,
+            "application_url": link,
+        }
+
+
+def ncba_links(soup, current):
+    host = urlsplit(current).netloc
+    links = {}
+    for anchor in soup.select("a[href]"):
+        url = urlsplit(urljoin(current, anchor["href"]))
+        if url.netloc == host and re.fullmatch(r"/blog/job/[\w-]+/?", url.path):
+            links[url._replace(query="", fragment="").geturl()] = None
+    if not links:
+        raise ValueError("NCBA careers page has no recognizable job links")
+    return list(links)
+
+
+def ncba_detail(html, url, employer):
+    """Read an NCBA Group advert, keeping only those whose stated country is Tanzania."""
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup.select("script, style, header, footer, nav"):
+        tag.decompose()
+    title = soup.select_one("h1")
+    if title is None:
+        return None
+    section = title
+    while section.parent is not None and "Closing on:" not in section.get_text(" "):
+        section = section.parent
+    body = section.get_text(" ", strip=True)
+    country = re.search(r"Country:\s*(\w+)", body)
+    if not country or country[1].lower() != "tanzania":
+        return None
+    closing = re.search(r"Closing on:\s*(\d{1,2} [A-Za-z]+ \d{4})", body)
+    return {
+        "title": title.get_text(" ", strip=True),
+        "employer": employer,
+        "location": "Tanzania",
+        "posting_text": body,
+        "deadline_at": deadline(closing[1]) if closing else None,
+        "application_url": url,
+    }
+
+
+def watch_links(soup, current):
+    """Confirm a page still says it has no vacancies, and fail visibly on the day it stops saying so."""
+    page = soup.get_text(" ", strip=True)
+    if re.search(r"no open positions? available|do not have any job (?:opportunities|vacancies)|no jobs found", page, re.I):
+        return []
+    raise ValueError("The no-vacancies message is gone; jobs may be open and need a parser")

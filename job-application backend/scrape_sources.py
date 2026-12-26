@@ -100,9 +100,12 @@ def normalize(text):
 
 
 def requisition_key(url):
-    """Identify a Workday job by employer and job number, however a board formats its link."""
+    """Identify a Workday or Oracle job by employer and job number, however a board formats its link."""
     page = urlparse(url or "")
     host = page.netloc.lower()
+    if page.scheme == "https" and host.endswith(".oraclecloud.com"):
+        job = re.search(r"/sites/[^/]+/(?:job|(?:jobs|requisitions)/preview)/(\d+)(?:/|$)", page.path)
+        return f"oracle:{host.split('.')[0]}|{job[1]}" if job else None
     number = re.search(r"/job/.*_([A-Za-z]*-?\d+(?:-\d+)?)(?:/|$)", page.path)
     if page.scheme != "https" or not host.endswith(".myworkdayjobs.com") or not number:
         return None

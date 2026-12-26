@@ -12,8 +12,9 @@ import psycopg
 import requests
 from company_careers import ADAPTER, successfactors_detail, successfactors_links
 from official_careers import (
-    DSE_ADAPTER, MELIA_ADAPTER, SEARCH_ADAPTER, WORKDAY_ADAPTER,
-    dse_detail, dse_links, search_links, street_address_detail, workday_postings,
+    DSE_ADAPTER, FEED_ADAPTERS, MELIA_ADAPTER, NCBA_ADAPTER, ORACLE_ADAPTER, SEARCH_ADAPTER, TPC_ADAPTER,
+    WATCH_ADAPTER, WORKDAY_ADAPTER, dse_detail, dse_links, ncba_detail, ncba_links, oracle_postings, search_links,
+    street_address_detail, tpc_postings, watch_links, workday_postings,
 )
 from scrape_sources import Client, access_failure, api_postings, listing_links, new_report, next_page, parse_detail, persist_posting
 
@@ -104,10 +105,14 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
             async def discover(context):
                 nonlocal overlap_pages
                 url = context.request.url
-                if mode in {"cv", "portal", "kazi", "ekazi", WORKDAY_ADAPTER}:
+                if mode in {"cv", "portal", "kazi", "ekazi"} | FEED_ADAPTERS:
                     def import_feed():
                         if mode == WORKDAY_ADAPTER:
                             feed = workday_postings(client, url, source["display_name"], report)
+                        elif mode == ORACLE_ADAPTER:
+                            feed = oracle_postings(client, url, source["display_name"], report)
+                        elif mode == TPC_ADAPTER:
+                            feed = tpc_postings(client, url, source["display_name"], report)
                         else:
                             feed = api_postings(client, url, mode, page_budget or 0, report)
                         for posting in feed:
@@ -124,6 +129,10 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                     links = search_links(soup, url)
                 elif mode == DSE_ADAPTER:
                     links = dse_links(soup, url)
+                elif mode == NCBA_ADAPTER:
+                    links = ncba_links(soup, url)
+                elif mode == WATCH_ADAPTER:
+                    links = watch_links(soup, url)
                 else:
                     links = listing_links(soup, url, client, mode, expired_links, report)
                 report["pages"] += 1
@@ -163,10 +172,12 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                 url = context.request.url
                 report["discovered"] += 1
                 response = await asyncio.to_thread(client.get, url)
-                if mode in {ADAPTER, DSE_ADAPTER, MELIA_ADAPTER, SEARCH_ADAPTER}:
+                if mode in {ADAPTER, DSE_ADAPTER, MELIA_ADAPTER, NCBA_ADAPTER, SEARCH_ADAPTER}:
                     link = url
                     if mode == DSE_ADAPTER:
                         posting = dse_detail(response.text, url)
+                    elif mode == NCBA_ADAPTER:
+                        posting = ncba_detail(response.text, url, source["display_name"])
                     elif mode in {MELIA_ADAPTER, SEARCH_ADAPTER}:
                         posting = street_address_detail(response.text, url, source["display_name"])
                     else:

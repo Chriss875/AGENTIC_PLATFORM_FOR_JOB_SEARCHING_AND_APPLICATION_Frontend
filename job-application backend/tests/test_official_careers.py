@@ -3,7 +3,10 @@ import unittest
 
 from bs4 import BeautifulSoup
 
-from official_careers import dse_links, search_links, street_address_detail, workday_posting, workday_postings
+from official_careers import (
+    dse_links, ncba_detail, ncba_links, oracle_posting, oracle_postings, search_links, street_address_detail,
+    tpc_postings, watch_links, workday_posting, workday_postings,
+)
 from scrape_sources import EAT, new_report, requisition_key
 
 
@@ -123,3 +126,97 @@ class WorkdayTests(unittest.TestCase):
         self.assertEqual(keys, {"workday:bayer|JR10003948"})
         self.assertIsNone(requisition_key(base + "/en-US/Site"))
         self.assertIsNone(requisition_key("https://ajira.co.tz/jobs/trainee_JR10003948"))
+
+
+class OracleTests(unittest.TestCase):
+    site = "https://ehkn.fa.ca2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001"
+    info = {
+        "Title": "UG Mechanical Fitter", "PrimaryLocation": "Tarime, Mara Region, Tanzania",
+        "PrimaryLocationCountry": "TZ", "ExternalPostedEndDate": "2027-01-01T00:00:00+00:00",
+        "ExternalDescriptionStr": "<p>Maintain equipment.</p>", "ExternalQualificationsStr": "<p>Trade test.</p>",
+    }
+
+    def test_midnight_end_closes_the_day_before(self):
+        posting = oracle_posting(self.info, self.site + "/job/1", "Barrick")
+        self.assertEqual(posting["deadline_at"], datetime(2026, 12, 31, 23, 59, 59, tzinfo=EAT))
+        self.assertEqual(posting["posting_text"], "Maintain equipment.\nTrade test.")
+
+    def test_timed_end_is_kept_and_missing_end_is_not_invented(self):
+        timed = oracle_posting({**self.info, "ExternalPostedEndDate": "2026-12-31T12:24:00+00:00"}, "u", "Airtel")
+        self.assertEqual(timed["deadline_at"].isoformat(), "2026-12-31T12:24:00+00:00")
+        self.assertIsNone(oracle_posting({**self.info, "ExternalPostedEndDate": None}, "u", "Airtel")["deadline_at"])
+
+    def test_feed_reads_every_page_and_keeps_only_tanzania(self):
+        details = []
+
+        class Response:
+            def __init__(self, item):
+                self.item = item
+
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {"items": [self.item]}
+
+        class FakeClient:
+            host = "ehkn.fa.ca2.oraclecloud.com"
+
+            def raw(self, url):
+                if "Details" in url:
+                    details.append(url)
+                    return Response(OracleTests.info)
+                start = int(url.split("offset=")[1].split(",")[0])
+                jobs = [{"Id": str(n), "PrimaryLocationCountry": "TZ" if n == 200 else "ZM",
+                         "secondaryLocations": [{"CountryCode": "TZ"}] if n == 5 else []}
+                        for n in range(start, min(start + 200, 201))]
+                return Response({"TotalJobsCount": 201, "requisitionList": jobs})
+
+        report = new_report("barrick")
+        jobs = list(oracle_postings(FakeClient(), self.site, "Barrick", report))
+        self.assertEqual([job["source_url"] for job in jobs], [self.site + "/job/5", self.site + "/job/200"])
+        self.assertEqual((report["pages"], report["discovered"], report["coverage"]), (2, 2, "complete"))
+        self.assertIn("siteNumber=CX_1001", details[0])
+
+    def test_board_links_share_one_job_number(self):
+        for path in ("/job/243675/?utm_medium=jobboard", "/jobs/preview/243675?source=zoom", "/requisitions/preview/243675"):
+            self.assertEqual(requisition_key(self.site + path), "oracle:ehkn|243675")
+        self.assertIsNone(requisition_key(self.site + "/requisitions"))
+
+
+class LocalEmployerTests(unittest.TestCase):
+    def test_tpc_grid_date_stays_open_through_its_local_day(self):
+        class FakeClient:
+            host = "onesuite.tpc.co.tz"
+
+            def raw(self, url):
+                return self
+
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {"Data": [{"staffRequisitionID": 108, "PositionTitle": "SHE Controller",
+                                  "Province": "Moshi - Kilimanjaro", "ClosingDate": "/Date(1798578000000)/"},
+                                 {"staffRequisitionID": 109, "PositionTitle": "Clerk", "ClosingDate": None}]}
+
+        jobs = list(tpc_postings(FakeClient(), "https://onesuite.tpc.co.tz/Account/Recruitment", "TPC", new_report("tpc")))
+        self.assertEqual(jobs[0]["deadline_at"], datetime(2026, 12, 30, 23, 59, 59, tzinfo=EAT))
+        self.assertEqual(jobs[0]["location"], "Moshi - Kilimanjaro")
+        self.assertIsNone(jobs[1]["deadline_at"])
+        self.assertNotEqual(jobs[0]["source_url"], jobs[1]["source_url"])
+
+    def test_ncba_reads_only_tanzania_adverts(self):
+        html = """<header>Menu</header><main><div><h1>Relationship Manager: SME</h1></div>
+            <div><p>Country:</p>{}</div><div><p>Closing on:</p> 28 December 2026</div><p>Manage a portfolio.</p></main>"""
+        posting = ncba_detail(html.format("Tanzania"), "https://ncbagroup.com/blog/job/x/", "NCBA")
+        self.assertEqual(posting["deadline_at"], datetime(2026, 12, 28, 23, 59, 59, tzinfo=EAT))
+        self.assertIn("Manage a portfolio.", posting["posting_text"])
+        self.assertIsNone(ncba_detail(html.format("Kenya"), "https://ncbagroup.com/blog/job/x/", "NCBA"))
+        soup = BeautifulSoup('<a href="/blog/job/x/?a=1">x</a><a href="/blog/news/">n</a>', "html.parser")
+        self.assertEqual(ncba_links(soup, "https://ncbagroup.com/careers/join-our-team/"), ["https://ncbagroup.com/blog/job/x/"])
+
+    def test_watch_fails_when_the_empty_message_disappears(self):
+        self.assertEqual(watch_links(BeautifulSoup("No Open Position Available", "html.parser"), "u"), [])
+        with self.assertRaises(ValueError):
+            watch_links(BeautifulSoup("Branch Manager, apply now", "html.parser"), "u")
