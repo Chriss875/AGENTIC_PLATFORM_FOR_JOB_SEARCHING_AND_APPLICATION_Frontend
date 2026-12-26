@@ -898,5 +898,233 @@
         "url": "https://jobs.smartrecruiters.com/SGS"
       }
     ]
+  },
+  {
+    "key": "absa-bank-tanzania",
+    "name": "Absa Bank Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://www.absa.co.tz/about-us/",
+    "sources": [
+      {
+        "key": "absa-bank-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.absa.africa/careers/working-at-absa/"
+      }
+    ]
+  },
+  {
+    "key": "standard-chartered-tanzania",
+    "name": "Standard Chartered Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://www.sc.com/tz/contact/",
+    "sources": [
+      {
+        "key": "standard-chartered-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.sc.com/en/global-careers/"
+      }
+    ]
+  },
+  {
+    "key": "swissport-tanzania",
+    "name": "Swissport Tanzania",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://www.swissport.com/en/content/download/136718/file/Swissport%20Tanzania%20Annual%20Report%202025.pdf",
+    "sources": [
+      {
+        "key": "swissport-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.swissport.com/jobs/locations",
+        "verification_url": "https://www.swissport.com/en/careers/regional-focus/working-in-africa"
+      }
+    ]
+  },
+  {
+    "key": "impala-terminals-tanzania",
+    "name": "Impala Terminals Tanzania",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://www.impalaterminals.com/media/ammld1pp/20221020-impala-terminals-africa-factsheet-en.pdf",
+    "sources": [
+      {
+        "key": "impala-terminals-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.impalaterminals.com/careers/"
+      }
+    ]
+  },
+  {
+    "key": "dhl-tanzania",
+    "name": "DHL Tanzania",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://www.dhl.com/tz-en/home/about-us.html",
+    "sources": [
+      {
+        "key": "dhl-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.dhl.com/global/en",
+        "verification_url": "https://careers.dhl.com/global/en/job/DPDHGLOBALAV366409ENGLOBALEXTERNAL/Depot-Clerk"
+      }
+    ]
+  },
+  {
+    "key": "elewana-tanzania",
+    "name": "Elewana Collection Tanzania",
+    "category": "company",
+    "sector": "Hospitality and tourism",
+    "reference_url": "https://elewanacollection.com/news-information/latest-news/what-is-elewana-collection",
+    "sources": [
+      {
+        "key": "elewana-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.elewanacollection.com/careers",
+        "verification_url": "https://www.elewanacollection.com/careers?roles=f-b"
+      }
+    ]
+  },
+  {
+    "key": "kibo-palace",
+    "name": "Kibo Palace Hotels",
+    "category": "company",
+    "sector": "Hospitality and tourism",
+    "reference_url": "https://kibopalacehotel.com/carrers/",
+    "sources": [
+      {
+        "key": "kibo-palace-careers",
+        "kind": "careers_info",
+        "url": "https://kibopalacehotel.com/carrers/"
+      }
+    ]
+  },
+  {
+    "key": "melia-tanzania",
+    "name": "Meliá Hotels International (Tanzania properties)",
+    "category": "company",
+    "sector": "Hospitality and tourism",
+    "reference_url": "https://www.melia.com/en/hotels/tanzania",
+    "sources": [
+      {
+        "key": "melia-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.melia.com/search/"
+      }
+    ]
+  },
+  {
+    "key": "lake-cement",
+    "name": "Lake Cement (Nyati Cement)",
+    "category": "company",
+    "sector": "Manufacturing",
+    "reference_url": "https://www.lakecement.co.tz/contact",
+    "sources": [
+      {
+        "key": "lake-cement-careers",
+        "kind": "careers_info",
+        "url": "https://www.lakecement.co.tz/careers"
+      }
+    ]
+  },
+  {
+    "key": "knauf-tanzania",
+    "name": "Knauf Gypsum Tanzania",
+    "category": "company",
+    "sector": "Manufacturing",
+    "reference_url": "https://knauf.com/en-TZ/knauf-gypsum/about-knauf",
+    "sources": [
+      {
+        "key": "knauf-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://career.knauf.com/jobs"
+      }
+    ]
+  },
+  {
+    "key": "alaf-tanzania",
+    "name": "ALAF Limited (Safal Group)",
+    "category": "company",
+    "sector": "Manufacturing",
+    "reference_url": "https://alaf.co.tz/",
+    "sources": [
+      {
+        "key": "alaf-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.safalgroup.com/people/vacancies/"
+      }
+    ]
+  },
+  {
+    "key": "tpc-sugar",
+    "name": "TPC Limited",
+    "category": "company",
+    "sector": "Food and beverages",
+    "reference_url": "https://onesuite.tpc.co.tz/Account/Recruitment",
+    "sources": [
+      {
+        "key": "tpc-sugar-careers",
+        "kind": "careers_info",
+        "url": "https://onesuite.tpc.co.tz/Account/Recruitment"
+      }
+    ]
+  },
+  {
+    "key": "sun-king-tanzania",
+    "name": "Sun King Tanzania",
+    "category": "company",
+    "sector": "Energy",
+    "reference_url": "https://tz.sunking.com/about-us/",
+    "sources": [
+      {
+        "key": "sun-king-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://sunking.com/work-with-us/",
+        "verification_url": "https://sunking.pinpointhq.com/"
+      }
+    ]
+  },
+  {
+    "key": "azam-media",
+    "name": "Azam Media",
+    "category": "company",
+    "sector": "Media",
+    "reference_url": "https://azamtvmax.azamtv.co.tz/careers",
+    "sources": [
+      {
+        "key": "azam-media-careers",
+        "kind": "careers_info",
+        "url": "https://azamtvmax.azamtv.co.tz/careers"
+      }
+    ]
+  },
+  {
+    "key": "selcom-paytech",
+    "name": "Selcom Paytech",
+    "category": "company",
+    "sector": "Fintech",
+    "reference_url": "https://www.selcom.net/home",
+    "sources": [
+      {
+        "key": "selcom-paytech-careers",
+        "kind": "careers_info",
+        "url": "https://www.selcom.net/careers"
+      }
+    ]
+  },
+  {
+    "key": "jubilee-insurance-tanzania",
+    "name": "Jubilee Insurance Tanzania",
+    "category": "company",
+    "sector": "Insurance",
+    "reference_url": "https://jubileeinsurance.com/ke/wp-content/uploads/2023/08/Jubilee-Insurance-2020-Annual-Report.pdf",
+    "sources": [
+      {
+        "key": "jubilee-insurance-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://jubileeinsurance.com/ke/careers/"
+      }
+    ]
   }
 ]
