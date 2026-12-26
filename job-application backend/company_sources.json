@@ -1866,6 +1866,13 @@
           "reason": "Bot protection returns an empty page, even in a browser",
           "checked": "2026-12-26"
         }
+      },
+      {
+        "key": "g4s-tanzania-local-careers",
+        "kind": "vacancy_listing",
+        "url": "https://careers.g4s.com/en/location/tanzania-jobs/3072/149590/2",
+        "verification_url": "https://careers.g4s.com/en/africa",
+        "adapter": "g4s_tz"
       }
     ]
   },

@@ -24,6 +24,7 @@ TPC_ADAPTER = "tpc_tz"
 NCBA_ADAPTER = "ncba_tz"
 WATCH_ADAPTER = "vacancy_watch"
 CITI_ADAPTER = "citi_tz"
+G4S_ADAPTER = "g4s_tz"
 BAYER_ADAPTER = "bayer_tz"
 WORKABLE_ADAPTER = "workable_tz"
 PERSEUS_ADAPTER = "perseus_pdf_tz"
@@ -347,27 +348,29 @@ def bayer_links(html, current):
     return list(links)
 
 
-def citi_links(soup, current):
-    """Read the server-rendered Dar es Salaam location results on Citi's careers site."""
+def talentbrew_links(soup, current, location):
+    """Read verified location results from an employer's public TalentBrew search."""
     results = soup.select_one("#search-results")
     listing = results.select_one("#search-results-list") if results else None
     count = results.get("data-total-job-results", "") if results else ""
-    heading = results.select_one("h2.sr-heading") if results else None
+    heading = results.select_one("h2.sr-heading, #search-results-headline-label") if results else None
     if (listing is None or not count.isdecimal() or heading is None
-            or not re.fullmatch(rf"{count} jobs? in Dar es Salaam", heading.get_text(" ", strip=True), re.I)):
-        raise ValueError("Citi's Tanzania search did not return a recognized result count")
+            or not re.fullmatch(rf"(?:{count} )?jobs? in {re.escape(location)}", heading.get_text(" ", strip=True), re.I)):
+        raise ValueError("The careers search did not return a recognized location result count")
+    if location == "Tanzania" and results.get("data-facet-term") != "149590":
+        raise ValueError("The careers search did not apply the Tanzania country filter")
     if count == "0":
         if not listing.select_one("#no-results"):
-            raise ValueError("Citi's Tanzania search has no explicit empty state")
+            raise ValueError("The careers search has no explicit empty state")
         return []
     links = {}
     host = urlsplit(current).netloc
     for anchor in listing.select("a[href]"):
         link = urlsplit(urljoin(current, anchor["href"]))
-        if link.scheme == "https" and link.netloc == host and re.fullmatch(r"/job/[^/]+/[^/]+/\d+/\d+/?", link.path):
+        if link.scheme == "https" and link.netloc == host and re.fullmatch(r"(?:/en)?/job/[^/]+/[^/]+/\d+/\d+/?", link.path):
             links[link._replace(query="", fragment="").geturl()] = None
     if len(links) != int(count):
-        raise ValueError("Citi's job count does not match the available links; check pagination")
+        raise ValueError("The careers job count does not match the available links; check pagination")
     return list(links)
 
 

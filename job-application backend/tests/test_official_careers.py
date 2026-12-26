@@ -10,8 +10,8 @@ import requests
 from browser_pages import BrowserReader
 
 from official_careers import (
-    BROWSER_NEWS_ADAPTER, MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, atcl_detail, atcl_links, bayer_links, citi_links, cornerstone_postings, dse_links, monitor_items, monitored_postings, ncba_detail, ncba_links, oracle_posting, oracle_postings, perseus_posting, search_links, street_address_detail,
-    tpc_postings, watch_links, workday_posting, workday_postings,
+    BROWSER_NEWS_ADAPTER, MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, atcl_detail, atcl_links, bayer_links, cornerstone_postings, dse_links, monitor_items, monitored_postings, ncba_detail, ncba_links, oracle_posting, oracle_postings, perseus_posting, search_links, street_address_detail,
+    talentbrew_links, tpc_postings, watch_links, workday_posting, workday_postings,
 )
 from scrape_sources import Client, EAT, RobotsUnavailable, USER_AGENT, access_failure, new_report, nmb_portal_copies, official_copies, requisition_key, same_employer, workday_deadline_corrections
 
@@ -125,10 +125,10 @@ class CitiSearchTests(unittest.TestCase):
             <h2 class="sr-heading">0 Jobs in Dar es Salaam</h2>
             <section id="search-results-list"><p id="no-results">No results found</p></section>
         </section>"""
-        self.assertEqual(citi_links(BeautifulSoup(empty, "html.parser"), self.url), [])
+        self.assertEqual(talentbrew_links(BeautifulSoup(empty, "html.parser"), self.url, "Dar es Salaam"), [])
         for html in (empty.replace("no-results", "error"), empty.replace("Dar es Salaam", "London")):
             with self.assertRaises(ValueError):
-                citi_links(BeautifulSoup(html, "html.parser"), self.url)
+                talentbrew_links(BeautifulSoup(html, "html.parser"), self.url, "Dar es Salaam")
 
     def test_job_links_are_scoped_to_the_result_widget(self):
         html = """<a href="/job/other/role/287/123">Unrelated role</a>
@@ -138,8 +138,20 @@ class CitiSearchTests(unittest.TestCase):
                     <a href="/job/dar-es-salaam/analyst/287/123?tracking=1">Analyst</a>
                 </section>
             </section>"""
-        self.assertEqual(citi_links(BeautifulSoup(html, "html.parser"), self.url),
+        self.assertEqual(talentbrew_links(BeautifulSoup(html, "html.parser"), self.url, "Dar es Salaam"),
                          ["https://jobs.citi.com/job/dar-es-salaam/analyst/287/123"])
+
+
+    def test_g4s_requires_the_country_facet_even_when_the_heading_says_tanzania(self):
+        url = "https://careers.g4s.com/en/location/tanzania-jobs/3072/149590/2"
+        page = """<section id="search-results" data-total-job-results="0" data-facet-term="149590">
+            <h2 id="search-results-headline-label">Jobs in Tanzania</h2>
+            <section id="search-results-list"><p id="no-results">No results found</p></section>
+        </section>"""
+        self.assertEqual(talentbrew_links(BeautifulSoup(page, "html.parser"), url, "Tanzania"), [])
+        with self.assertRaisesRegex(ValueError, "did not apply the Tanzania country filter"):
+            talentbrew_links(BeautifulSoup(page.replace('data-facet-term="149590"', ''), "html.parser"),
+                             url, "Tanzania")
 
 
 class RecruitmentPortalDedupTests(unittest.TestCase):

@@ -14,11 +14,11 @@ import requests
 from browser_pages import BrowserReader
 from company_careers import ADAPTER, successfactors_detail, successfactors_links
 from official_careers import (
-    ATCL_ADAPTER, BAYER_ADAPTER, BROWSER_ADAPTERS, CITI_ADAPTER, CORNERSTONE_ADAPTER, DSE_ADAPTER, FEED_ADAPTERS, MELIA_ADAPTER, MONITOR_ADAPTERS, NCBA_ADAPTER, ORACLE_ADAPTER, PERSEUS_ADAPTER, SEARCH_ADAPTER,
+    ATCL_ADAPTER, BAYER_ADAPTER, BROWSER_ADAPTERS, CITI_ADAPTER, CORNERSTONE_ADAPTER, DSE_ADAPTER, FEED_ADAPTERS, G4S_ADAPTER, MELIA_ADAPTER, MONITOR_ADAPTERS, NCBA_ADAPTER, ORACLE_ADAPTER, PERSEUS_ADAPTER, SEARCH_ADAPTER,
     TPC_ADAPTER, WATCH_ADAPTER, WORKABLE_ADAPTER, WORKDAY_ADAPTER, added_items, atcl_detail, atcl_links, bayer_links,
-    citi_links, cornerstone_postings, dse_detail, dse_links, monitor_items, monitored_postings,
+    cornerstone_postings, dse_detail, dse_links, monitor_items, monitored_postings,
     ncba_detail, ncba_links, oracle_postings, perseus_postings, search_links, street_address_detail, tpc_postings, watch_links,
-    workable_postings, workday_postings,
+    talentbrew_links, workable_postings, workday_postings,
 )
 from scrape_sources import Client, access_failure, api_postings, listing_links, new_report, next_page, parse_detail, persist_posting
 
@@ -164,8 +164,9 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                     links = search_links(soup, url)
                 elif mode == DSE_ADAPTER:
                     links = dse_links(soup, url)
-                elif mode == CITI_ADAPTER:
-                    links = citi_links(soup, url)
+                elif mode in {CITI_ADAPTER, G4S_ADAPTER}:
+                    location = "Dar es Salaam" if mode == CITI_ADAPTER else "Tanzania"
+                    links = talentbrew_links(soup, url, location)
                 elif mode == BAYER_ADAPTER:
                     links = bayer_links(response.text, url)
                 elif mode == ATCL_ADAPTER:
