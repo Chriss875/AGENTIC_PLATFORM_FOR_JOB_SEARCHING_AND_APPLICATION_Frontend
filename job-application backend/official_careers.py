@@ -182,7 +182,7 @@ def workday_postings(client, url, employer, report):
                 report["unparsed_or_nonjob"] += 1
             else:
                 yield posting
-        offset += page_size
+        offset += len(results["jobPostings"])
 
 
 def oracle_in_tanzania(job):

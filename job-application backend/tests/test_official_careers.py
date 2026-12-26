@@ -197,6 +197,7 @@ class WorkdayTests(unittest.TestCase):
 
     def test_feed_reads_every_result_page_once(self):
         calls = []
+        offsets = []
         total = 101
 
         class Response:
@@ -214,18 +215,28 @@ class WorkdayTests(unittest.TestCase):
         class FakeClient:
             host = "bayer.wd103.myworkdayjobs.com"
 
+            def __init__(self, repeat=False):
+                self.repeat = repeat
+
             def raw(self, url, method="GET", payload=None):
                 calls.append(url)
                 if method == "GET":
                     return Response({"jobPostingInfo": WorkdayTests.info})
-                start = payload["offset"]
-                paths = [{"externalPath": f"/job/a/J_{n}"} for n in range(start, min(start + 20, total))]
-                return Response({"total": total if start == 0 else 0, "jobPostings": paths})
+                offset = payload["offset"]
+                offsets.append(offset)
+                start = 0 if self.repeat else offset
+                paths = [{"externalPath": f"/job/a/J_{n}"} for n in range(start, min(start + 17, total))]
+                return Response({"total": total if offset == 0 else 0, "jobPostings": paths})
 
         report = new_report("bayer")
         jobs = list(workday_postings(FakeClient(), "https://bayer.wd103.myworkdayjobs.com/en-US/Site", "Bayer", report))
         self.assertEqual((len(jobs), report["pages"], report["discovered"], report["coverage"]), (101, 6, 101, "complete"))
         self.assertEqual(calls[0], "https://bayer.wd103.myworkdayjobs.com/wday/cxs/bayer/Site/jobs")
+        self.assertEqual(offsets, [0, 17, 34, 51, 68, 85])
+
+        with self.assertRaisesRegex(ValueError, "no new job links"):
+            list(workday_postings(FakeClient(repeat=True), "https://bayer.wd103.myworkdayjobs.com/Site",
+                                  "Bayer", new_report("bayer")))
 
     def test_board_links_share_one_job_number(self):
         base = "https://bayer.wd103.myworkdayjobs.com"
