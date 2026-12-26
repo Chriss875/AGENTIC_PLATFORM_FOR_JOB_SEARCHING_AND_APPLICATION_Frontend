@@ -17,7 +17,6 @@ DSE_ADAPTER = "dse_tz"
 MELIA_ADAPTER = "melia_tz"
 SEARCH_ADAPTER = "successfactors_search_tz"
 WORKDAY_ADAPTER = "workday_tz"
-WORKDAY_PAGES = 5
 ORACLE_ADAPTER = "oracle_tz"
 ORACLE_PAGES = 5
 ORACLE_PAGE_SIZE = 200
@@ -156,28 +155,34 @@ def workday_postings(client, url, employer, report):
             raise ValueError("Unexpected feed redirect")
         return response.json()
 
-    seen, total = set(), None
-    for page in range(WORKDAY_PAGES):
+    seen = set()
+    total = None
+    page_size = 20
+    offset = 0
+    while total is None or offset < total:
         results = fetch(f"{feed}/jobs", method="POST", payload={
-            "appliedFacets": {}, "limit": 20, "offset": page * 20, "searchText": "Tanzania",
+            "appliedFacets": {}, "limit": page_size, "offset": offset, "searchText": "Tanzania",
         })
         report["pages"] += 1
-        # Only the first page reports the total.
-        total = results["total"] if total is None else total
-        for item in results["jobPostings"]:
-            path = item.get("externalPath")
-            if not path or path in seen:
-                continue
-            seen.add(path)
+        # Only the first page consistently reports the total.
+        if total is None:
+            total = results["total"]
+        paths = [
+            item["externalPath"] for item in results["jobPostings"]
+            if str(item.get("externalPath", "")).startswith("/job/")
+        ]
+        new_paths = list(dict.fromkeys(path for path in paths if path not in seen))
+        if not new_paths and offset < total:
+            raise ValueError("Workday pagination returned no new job links before the reported total")
+        seen.update(new_paths)
+        for path in new_paths:
             report["discovered"] += 1
             posting = workday_posting(fetch(feed + path)["jobPostingInfo"], employer)
             if posting is None:
                 report["unparsed_or_nonjob"] += 1
             else:
                 yield posting
-        if (page + 1) * 20 >= total:
-            return
-    report["coverage"] = "page limit reached"
+        offset += page_size
 
 
 def oracle_in_tanzania(job):

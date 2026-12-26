@@ -188,8 +188,11 @@ async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kin
 async def run_registered_source(connection, database_url, source, kind, engine, page_limit, retry_urls):
     key, adapter = source["source_key"], source["adapter"]
     policy = connection.execute(
-        """SELECT access_review_reason, retry_after_at
-           FROM crawl_sources WHERE source_key = %s""", (key,),
+        """SELECT access_review_reason,
+                  (SELECT max(retry_after_at) FROM crawl_sources
+                   WHERE split_part(lower(seed_url), '/', 3) = %s) AS retry_after_at
+           FROM crawl_sources WHERE source_key = %s""",
+        (urlparse(source["seed_url"]).netloc.lower(), key),
     ).fetchone()
     if policy["access_review_reason"]:
         print(f"{key}: held for access review ({policy['access_review_reason']})", flush=True)

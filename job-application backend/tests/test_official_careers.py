@@ -115,6 +115,7 @@ class WorkdayTests(unittest.TestCase):
 
     def test_feed_reads_every_result_page_once(self):
         calls = []
+        total = 101
 
         class Response:
             is_redirect = False
@@ -136,12 +137,12 @@ class WorkdayTests(unittest.TestCase):
                 if method == "GET":
                     return Response({"jobPostingInfo": WorkdayTests.info})
                 start = payload["offset"]
-                paths = [{"externalPath": f"/job/a/J_{n}"} for n in range(start, min(start + 20, 21))]
-                return Response({"total": 21 if start == 0 else 0, "jobPostings": paths})
+                paths = [{"externalPath": f"/job/a/J_{n}"} for n in range(start, min(start + 20, total))]
+                return Response({"total": total if start == 0 else 0, "jobPostings": paths})
 
         report = new_report("bayer")
         jobs = list(workday_postings(FakeClient(), "https://bayer.wd103.myworkdayjobs.com/en-US/Site", "Bayer", report))
-        self.assertEqual((len(jobs), report["pages"], report["discovered"], report["coverage"]), (21, 2, 21, "complete"))
+        self.assertEqual((len(jobs), report["pages"], report["discovered"], report["coverage"]), (101, 6, 101, "complete"))
         self.assertEqual(calls[0], "https://bayer.wd103.myworkdayjobs.com/wday/cxs/bayer/Site/jobs")
 
     def test_board_links_share_one_job_number(self):
