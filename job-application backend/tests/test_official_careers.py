@@ -1,14 +1,19 @@
 from datetime import datetime, timezone
 import json
 import unittest
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 from bs4 import BeautifulSoup
+import requests
+
+from browser_pages import BrowserReader
 
 from official_careers import (
     BROWSER_NEWS_ADAPTER, MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, atcl_detail, atcl_links, cornerstone_postings, dse_links, monitor_items, monitored_postings, ncba_detail, ncba_links, oracle_posting, oracle_postings, perseus_posting, search_links, street_address_detail,
     tpc_postings, watch_links, workday_posting, workday_postings,
 )
-from scrape_sources import EAT, new_report, official_copies, requisition_key, same_employer
+from scrape_sources import EAT, access_failure, new_report, official_copies, requisition_key, same_employer
 
 
 class OfficialCareersTests(unittest.TestCase):
@@ -92,6 +97,83 @@ class MonitoredPostingsTests(unittest.TestCase):
         self.assertEqual(analyst["location"], "Arusha")
         self.assertEqual(analyst["deadline_at"], datetime(2027, 1, 15, 23, 59, 59, tzinfo=EAT))
         self.assertIsNone(engineer["deadline_at"])
+
+
+class BrowserAccessTests(unittest.IsolatedAsyncioTestCase):
+    async def test_job_search_throttle_surfaces_even_if_document_loaded(self):
+        host = "careers.example"
+        response = SimpleNamespace(
+            status=429, url=f"https://{host}/search/jobs", headers={"retry-after": "1200"},
+            request=SimpleNamespace(url=f"https://{host}/search/jobs", resource_type="fetch", method="GET"),
+        )
+
+        class Page:
+            route = AsyncMock()
+            title = AsyncMock(return_value="Careers")
+            content = AsyncMock(return_value="<p>No vacancies</p>")
+
+            def on(self, event, callback):
+                self.callback = callback
+
+            async def goto(self, address, **kwargs):
+                self.callback(response)
+                return SimpleNamespace(status=200, url=address)
+
+            async def wait_for_timeout(self, timeout):
+                pass
+
+        page = Page()
+        page.url = f"https://{host}/careers"
+        ctx = SimpleNamespace(new_page=AsyncMock(return_value=page), close=AsyncMock())
+        client = SimpleNamespace(host=host, delay=2, robots=SimpleNamespace(can_fetch=lambda *_: True))
+        browser = BrowserReader(client)
+        browser.browser = SimpleNamespace(new_context=AsyncMock(return_value=ctx))
+        with patch("browser_pages.asyncio.sleep", new_callable=AsyncMock):
+            with self.assertRaises(requests.HTTPError) as error:
+                await browser.read(page.url)
+        policy = access_failure(error.exception)
+        self.assertEqual(policy["reason"], "HTTP 429")
+        self.assertIn("retry_at", policy)
+        self.assertEqual(error.exception.response.headers["Retry-After"], "1200")
+        page.content.assert_not_awaited()
+        ctx.close.assert_awaited_once()
+
+
+    async def test_cornerstone_search_with_unreadable_robots_is_aborted(self):
+        seed = "https://employer.csod.com/careers"
+        api = "https://eu-cdg.api.csod.com/rec-job-search/external/jobs"
+        request = SimpleNamespace(url=api, resource_type="fetch")
+        route = SimpleNamespace(request=request, abort=AsyncMock(), continue_=AsyncMock())
+
+        class UnreadableRobots:
+            def __init__(self, url, delay):
+                assert url == api and delay == 2
+                raise ValueError("Source returned HTML instead of robots.txt")
+
+        class Page:
+            url = seed
+            def on(self, event, callback):
+                pass
+
+            wait_for_timeout = AsyncMock()
+
+            async def route(self, glob, handler):
+                self.guard = handler
+
+            async def goto(self, address, **kwargs):
+                await self.guard(route)
+                return SimpleNamespace(status=200, url=address)
+
+        ctx = SimpleNamespace(new_page=AsyncMock(return_value=Page()), close=AsyncMock())
+        client = SimpleNamespace(host="employer.csod.com", delay=2, robots=SimpleNamespace(can_fetch=lambda *_: True))
+        browser = BrowserReader(client)
+        browser.browser = SimpleNamespace(new_context=AsyncMock(return_value=ctx))
+        with (patch("browser_pages.asyncio.sleep", new_callable=AsyncMock),
+              patch("browser_pages.Client", UnreadableRobots)):
+            with self.assertRaisesRegex(ValueError, "HTML instead of robots"):
+                await browser.read(seed, capture="/rec-job-search/external/jobs")
+        route.abort.assert_awaited_once()
+        route.continue_.assert_not_called()
 
 
 class WorkdayTests(unittest.TestCase):

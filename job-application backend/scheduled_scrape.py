@@ -264,7 +264,7 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
                     (Jsonb({**progress, "seed_url": source["seed_url"]}), run_id),
                 )
 
-            storage = "company-crawlee" if kind == "refresh" and source["category"] == "company" else "crawlee"
+            storage = "company-crawlee" if source["category"] == "company" and kind != "backfill" else "crawlee"
             report = await crawl_board(
                 source, database_url, budget, LOG_DIR / storage, run_id,
                 refresh_urls=refresh_urls,

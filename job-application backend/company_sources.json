@@ -49,13 +49,10 @@
     "sources": [
       {
         "key": "kcb-bank-tanzania-careers",
-        "kind": "vacancy_listing",
-        "url": "https://kcbbank.co.tz/careers",
-        "review": {
-          "outcome": "access_refused",
-          "reason": "Anti-bot challenge",
-          "checked": "2026-12-26"
-        }
+        "kind": "group_portal",
+        "url": "https://eoin.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3001",
+        "verification_url": "https://kcbgroup.com/careers",
+        "adapter": "oracle_tz"
       }
     ]
   },
@@ -1108,13 +1105,10 @@
     "sources": [
       {
         "key": "epiroc-tanzania-careers",
-        "kind": "careers_info",
-        "url": "https://www.epiroc.com/en-tz/epiroc-careers",
-        "review": {
-          "outcome": "access_refused",
-          "reason": "Anti-bot challenge",
-          "checked": "2026-12-26"
-        }
+        "kind": "group_portal",
+        "url": "https://www.careerprofile.epiroc.com/search/?q=&locationsearch=Tanzania",
+        "verification_url": "https://www.careerprofile.epiroc.com/job/",
+        "adapter": "successfactors_search_tz"
       }
     ]
   },
@@ -1601,13 +1595,10 @@
     "sources": [
       {
         "key": "capital-mining-services-tanzania-careers",
-        "kind": "group_portal",
-        "url": "https://www.capdrill.com/careers/",
-        "review": {
-          "outcome": "site_error",
-          "reason": "Careers page is 404",
-          "checked": "2026-12-26"
-        }
+        "kind": "vacancy_listing",
+        "url": "https://cmstanzania.com/careers",
+        "verification_url": "https://cmstanzania.com/careers",
+        "adapter": "page_monitor"
       }
     ]
   },

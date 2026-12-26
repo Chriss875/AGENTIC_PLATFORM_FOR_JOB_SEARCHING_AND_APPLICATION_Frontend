@@ -7,6 +7,7 @@ from crawlee.configuration import Configuration
 from crawlee.crawlers import BasicCrawler
 from crawlee.events import LocalEventManager
 from crawlee.storage_clients import FileSystemStorageClient
+from crawlee.statistics import Statistics
 from crawlee.storages import RequestQueue
 import psycopg
 import requests
@@ -74,6 +75,7 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
         use_session_pool=False,
         retry_on_blocked=False,
         request_handler_timeout=timedelta(minutes=10),
+        statistics=Statistics.with_default_state(statistics_log_format="inline") if save_progress is None else None,
         statistics_log_format="inline",
     )
     expired_links = set()
