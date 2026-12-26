@@ -20,4 +20,29 @@ export type JobPreferences = RolePreferences & {
   locations: string[];
   workModes: string[];
   projects: PreferenceProject[];
+  // Employer
+  employerTypes: string[];
+  avoidCompanies: string[];
+  agencyPolicy: string;
+  // Location
+  relocation: string;
+  fieldWork: boolean;
+  // Pay
+  salaryCurrency: "TZS" | "USD";
+  salaryMin: number;
+  includeNoSalary: boolean;
+  // Agent
+  applyMode: string;
+  minMatch: number;
+  weeklyCap: number;
+  alertTiming: string;
+  language: string;
+  quietStart: string;
+  quietEnd: string;
+  closingSoon: boolean;
+  dealbreakers: string[];
 };
+
+export type UpdatePreference = <K extends keyof JobPreferences>(
+  field: K, value: JobPreferences[K],
+) => void;

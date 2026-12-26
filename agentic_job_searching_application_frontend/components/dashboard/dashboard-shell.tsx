@@ -4,14 +4,16 @@ import { useDashboardPathname } from "@/hooks/use-dashboard-pathname";
 import { PanelLeft } from "lucide-react";
 import DashboardHeader from "./dashboard-header";
 import DashboardSidebar from "./dashboard-sidebar";
+import type { Account } from "@/types/account";
 import JobAssistant from "@/components/assistant/job-assistant";
 import { DashboardThemeContext } from "./dashboard-theme";
 
 type Props = { 
-  initialCollapsed: boolean; 
+  initialCollapsed: boolean;
+  account: Account;
   children: ReactNode };
 
-export default function DashboardShell({ initialCollapsed, children }: Props) {
+export default function DashboardShell({ initialCollapsed, account, children }: Props) {
   const pathname = useDashboardPathname();
   const [isCollapsed, setIsCollapsed] = useState(initialCollapsed);
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -50,7 +52,7 @@ export default function DashboardShell({ initialCollapsed, children }: Props) {
         </div>
 
         <DashboardHeader isDarkMode={isDarkMode} onToggleTheme={() => setIsDarkMode(previous => !previous)} />
-        <DashboardSidebar isCollapsed={isCollapsed} isDarkMode={isDarkMode} />
+        <DashboardSidebar isCollapsed={isCollapsed} isDarkMode={isDarkMode} account={account} />
         <main className="flex min-h-0 min-w-0 flex-col">
   <div data-dashboard-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]">
     {children}

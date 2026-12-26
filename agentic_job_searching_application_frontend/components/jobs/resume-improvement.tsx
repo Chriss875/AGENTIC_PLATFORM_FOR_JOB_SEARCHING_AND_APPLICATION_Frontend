@@ -110,12 +110,14 @@ export default function ResumeImprovement({
         )}
       </ul>
 
-      <div className="mt-5 rounded-xl border border-zinc-200 bg-white p-4 text-black">
+      <div className={`mt-5 rounded-xl border p-4 ${isDarkMode
+        ? "border-zinc-700 bg-zinc-900 text-zinc-100"
+        : "border-zinc-200 bg-white text-black"}`}>
 
         <div className="flex items-start gap-3">
           <Target
             size={24}
-            className="shrink-0 text-black"
+            className="shrink-0"
             aria-hidden="true"
           />
 
@@ -140,7 +142,9 @@ export default function ResumeImprovement({
           type="button"
           onClick={onTailor}
           disabled={!onTailor || totalCount === 0}
-          className="mt-4 w-full rounded-full bg-black px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-600"
+          className={`mt-4 w-full rounded-full border bg-black px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed ${isDarkMode
+            ? "border-zinc-600 disabled:border-zinc-700 disabled:bg-zinc-800 disabled:text-zinc-400"
+            : "border-transparent disabled:bg-zinc-200 disabled:text-zinc-600"}`}
         >
           Tailor my resume
         </button>

@@ -1,0 +1,416 @@
+{
+  "verified_on": "2026-12-26",
+  "companies": {
+    "absa-bank-tanzania": {
+      "slug": "absa-bank-tanzania",
+      "scope": "local"
+    },
+    "access-bank-tanzania": {
+      "slug": "accessbanktanzanialtd",
+      "scope": "local"
+    },
+    "adani-ports-tanzania": {
+      "slug": "tanzania-east-africa-gateway-terminal-limited",
+      "scope": "local"
+    },
+    "africa-global-logistics-tanzania": {
+      "slug": "africagloballogistics",
+      "scope": "group"
+    },
+    "air-tanzania": {
+      "slug": "air-tanzania-company-limited",
+      "scope": "local"
+    },
+    "airtel-tanzania": {
+      "slug": "airtel-tanzania",
+      "scope": "local"
+    },
+    "alaf-tanzania": {
+      "slug": "alaf-limited-tanzania",
+      "scope": "local"
+    },
+    "amsons-industries": {
+      "slug": "amsonsgroup",
+      "scope": "local"
+    },
+    "asilia-africa-tanzania": {
+      "slug": "asilia-africa",
+      "scope": "group"
+    },
+    "aums-tanzania": {
+      "slug": "african-underground-mining-services",
+      "scope": "group"
+    },
+    "azam-media": {
+      "slug": "azam-media-ltd",
+      "scope": "local"
+    },
+    "azania-bank": {
+      "slug": "azania-bank-limited",
+      "scope": "local"
+    },
+    "bakhresa-group": {
+      "slug": "bakhresagroup",
+      "scope": "local"
+    },
+    "barrick-tanzania": {
+      "slug": "barrick-mining-corporation",
+      "scope": "group"
+    },
+    "bayer-tanzania": {
+      "slug": "bayer",
+      "scope": "group"
+    },
+    "bdo-tanzania": {
+      "slug": "bdotanzania",
+      "scope": "local"
+    },
+    "bolt-tanzania": {
+      "slug": "bolt-eu",
+      "scope": "group"
+    },
+    "britam-tanzania": {
+      "slug": "britam-tanzania",
+      "scope": "local"
+    },
+    "capital-mining-services-tanzania": {
+      "slug": "capital-limited",
+      "scope": "group"
+    },
+    "cfao-mobility-tanzania": {
+      "slug": "cfaomobilitytanzania",
+      "scope": "local"
+    },
+    "citibank-tanzania": {
+      "slug": "citi",
+      "scope": "group"
+    },
+    "coastal-aviation": {
+      "slug": "coastal-air",
+      "scope": "local",
+      "evidence_url": "https://booking.coastal.co.tz/CV/CV"
+    },
+    "coca-cola-kwanza": {
+      "slug": "coca-cola-kwanza-ltd",
+      "scope": "local"
+    },
+    "crdb-bank": {
+      "slug": "crdbbank",
+      "scope": "local"
+    },
+    "dangote-cement-tanzania": {
+      "slug": "dangotecementplc",
+      "scope": "group"
+    },
+    "dar-stock-exchange": {
+      "slug": "daressalaamstockexchange",
+      "scope": "local"
+    },
+    "deloitte-tanzania": {
+      "slug": "deloitte",
+      "scope": "group"
+    },
+    "dhl-tanzania": {
+      "slug": "dhlexpress",
+      "scope": "group"
+    },
+    "diamond-trust-bank-tanzania": {
+      "slug": "diamond-trust-bank-tanzania-plc",
+      "scope": "local"
+    },
+    "dlight-tanzania": {
+      "slug": "dlightdesign",
+      "scope": "group"
+    },
+    "dp-world-tanzania": {
+      "slug": "dp-world-dar-es-salaam",
+      "scope": "local"
+    },
+    "eacop-tanzania": {
+      "slug": "east-african-crude-oil-pipeline",
+      "scope": "group"
+    },
+    "ecobank-tanzania": {
+      "slug": "ecobank-tanzania",
+      "scope": "local"
+    },
+    "elewana-tanzania": {
+      "slug": "elewana-collection",
+      "scope": "group"
+    },
+    "epiroc-tanzania": {
+      "slug": "epiroc",
+      "scope": "group"
+    },
+    "equity-bank-tanzania": {
+      "slug": "equity-bank-tanzania",
+      "scope": "local"
+    },
+    "ericsson-tanzania": {
+      "slug": "ericsson",
+      "scope": "group"
+    },
+    "exim-bank-tanzania": {
+      "slug": "exim-bank-tanzania",
+      "scope": "local"
+    },
+    "ey-tanzania": {
+      "slug": "ernstandyoung",
+      "scope": "group"
+    },
+    "four-seasons-serengeti": {
+      "slug": "four-seasons-hotels-and-resorts",
+      "scope": "group"
+    },
+    "g4s-tanzania": {
+      "slug": "g4s",
+      "scope": "group"
+    },
+    "geita-gold-mining": {
+      "slug": "anglogold-ashanti-tanzania",
+      "scope": "local"
+    },
+    "grant-thornton-tanzania": {
+      "slug": "grant-thornton-tanzania",
+      "scope": "local"
+    },
+    "halotel-tanzania": {
+      "slug": "viettelcareers",
+      "scope": "group",
+      "evidence_url": "https://halotel.co.tz/about/"
+    },
+    "huawei-tanzania": {
+      "slug": "huawei",
+      "scope": "group"
+    },
+    "im-bank-tanzania": {
+      "slug": "i-m-bank-tanzania-limited",
+      "scope": "local"
+    },
+    "impala-terminals-tanzania": {
+      "slug": "impalaterminals",
+      "scope": "group"
+    },
+    "johari-rotana": {
+      "slug": "johari-rotana-dar-es-salaam",
+      "scope": "local"
+    },
+    "jubilee-insurance-tanzania": {
+      "slug": "jubilee-insurance-tanzania",
+      "scope": "local"
+    },
+    "kcb-bank-tanzania": {
+      "slug": "kcb-bank-tanzania",
+      "scope": "local"
+    },
+    "kibo-palace": {
+      "slug": "kibo-palace-hotel",
+      "scope": "local"
+    },
+    "kilombero-sugar": {
+      "slug": "kilombero-sugar-company-limited",
+      "scope": "local"
+    },
+    "knauf-tanzania": {
+      "slug": "knauf-east-africa",
+      "scope": "group"
+    },
+    "kpmg-tanzania": {
+      "slug": "kpmgeastafrica",
+      "scope": "group"
+    },
+    "lake-cement": {
+      "slug": "lake-cement-ltd",
+      "scope": "local"
+    },
+    "liquid-intelligent-tanzania": {
+      "slug": "liquidintechtz",
+      "scope": "local"
+    },
+    "maersk-tanzania": {
+      "slug": "maersk-group",
+      "scope": "group"
+    },
+    "mantrac-tanzania": {
+      "slug": "mantractanzania",
+      "scope": "local"
+    },
+    "marriott-tanzania": {
+      "slug": "marriott-international",
+      "scope": "group"
+    },
+    "melia-tanzania": {
+      "slug": "melia-hotels-international",
+      "scope": "group"
+    },
+    "msc-tanzania": {
+      "slug": "msc-mediterranean-shipping-co--s-a",
+      "scope": "group"
+    },
+    "mtibwa-sugar": {
+      "slug": "mtibwa-sugar-estates-limited",
+      "scope": "local",
+      "evidence_url": "https://tz.linkedin.com/jobs/view/agriculture-specialist-at-mtibwa-sugar-estates-limited-4076768200"
+    },
+    "mwananchi-communications": {
+      "slug": "mwananchi-communications-ltd",
+      "scope": "local"
+    },
+    "nbc-tanzania": {
+      "slug": "nbc-limited",
+      "scope": "local"
+    },
+    "ncba-bank-tanzania": {
+      "slug": "ncba-tanzania",
+      "scope": "local"
+    },
+    "nic-insurance-tanzania": {
+      "slug": "nicinsurance",
+      "scope": "local"
+    },
+    "nmb-bank": {
+      "slug": "nmb-plc",
+      "scope": "local"
+    },
+    "nokia-tanzania": {
+      "slug": "nokia",
+      "scope": "group"
+    },
+    "orica-tanzania": {
+      "slug": "orica",
+      "scope": "group"
+    },
+    "oryx-energies-tanzania": {
+      "slug": "oryx-energies",
+      "scope": "group"
+    },
+    "perseus-mining-tanzania": {
+      "slug": "perseus-mining-limited",
+      "scope": "group"
+    },
+    "puma-energy-tanzania": {
+      "slug": "puma-energy",
+      "scope": "group"
+    },
+    "pwc-tanzania": {
+      "slug": "pwc-tanzania",
+      "scope": "local"
+    },
+    "rsm-tanzania": {
+      "slug": "rsmtanzania",
+      "scope": "local"
+    },
+    "sandvik-tanzania": {
+      "slug": "sandvik",
+      "scope": "group"
+    },
+    "scania-tanzania": {
+      "slug": "scaniatanzanialtd",
+      "scope": "local"
+    },
+    "schneider-electric-tanzania": {
+      "slug": "schneider-electric",
+      "scope": "group"
+    },
+    "selcom-paytech": {
+      "slug": "selcom-tanzania",
+      "scope": "local"
+    },
+    "serengeti-breweries": {
+      "slug": "serengeti-breweries-limited",
+      "scope": "local"
+    },
+    "sgs-tanzania": {
+      "slug": "sgs",
+      "scope": "group"
+    },
+    "shanta-gold-tanzania": {
+      "slug": "shanta-mining-co-ltd-",
+      "scope": "local"
+    },
+    "shelys-pharmaceuticals": {
+      "slug": "shelys-pharmaceutical-limited",
+      "scope": "local"
+    },
+    "singita-tanzania": {
+      "slug": "singita",
+      "scope": "group"
+    },
+    "stanbic-bank-tanzania": {
+      "slug": "stanbic-bank-tanzania",
+      "scope": "local"
+    },
+    "standard-chartered-tanzania": {
+      "slug": "standardchartered",
+      "scope": "group"
+    },
+    "sun-king-tanzania": {
+      "slug": "sunkingglobal",
+      "scope": "group"
+    },
+    "swissport-tanzania": {
+      "slug": "swissport",
+      "scope": "group"
+    },
+    "tanga-cement": {
+      "slug": "simbacement-tz",
+      "scope": "local"
+    },
+    "tanica": {
+      "slug": "tanganyika-instant-coffee-company-limitd",
+      "scope": "local"
+    },
+    "tanzania-breweries": {
+      "slug": "tblpcs",
+      "scope": "local"
+    },
+    "tanzania-cigarette": {
+      "slug": "tcc-plc",
+      "scope": "local"
+    },
+    "totalenergies-tanzania": {
+      "slug": "totalenergies",
+      "scope": "group"
+    },
+    "tpc-sugar": {
+      "slug": "tpc-ltd",
+      "scope": "local"
+    },
+    "ttcl-tanzania": {
+      "slug": "ttcl",
+      "scope": "local"
+    },
+    "twiga-cement": {
+      "slug": "twigacement",
+      "scope": "local"
+    },
+    "uba-tanzania": {
+      "slug": "ubatanzania",
+      "scope": "local"
+    },
+    "unilever-tanzania": {
+      "slug": "unilever",
+      "scope": "group"
+    },
+    "vivo-energy-tanzania": {
+      "slug": "vivoenergy",
+      "scope": "group"
+    },
+    "vodacom-tanzania": {
+      "slug": "vodacom-tanzania",
+      "scope": "local"
+    },
+    "wartsila-tanzania": {
+      "slug": "wartsila",
+      "scope": "group"
+    },
+    "yara-tanzania": {
+      "slug": "yara",
+      "scope": "group"
+    },
+    "yas-tanzania": {
+      "slug": "yas-tanzania",
+      "scope": "local"
+    }
+  }
+}

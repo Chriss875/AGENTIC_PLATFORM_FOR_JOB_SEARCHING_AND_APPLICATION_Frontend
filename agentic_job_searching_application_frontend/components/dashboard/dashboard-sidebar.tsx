@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useDashboardPathname } from "@/hooks/use-dashboard-pathname";
 import SidebarProfile from "./sidebar-profile";
+import type { Account } from "@/types/account";
 import { 
   Bookmark, 
   BriefcaseBusiness, 
@@ -22,9 +23,9 @@ const navigationItems = [
 ];
 
 
-type Props = { isCollapsed: boolean; isDarkMode: boolean };
+type Props = { isCollapsed: boolean; isDarkMode: boolean; account: Account };
 
-export default function DashboardSidebar({ isCollapsed, isDarkMode }: Props) {
+export default function DashboardSidebar({ isCollapsed, isDarkMode, account }: Props) {
   const router = useRouter();
   const pathname = useDashboardPathname();
   return (
@@ -90,7 +91,7 @@ export default function DashboardSidebar({ isCollapsed, isDarkMode }: Props) {
           })}
         </ul>
       </nav>
-      <SidebarProfile isCollapsed={isCollapsed} isDarkMode={isDarkMode} />
+      <SidebarProfile isCollapsed={isCollapsed} isDarkMode={isDarkMode} account={account} />
     </aside>
   );
 }

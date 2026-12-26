@@ -1,0 +1,1477 @@
+[
+  {
+    "key": "crdb-bank",
+    "name": "CRDB Bank",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://crdbbank.co.tz/en/about-us/careers",
+    "sources": [
+      {
+        "key": "crdb-bank-careers",
+        "kind": "careers_info",
+        "url": "https://crdbbank.co.tz/en/about-us/careers"
+      }
+    ]
+  },
+  {
+    "key": "nmb-bank",
+    "name": "NMB Bank",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://www.nmbbank.co.tz/careers",
+    "sources": [
+      {
+        "key": "nmb-bank-careers",
+        "kind": "vacancy_listing",
+        "url": "https://careers.nmbbank.co.tz",
+        "verification_url": "https://www.nmbbank.co.tz/careers/careers-faqs/358-where-do-i-go-to-view-and-apply-for-available-roles-at-nmb"
+      }
+    ]
+  },
+  {
+    "key": "kcb-bank-tanzania",
+    "name": "KCB Bank Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://kcbbank.co.tz/careers",
+    "sources": [
+      {
+        "key": "kcb-bank-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://kcbbank.co.tz/careers"
+      }
+    ]
+  },
+  {
+    "key": "nbc-tanzania",
+    "name": "National Bank of Commerce (NBC)",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://www.nbc.co.tz/en/vacancies/",
+    "sources": [
+      {
+        "key": "nbc-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://www.nbc.co.tz/en/vacancies/"
+      }
+    ]
+  },
+  {
+    "key": "exim-bank-tanzania",
+    "name": "Exim Bank Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://www.eximbank.co.tz/en/careers",
+    "sources": [
+      {
+        "key": "exim-bank-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://www.eximbank.co.tz/en/careers"
+      }
+    ]
+  },
+  {
+    "key": "stanbic-bank-tanzania",
+    "name": "Stanbic Bank Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://www.stanbicbank.co.tz/tanzania/personal/about-us",
+    "sources": [
+      {
+        "key": "stanbic-bank-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.standardbank.com/careers/"
+      }
+    ]
+  },
+  {
+    "key": "vodacom-tanzania",
+    "name": "Vodacom Tanzania",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://vodacom.co.tz/",
+    "sources": [
+      {
+        "key": "vodacom-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.vodafone.com/tanzania/"
+      }
+    ]
+  },
+  {
+    "key": "airtel-tanzania",
+    "name": "Airtel Tanzania",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://www.airtel.co.tz/tz/about/careers",
+    "sources": [
+      {
+        "key": "airtel-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://erey.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs",
+        "verification_url": "https://erey.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/954"
+      }
+    ]
+  },
+  {
+    "key": "yas-tanzania",
+    "name": "Yas Tanzania",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://yas.co.tz/",
+    "sources": [
+      {
+        "key": "yas-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://axian-group.csod.com/ux/ats/careersite/1/home?c=axian-group&country=tz",
+        "verification_url": "https://yas.co.tz/careers/"
+      }
+    ]
+  },
+  {
+    "key": "geita-gold-mining",
+    "name": "Geita Gold Mining / AngloGold Ashanti",
+    "category": "company",
+    "sector": "Mining",
+    "reference_url": "https://www.anglogoldashanti.com/portfolio/africa/geita/",
+    "sources": [
+      {
+        "key": "geita-gold-mining-careers",
+        "kind": "vacancy_listing",
+        "url": "https://careers.anglogoldashanti.com/search/?q=geita",
+        "verification_url": "https://careers.anglogoldashanti.com/job/Geita-Women-in-Mining-Tanzania-Geit/1466236233/",
+        "adapter": "successfactors_tz"
+      }
+    ]
+  },
+  {
+    "key": "barrick-tanzania",
+    "name": "Barrick Tanzania (North Mara and Bulyanhulu)",
+    "category": "company",
+    "sector": "Mining",
+    "reference_url": "https://www.barrick.com/",
+    "sources": [
+      {
+        "key": "barrick-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://ehkn.fa.ca2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs?locationId=300000000275321&locationLevel=country&mode=location&selectedLocationsFacet=300000000275321",
+        "verification_url": "https://ehkn.fa.ca2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs?lastSelectedFacet=LOCATIONS&location=Tanzania%2525252C++United+Republic+of&locationId=300000000275321&locationLevel=country&mode=location&selectedLocationsFacet=300000000275321"
+      }
+    ]
+  },
+  {
+    "key": "shanta-gold-tanzania",
+    "name": "Shanta Gold Tanzania",
+    "category": "company",
+    "sector": "Mining",
+    "reference_url": "https://www.shantagold.com/operations/overview/",
+    "sources": []
+  },
+  {
+    "key": "dangote-cement-tanzania",
+    "name": "Dangote Cement Tanzania",
+    "category": "company",
+    "sector": "Manufacturing",
+    "reference_url": "https://careers.dangote.com/job/Mtwara-Plant-Tanzania-Mechanical-Engineer-Mtwa/1380853357/",
+    "sources": [
+      {
+        "key": "dangote-cement-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://careers.dangote.com/search/?q=Tanzania",
+        "verification_url": "https://careers.dangote.com/job/Mtwara-Plant-Tanzania-Mechanical-Engineer-Mtwa/1380853357/",
+        "adapter": "successfactors_tz"
+      }
+    ]
+  },
+  {
+    "key": "twiga-cement",
+    "name": "Tanzania Portland Cement (Twiga Cement)",
+    "category": "company",
+    "sector": "Manufacturing",
+    "reference_url": "https://www.twigacement.com/en/job-search",
+    "sources": [
+      {
+        "key": "twiga-cement-careers",
+        "kind": "careers_info",
+        "url": "https://www.twigacement.com/en/job-search"
+      }
+    ]
+  },
+  {
+    "key": "tanzania-cigarette",
+    "name": "Tanzania Cigarette (TCC / JTI)",
+    "category": "company",
+    "sector": "Manufacturing",
+    "reference_url": "https://www.jti.com/assets/f/266538/x/355516ccb8/tcc-integrated-report-2025.pdf",
+    "sources": [
+      {
+        "key": "tanzania-cigarette-careers",
+        "kind": "group_portal",
+        "url": "https://jobs.jti.com/job/"
+      }
+    ]
+  },
+  {
+    "key": "bakhresa-group",
+    "name": "Bakhresa Group (Azam)",
+    "category": "company",
+    "sector": "Manufacturing",
+    "reference_url": "https://bakhresa.com/globalpresence/",
+    "sources": [
+      {
+        "key": "bakhresa-group-careers",
+        "kind": "official_channel",
+        "url": "https://www.linkedin.com/company/bakhresagroup/"
+      }
+    ]
+  },
+  {
+    "key": "tanzania-breweries",
+    "name": "Tanzania Breweries (TBL / AB InBev)",
+    "category": "company",
+    "sector": "Food and beverages",
+    "reference_url": "https://tanzaniabreweries.co.tz/sites/g/files/wnfebl10571/files/2026-06/TBL2025AnnualReport_0.pdf",
+    "sources": [
+      {
+        "key": "tanzania-breweries-careers",
+        "kind": "group_portal",
+        "url": "https://careers.smartrecruiters.com/abinbev1"
+      }
+    ]
+  },
+  {
+    "key": "serengeti-breweries",
+    "name": "Serengeti Breweries (SBL / Diageo)",
+    "category": "company",
+    "sector": "Food and beverages",
+    "reference_url": "https://www.eabl.com/~/media/Files/E/eabl/documents/news-media/eabl-2025-sustainability-report.pdf",
+    "sources": [
+      {
+        "key": "serengeti-breweries-careers",
+        "kind": "group_portal",
+        "url": "https://diageo.wd3.myworkdayjobs.com/en-US/Diageo_Careers",
+        "verification_url": "https://diageo.wd3.myworkdayjobs.com/en-US/Diageo_Careers/job/Sales-Executive_JR1132989"
+      }
+    ]
+  },
+  {
+    "key": "coca-cola-kwanza",
+    "name": "Coca-Cola Kwanza (CCBA Tanzania)",
+    "category": "company",
+    "sector": "Food and beverages",
+    "reference_url": "https://www.ccbagroup.com/careers/",
+    "sources": [
+      {
+        "key": "coca-cola-kwanza-careers",
+        "kind": "group_portal",
+        "url": "https://www.ccbagroup.com/careers/",
+        "verification_url": "https://ccba.erecruit.co/candidateapp/Jobs/View/CCB261118-3"
+      }
+    ]
+  },
+  {
+    "key": "kilombero-sugar",
+    "name": "Kilombero Sugar Company",
+    "category": "company",
+    "sector": "Food and beverages",
+    "reference_url": "https://www.kilomberosugar.co.tz/en/career",
+    "sources": [
+      {
+        "key": "kilombero-sugar-careers",
+        "kind": "vacancy_listing",
+        "url": "https://www.kilomberosugar.co.tz/en/career"
+      }
+    ]
+  },
+  {
+    "key": "air-tanzania",
+    "name": "Air Tanzania (ATCL)",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://airtanzania.co.tz/careers",
+    "sources": [
+      {
+        "key": "air-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://recruitment.atcl.co.tz/",
+        "verification_url": "https://recruitment.atcl.co.tz/vacancies/4c5a9001-1f21-47a9-afe8-6af98bfa5673"
+      }
+    ]
+  },
+  {
+    "key": "dp-world-tanzania",
+    "name": "DP World Tanzania",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://www.dpworld.com/en/ports-terminals/dar-es-salaam/contact-us",
+    "sources": [
+      {
+        "key": "dp-world-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.dpworld.com/en/careers"
+      }
+    ]
+  },
+  {
+    "key": "maersk-tanzania",
+    "name": "Maersk Tanzania",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://www.maersk.com/local-information/africa/tanzania",
+    "sources": [
+      {
+        "key": "maersk-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.maersk.com/Careers"
+      }
+    ]
+  },
+  {
+    "key": "totalenergies-tanzania",
+    "name": "TotalEnergies Marketing Tanzania",
+    "category": "company",
+    "sector": "Energy",
+    "reference_url": "https://totalenergies.co.tz/careers",
+    "sources": [
+      {
+        "key": "totalenergies-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://totalenergies.co.tz/careers"
+      }
+    ]
+  },
+  {
+    "key": "oryx-energies-tanzania",
+    "name": "Oryx Energies Tanzania",
+    "category": "company",
+    "sector": "Energy",
+    "reference_url": "https://www.oryxenergies.com/tz/",
+    "sources": [
+      {
+        "key": "oryx-energies-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://www.oryxenergies.com/tz/join-us"
+      }
+    ]
+  },
+  {
+    "key": "uba-tanzania",
+    "name": "UBA Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://www.ubatanzania.co.tz/careers/",
+    "sources": [
+      {
+        "key": "uba-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://www.ubatanzania.co.tz/careers/"
+      }
+    ]
+  },
+  {
+    "key": "im-bank-tanzania",
+    "name": "I&M Bank Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://imbank.co.tz/careers/",
+    "sources": [
+      {
+        "key": "im-bank-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://imbank.co.tz/careers/"
+      }
+    ]
+  },
+  {
+    "key": "azania-bank",
+    "name": "Azania Bank",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://azaniabank.co.tz/careers/",
+    "sources": [
+      {
+        "key": "azania-bank-careers",
+        "kind": "careers_info",
+        "url": "https://azaniabank.co.tz/careers/"
+      }
+    ]
+  },
+  {
+    "key": "access-bank-tanzania",
+    "name": "Access Bank Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://www.accessbankplc.com/media/news/access-bank-satisfies-legal-requirements-on-acquisition-of-bancabc-tanzania-company-to-now-operate-a",
+    "sources": [
+      {
+        "key": "access-bank-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.accessbankplc.com/careers"
+      }
+    ]
+  },
+  {
+    "key": "britam-tanzania",
+    "name": "Britam Insurance Tanzania",
+    "category": "company",
+    "sector": "Insurance",
+    "reference_url": "https://tz.britam.com/about-us",
+    "sources": [
+      {
+        "key": "britam-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.britam.com/careers"
+      }
+    ]
+  },
+  {
+    "key": "pwc-tanzania",
+    "name": "PwC Tanzania",
+    "category": "company",
+    "sector": "Professional services",
+    "reference_url": "https://www.pwc.co.tz/about-us.html",
+    "sources": [
+      {
+        "key": "pwc-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://www.pwc.co.tz/careers/experienced-jobs.html"
+      }
+    ]
+  },
+  {
+    "key": "deloitte-tanzania",
+    "name": "Deloitte Tanzania",
+    "category": "company",
+    "sector": "Professional services",
+    "reference_url": "https://www.deloitte.com/tz/en/careers.html",
+    "sources": [
+      {
+        "key": "deloitte-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://www.deloitte.com/tz/en/careers.html"
+      }
+    ]
+  },
+  {
+    "key": "four-seasons-serengeti",
+    "name": "Four Seasons Safari Lodge Serengeti",
+    "category": "company",
+    "sector": "Hospitality and tourism",
+    "reference_url": "https://www.fourseasons.com/serengeti/",
+    "sources": [
+      {
+        "key": "four-seasons-serengeti-careers",
+        "kind": "vacancy_listing",
+        "url": "https://careers.fourseasons.com/us/en/search-results?keywords=Tanzania"
+      }
+    ]
+  },
+  {
+    "key": "marriott-tanzania",
+    "name": "Marriott International (Tanzania properties)",
+    "category": "company",
+    "sector": "Hospitality and tourism",
+    "reference_url": "https://www.marriott.com/en-us/hotels/darfp-four-points-dar-es-salaam-new-africa/overview/",
+    "sources": [
+      {
+        "key": "marriott-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.marriott.com/"
+      }
+    ]
+  },
+  {
+    "key": "asilia-africa-tanzania",
+    "name": "Asilia Africa Tanzania",
+    "category": "company",
+    "sector": "Hospitality and tourism",
+    "reference_url": "https://www.asiliaafrica.com/about-us/",
+    "sources": [
+      {
+        "key": "asilia-africa-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://www.asiliaafrica.com/about-us/careers/"
+      }
+    ]
+  },
+  {
+    "key": "coastal-aviation",
+    "name": "Coastal Aviation",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://coastal.co.tz/en/careers",
+    "sources": [
+      {
+        "key": "coastal-aviation-careers",
+        "kind": "careers_info",
+        "url": "https://coastal.co.tz/en/careers"
+      }
+    ]
+  },
+  {
+    "key": "tanga-cement",
+    "name": "Tanga Cement (Simba Cement)",
+    "category": "company",
+    "sector": "Manufacturing",
+    "reference_url": "https://www.simbacement.co.tz/en/career",
+    "sources": [
+      {
+        "key": "tanga-cement-careers",
+        "kind": "careers_info",
+        "url": "https://www.simbacement.co.tz/en/career"
+      }
+    ]
+  },
+  {
+    "key": "amsons-industries",
+    "name": "Amsons Industries (Camel Cement)",
+    "category": "company",
+    "sector": "Manufacturing",
+    "reference_url": "https://www.camelcement.com/careers",
+    "sources": [
+      {
+        "key": "amsons-industries-careers",
+        "kind": "careers_info",
+        "url": "https://www.camelcement.com/careers"
+      }
+    ]
+  },
+  {
+    "key": "unilever-tanzania",
+    "name": "Unilever Tanzania",
+    "category": "company",
+    "sector": "Manufacturing",
+    "reference_url": "https://www.unilever.com/working-at-unilever/careers/",
+    "sources": [
+      {
+        "key": "unilever-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://careers.unilever.com/en/location/tanzania-jobs/34155/149590/2"
+      }
+    ]
+  },
+  {
+    "key": "vivo-energy-tanzania",
+    "name": "Vivo Energy Tanzania (Engen)",
+    "category": "company",
+    "sector": "Energy",
+    "reference_url": "https://www.vivoenergy.com/en/where-we-operate/tanzania",
+    "sources": [
+      {
+        "key": "vivo-energy-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://engen.co.tz/careers/"
+      }
+    ]
+  },
+  {
+    "key": "puma-energy-tanzania",
+    "name": "Puma Energy Tanzania",
+    "category": "company",
+    "sector": "Energy",
+    "reference_url": "https://www.pumaenergy.com/country/tanzania/",
+    "sources": [
+      {
+        "key": "puma-energy-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.pumaenergy.com/careers/"
+      }
+    ]
+  },
+  {
+    "key": "eacop-tanzania",
+    "name": "East African Crude Oil Pipeline (EACOP)",
+    "category": "company",
+    "sector": "Energy",
+    "reference_url": "https://www.eacop.com/eacop-careers/",
+    "sources": [
+      {
+        "key": "eacop-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://www.eacop.com/eacop-careers/",
+        "verification_url": "https://www.eacop.com/job_category/eacop-career-opportunities-in-tanzania/page/3/"
+      }
+    ]
+  },
+  {
+    "key": "cfao-mobility-tanzania",
+    "name": "CFAO Mobility Tanzania",
+    "category": "company",
+    "sector": "Automotive",
+    "reference_url": "https://cfaocareers.talent-soft.com/job/job-sales-and-marketing-manager-m-f_4385.aspx?LCID=1033",
+    "sources": [
+      {
+        "key": "cfao-mobility-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://cfaocareers.talent-soft.com/homepage.aspx?LCID=1033",
+        "verification_url": "https://cfaocareers.talent-soft.com/job/job-sales-and-marketing-manager-m-f_4385.aspx?LCID=1033"
+      }
+    ]
+  },
+  {
+    "key": "sandvik-tanzania",
+    "name": "Sandvik Mining & Construction Tanzania",
+    "category": "company",
+    "sector": "Mining services",
+    "reference_url": "https://www.home.sandvik/de/karriere/jobsuche/sales-and-product-service/R0097692/",
+    "sources": [
+      {
+        "key": "sandvik-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.home.sandvik/en/careers/job-search/",
+        "verification_url": "https://www.home.sandvik/de/karriere/jobsuche/sales-and-product-service/R0097692/"
+      }
+    ]
+  },
+  {
+    "key": "shelys-pharmaceuticals",
+    "name": "Shelys Pharmaceuticals (Aspen)",
+    "category": "company",
+    "sector": "Pharmaceuticals",
+    "reference_url": "https://shelysafrica.com/about-shelys/",
+    "sources": [
+      {
+        "key": "shelys-pharmaceuticals-careers",
+        "kind": "group_portal",
+        "url": "https://www.aspenpharma.com/careers-at-aspen/"
+      }
+    ]
+  },
+  {
+    "key": "liquid-intelligent-tanzania",
+    "name": "Liquid Intelligent Technologies Tanzania",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://liquid.tech/wp-content/uploads/2023/02/Tanzania-DataPrivacyNotice2022.pdf",
+    "sources": [
+      {
+        "key": "liquid-intelligent-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://liquid.tech/careers/"
+      }
+    ]
+  },
+  {
+    "key": "mwananchi-communications",
+    "name": "Mwananchi Communications",
+    "category": "company",
+    "sector": "Media",
+    "reference_url": "https://careers.mcl.co.tz/",
+    "sources": [
+      {
+        "key": "mwananchi-communications-careers",
+        "kind": "vacancy_listing",
+        "url": "https://careers.mcl.co.tz/",
+        "verification_url": "https://careers.mcl.co.tz/home/job/preview/98"
+      }
+    ]
+  },
+  {
+    "key": "ey-tanzania",
+    "name": "EY Tanzania",
+    "category": "company",
+    "sector": "Professional services",
+    "reference_url": "https://www.ey.com/en_tr/locations/tanzania",
+    "sources": [
+      {
+        "key": "ey-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.ey.com/ey/",
+        "verification_url": "https://eyglobal.recsolu.com/jobs/1n2Xlayuawdfq9cQGWUlPg?locale=en"
+      }
+    ]
+  },
+  {
+    "key": "kpmg-tanzania",
+    "name": "KPMG Tanzania",
+    "category": "company",
+    "sector": "Professional services",
+    "reference_url": "https://kpmg.com/ke/en/services/advisory/international_development_advisory_services/our-country-offices/tanzania.html",
+    "sources": [
+      {
+        "key": "kpmg-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://kpmg.com/ke/en/careers.html",
+        "verification_url": "https://kpmg.com/ke/en/careers/kpmg-internship-attachments.html"
+      }
+    ]
+  },
+  {
+    "key": "dar-stock-exchange",
+    "name": "Dar es Salaam Stock Exchange",
+    "category": "company",
+    "sector": "Capital markets",
+    "reference_url": "https://www.dse.co.tz/en/issuers/issuers-information/issuers-directory",
+    "sources": [
+      {
+        "key": "dar-stock-exchange-careers",
+        "kind": "vacancy_listing",
+        "url": "https://dse.co.tz/en/about-dse/contact-us/job-opportunities-at-dse",
+        "verification_url": "https://dse.co.tz/en/about-dse/contact-us/job-opportunities-at-dse/senior-accountant-cmw256h4401u124prmyjgqe5q"
+      }
+    ]
+  },
+  {
+    "key": "nic-insurance-tanzania",
+    "name": "National Insurance Corporation of Tanzania",
+    "category": "company",
+    "sector": "Insurance",
+    "reference_url": "https://www.nicinsurance.co.tz/about",
+    "sources": [
+      {
+        "key": "nic-insurance-tanzania-careers",
+        "kind": "official_channel",
+        "url": "https://nicinsurance.co.tz/news",
+        "verification_url": "https://www.nicinsurance.co.tz/news/01a24eb8-2ca2-7186-b369-d80da697f14f"
+      }
+    ]
+  },
+  {
+    "key": "mtibwa-sugar",
+    "name": "Mtibwa Sugar Estates",
+    "category": "company",
+    "sector": "Food and beverages",
+    "reference_url": "https://www.mtibwa-sugar.co.tz/",
+    "sources": [
+      {
+        "key": "mtibwa-sugar-careers",
+        "kind": "careers_info",
+        "url": "https://www.mtibwa-sugar.co.tz/news-careers/careers-at-mtibwa",
+        "verification_url": "https://www.mtibwa-sugar.co.tz/news-careers/apply-for-a-job"
+      }
+    ]
+  },
+  {
+    "key": "tanica",
+    "name": "Tanganyika Instant Coffee (TANICA)",
+    "category": "company",
+    "sector": "Food and beverages",
+    "reference_url": "https://tanicacafe.co.tz/",
+    "sources": [
+      {
+        "key": "tanica-careers",
+        "kind": "official_channel",
+        "url": "https://tanicacafe.co.tz/",
+        "verification_url": "https://tanicacafe.co.tz/2026/07/29/job-vacancy-announcement-4/"
+      }
+    ]
+  },
+  {
+    "key": "bayer-tanzania",
+    "name": "Bayer Tanzania",
+    "category": "company",
+    "sector": "Agribusiness",
+    "reference_url": "https://www.bayer.com/en-za/sub-saharan-africa/sub-saharan-africa-countries/tanzania",
+    "sources": [
+      {
+        "key": "bayer-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://bayer.wd103.myworkdayjobs.com/en-US/Bayer_External_Career_Site",
+        "verification_url": "https://bayer.wd103.myworkdayjobs.com/en-US/Bayer_External_Career_Site/job/Mbeya-Tanzania/Graduate-Trainee-Program---Tanzania_JR10003948"
+      }
+    ]
+  },
+  {
+    "key": "yara-tanzania",
+    "name": "Yara Tanzania",
+    "category": "company",
+    "sector": "Agribusiness",
+    "reference_url": "https://www.yara.co.tz/about-yara/yara-tanzania/",
+    "sources": [
+      {
+        "key": "yara-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://jobs.yara.com/",
+        "verification_url": "https://www.yara.co.tz/about-yara/careers/"
+      }
+    ]
+  },
+  {
+    "key": "singita-tanzania",
+    "name": "Singita Tanzania",
+    "category": "company",
+    "sector": "Hospitality and tourism",
+    "reference_url": "https://singita.com/careers/",
+    "sources": [
+      {
+        "key": "singita-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://singita.com/careers/"
+      }
+    ]
+  },
+  {
+    "key": "africa-global-logistics-tanzania",
+    "name": "Africa Global Logistics Tanzania",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://acareerbyagl.talent-soft.com/Pages/Offre/detailoffre.aspx?LCID=1036&idOffre=9823&idOrigine=2442&offerReference=2026-9823",
+    "sources": [
+      {
+        "key": "africa-global-logistics-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://acareerbyagl.talent-soft.com/Pages/Offre/ListeOffre.aspx?LCID=1033&changefacet=1&facet_JobCountry=214&facet_JobGeographicalArea=-7180&mode=list"
+      }
+    ]
+  },
+  {
+    "key": "perseus-mining-tanzania",
+    "name": "Perseus Mining (Nyanzaga)",
+    "category": "company",
+    "sector": "Mining",
+    "reference_url": "https://perseusmining.com/nyanzaga-expressions-of-interest/",
+    "sources": [
+      {
+        "key": "perseus-mining-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://perseusmining.com/current-opportunities/",
+        "verification_url": "https://perseusmining.com/wp-content/uploads/2026/10/Condition-Monitoring-Tech-Advert.pdf"
+      }
+    ]
+  },
+  {
+    "key": "epiroc-tanzania",
+    "name": "Epiroc Tanzania",
+    "category": "company",
+    "sector": "Mining services",
+    "reference_url": "https://www.epiroc.com/en-tz/contact",
+    "sources": [
+      {
+        "key": "epiroc-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://www.epiroc.com/en-tz/epiroc-careers"
+      }
+    ]
+  },
+  {
+    "key": "orica-tanzania",
+    "name": "Orica Tanzania",
+    "category": "company",
+    "sector": "Mining services",
+    "reference_url": "https://www.orica.com/ArticleDocuments/2257/po_terms_conditions_tanzania.pdf.aspx",
+    "sources": [
+      {
+        "key": "orica-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.orica.com/search/"
+      }
+    ]
+  },
+  {
+    "key": "ericsson-tanzania",
+    "name": "Ericsson Tanzania",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://www.ericsson.com/en/about-us/company-facts/ericsson-worldwide/tanzania",
+    "sources": [
+      {
+        "key": "ericsson-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://jobs.ericsson.com/careers"
+      }
+    ]
+  },
+  {
+    "key": "momo-telecommunications",
+    "name": "Momo Telecommunications",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://momo.tz/careers",
+    "sources": [
+      {
+        "key": "momo-telecommunications-careers",
+        "kind": "careers_info",
+        "url": "https://momo.tz/careers"
+      }
+    ]
+  },
+  {
+    "key": "sgs-tanzania",
+    "name": "SGS Tanzania",
+    "category": "company",
+    "sector": "Testing and certification",
+    "reference_url": "https://www.sgs.com/-/media/sgscorp/documents/corporate/group-profiles/sgs-corpcom-group-profile-tanzania-en.cdn.en-TZ.pdf",
+    "sources": [
+      {
+        "key": "sgs-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://jobs.smartrecruiters.com/SGS"
+      }
+    ]
+  },
+  {
+    "key": "absa-bank-tanzania",
+    "name": "Absa Bank Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://www.absa.co.tz/about-us/",
+    "sources": [
+      {
+        "key": "absa-bank-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.absa.africa/careers/working-at-absa/"
+      }
+    ]
+  },
+  {
+    "key": "standard-chartered-tanzania",
+    "name": "Standard Chartered Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://www.sc.com/tz/contact/",
+    "sources": [
+      {
+        "key": "standard-chartered-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.sc.com/en/global-careers/"
+      }
+    ]
+  },
+  {
+    "key": "swissport-tanzania",
+    "name": "Swissport Tanzania",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://www.swissport.com/en/content/download/136718/file/Swissport%20Tanzania%20Annual%20Report%202025.pdf",
+    "sources": [
+      {
+        "key": "swissport-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.swissport.com/jobs/locations",
+        "verification_url": "https://www.swissport.com/en/careers/regional-focus/working-in-africa"
+      }
+    ]
+  },
+  {
+    "key": "impala-terminals-tanzania",
+    "name": "Impala Terminals Tanzania",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://www.impalaterminals.com/media/ammld1pp/20221020-impala-terminals-africa-factsheet-en.pdf",
+    "sources": [
+      {
+        "key": "impala-terminals-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.impalaterminals.com/careers/"
+      }
+    ]
+  },
+  {
+    "key": "dhl-tanzania",
+    "name": "DHL Tanzania",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://www.dhl.com/tz-en/home/about-us.html",
+    "sources": [
+      {
+        "key": "dhl-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.dhl.com/global/en",
+        "verification_url": "https://careers.dhl.com/global/en/job/DPDHGLOBALAV366409ENGLOBALEXTERNAL/Depot-Clerk"
+      }
+    ]
+  },
+  {
+    "key": "elewana-tanzania",
+    "name": "Elewana Collection Tanzania",
+    "category": "company",
+    "sector": "Hospitality and tourism",
+    "reference_url": "https://elewanacollection.com/news-information/latest-news/what-is-elewana-collection",
+    "sources": [
+      {
+        "key": "elewana-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.elewanacollection.com/careers",
+        "verification_url": "https://www.elewanacollection.com/careers?roles=f-b"
+      }
+    ]
+  },
+  {
+    "key": "kibo-palace",
+    "name": "Kibo Palace Hotels",
+    "category": "company",
+    "sector": "Hospitality and tourism",
+    "reference_url": "https://kibopalacehotel.com/carrers/",
+    "sources": [
+      {
+        "key": "kibo-palace-careers",
+        "kind": "careers_info",
+        "url": "https://kibopalacehotel.com/carrers/"
+      }
+    ]
+  },
+  {
+    "key": "melia-tanzania",
+    "name": "Meliá Hotels International (Tanzania properties)",
+    "category": "company",
+    "sector": "Hospitality and tourism",
+    "reference_url": "https://www.melia.com/en/hotels/tanzania",
+    "sources": [
+      {
+        "key": "melia-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.melia.com/search/"
+      }
+    ]
+  },
+  {
+    "key": "lake-cement",
+    "name": "Lake Cement (Nyati Cement)",
+    "category": "company",
+    "sector": "Manufacturing",
+    "reference_url": "https://www.lakecement.co.tz/contact",
+    "sources": [
+      {
+        "key": "lake-cement-careers",
+        "kind": "careers_info",
+        "url": "https://www.lakecement.co.tz/careers"
+      }
+    ]
+  },
+  {
+    "key": "knauf-tanzania",
+    "name": "Knauf Gypsum Tanzania",
+    "category": "company",
+    "sector": "Manufacturing",
+    "reference_url": "https://knauf.com/en-TZ/knauf-gypsum/about-knauf",
+    "sources": [
+      {
+        "key": "knauf-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://career.knauf.com/jobs"
+      }
+    ]
+  },
+  {
+    "key": "alaf-tanzania",
+    "name": "ALAF Limited (Safal Group)",
+    "category": "company",
+    "sector": "Manufacturing",
+    "reference_url": "https://alaf.co.tz/",
+    "sources": [
+      {
+        "key": "alaf-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.safalgroup.com/people/vacancies/"
+      }
+    ]
+  },
+  {
+    "key": "tpc-sugar",
+    "name": "TPC Limited",
+    "category": "company",
+    "sector": "Food and beverages",
+    "reference_url": "https://onesuite.tpc.co.tz/Account/Recruitment",
+    "sources": [
+      {
+        "key": "tpc-sugar-careers",
+        "kind": "careers_info",
+        "url": "https://onesuite.tpc.co.tz/Account/Recruitment"
+      }
+    ]
+  },
+  {
+    "key": "sun-king-tanzania",
+    "name": "Sun King Tanzania",
+    "category": "company",
+    "sector": "Energy",
+    "reference_url": "https://tz.sunking.com/about-us/",
+    "sources": [
+      {
+        "key": "sun-king-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://sunking.com/work-with-us/",
+        "verification_url": "https://sunking.pinpointhq.com/"
+      }
+    ]
+  },
+  {
+    "key": "azam-media",
+    "name": "Azam Media",
+    "category": "company",
+    "sector": "Media",
+    "reference_url": "https://azamtvmax.azamtv.co.tz/careers",
+    "sources": [
+      {
+        "key": "azam-media-careers",
+        "kind": "careers_info",
+        "url": "https://azamtvmax.azamtv.co.tz/careers"
+      }
+    ]
+  },
+  {
+    "key": "selcom-paytech",
+    "name": "Selcom Paytech",
+    "category": "company",
+    "sector": "Fintech",
+    "reference_url": "https://www.selcom.net/home",
+    "sources": [
+      {
+        "key": "selcom-paytech-careers",
+        "kind": "careers_info",
+        "url": "https://www.selcom.net/careers"
+      }
+    ]
+  },
+  {
+    "key": "jubilee-insurance-tanzania",
+    "name": "Jubilee Insurance Tanzania",
+    "category": "company",
+    "sector": "Insurance",
+    "reference_url": "https://jubileeinsurance.com/ke/wp-content/uploads/2023/08/Jubilee-Insurance-2020-Annual-Report.pdf",
+    "sources": [
+      {
+        "key": "jubilee-insurance-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://jubileeinsurance.com/ke/careers/"
+      }
+    ]
+  },
+  {
+    "key": "diamond-trust-bank-tanzania",
+    "name": "Diamond Trust Bank Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://www.diamondtrust.co.tz/faqs",
+    "sources": [
+      {
+        "key": "diamond-trust-bank-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://www.diamondtrust.co.tz/careers",
+        "verification_url": "https://diamondtrust.co.tz/careers/Graduate_Management_Trainee"
+      }
+    ]
+  },
+  {
+    "key": "ncba-bank-tanzania",
+    "name": "NCBA Bank Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://ncbagroup.com/tz/",
+    "sources": [
+      {
+        "key": "ncba-bank-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://ncbagroup.com/careers/join-our-team/"
+      }
+    ]
+  },
+  {
+    "key": "ecobank-tanzania",
+    "name": "Ecobank Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://ecobank.com/tz/personal-banking/countries",
+    "sources": [
+      {
+        "key": "ecobank-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://ecobank.com/group/about-us/careers"
+      }
+    ]
+  },
+  {
+    "key": "citibank-tanzania",
+    "name": "Citibank Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://www.citigroup.com/citi/about/countries-and-jurisdictions/tanzania.html",
+    "sources": [
+      {
+        "key": "citibank-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://jobs.citi.com/location/dar-es-salaam-dar-es-salaam-region-tanzania-jobs/287/149590-160260-160263/4"
+      }
+    ]
+  },
+  {
+    "key": "johari-rotana",
+    "name": "Johari Rotana",
+    "category": "company",
+    "sector": "Hospitality and tourism",
+    "reference_url": "https://www.rotana.com/rotanahotelandresorts/tanzania/daressalaam/joharirotana/diningout/rotanarewards",
+    "sources": [
+      {
+        "key": "johari-rotana-careers",
+        "kind": "group_portal",
+        "url": "https://careers.rotana.com/",
+        "verification_url": "https://careers.rotana.com/_/j/57A8E075DD"
+      }
+    ]
+  },
+  {
+    "key": "capital-mining-services-tanzania",
+    "name": "Capital Mining Services Tanzania",
+    "category": "company",
+    "sector": "Mining services",
+    "reference_url": "https://www.capdrill.com/newsroom/meet-specioza",
+    "sources": [
+      {
+        "key": "capital-mining-services-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.capdrill.com/careers/"
+      }
+    ]
+  },
+  {
+    "key": "aums-tanzania",
+    "name": "African Underground Mining Services (AUMS)",
+    "category": "company",
+    "sector": "Mining services",
+    "reference_url": "https://www.perenti.com/news/award-of-a1b-underground-contract-with-anglogold-ashanti-at-geita-gold-mine/",
+    "sources": [
+      {
+        "key": "aums-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://jobs.perentigroup.com/go/AUMS-Jobs/7836510/"
+      }
+    ]
+  },
+  {
+    "key": "mantrac-tanzania",
+    "name": "Mantrac Tanzania",
+    "category": "company",
+    "sector": "Industrial equipment",
+    "reference_url": "https://www.mantracgroup.com/en-ta/contact-us/",
+    "sources": [
+      {
+        "key": "mantrac-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://www.mantracgroup.com/en-ta/career-opportunities/"
+      }
+    ]
+  },
+  {
+    "key": "scania-tanzania",
+    "name": "Scania Tanzania",
+    "category": "company",
+    "sector": "Automotive",
+    "reference_url": "https://www.scania.com/tz/en/home/admin/misc/dealer/contact-locator.html",
+    "sources": [
+      {
+        "key": "scania-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://jobs.scania.com/go/Jobs-at-Scania/9096601/",
+        "verification_url": "https://jobs.scania.com/content/Career-Location-T3/?locale=en_US"
+      }
+    ]
+  },
+  {
+    "key": "adani-ports-tanzania",
+    "name": "Adani Ports (Tanzania East Africa Gateway Terminal)",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://www.adaniports.com/newsroom/media-releases/adani-ports-signs-30-year-concession-to-operate-container-terminal-2-at-dar-es-salaam-port",
+    "sources": [
+      {
+        "key": "adani-ports-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.adani.com/"
+      }
+    ]
+  },
+  {
+    "key": "msc-tanzania",
+    "name": "MSC Tanzania",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://www.msc.com/en/local-information/africa/tanzania",
+    "sources": [
+      {
+        "key": "msc-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.msc.com/en/careers/working-at-msc"
+      }
+    ]
+  },
+  {
+    "key": "wartsila-tanzania",
+    "name": "Wärtsilä Tanzania",
+    "category": "company",
+    "sector": "Energy",
+    "reference_url": "https://www.wartsila.com/energy/learn-more/references/mining-cement/geita-gold-mine-tanzania",
+    "sources": [
+      {
+        "key": "wartsila-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.wartsila.com/"
+      }
+    ]
+  },
+  {
+    "key": "schneider-electric-tanzania",
+    "name": "Schneider Electric Tanzania",
+    "category": "company",
+    "sector": "Industrial equipment",
+    "reference_url": "https://www.se.com/tz/en/",
+    "sources": [
+      {
+        "key": "schneider-electric-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.se.com/jobs/locations"
+      }
+    ]
+  },
+  {
+    "key": "huawei-tanzania",
+    "name": "Huawei Tanzania",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://www.huawei.com/tz/contact-us",
+    "sources": [
+      {
+        "key": "huawei-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://career.huawei.com/reccampportal/globle/huawei-special-recruitment-en.html",
+        "verification_url": "https://www.huawei.com/en/huaweitech/publication/202602/young-tanzanians-journey-in-ict"
+      }
+    ]
+  },
+  {
+    "key": "nokia-tanzania",
+    "name": "Nokia Solutions and Networks Tanzania",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://www.nokia.com/system/files/2025-04/nokia-annual-report-2024_1.pdf#page=267",
+    "sources": [
+      {
+        "key": "nokia-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://jobs.nokia.com/en/sites/CX_1"
+      }
+    ]
+  },
+  {
+    "key": "rsm-tanzania",
+    "name": "RSM Tanzania",
+    "category": "company",
+    "sector": "Professional services",
+    "reference_url": "https://www.rsm.global/tanzania/about-us",
+    "sources": [
+      {
+        "key": "rsm-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://www.rsm.global/tanzania/careers",
+        "verification_url": "https://www.rsm.global/tanzania/career/taxassociate"
+      }
+    ]
+  },
+  {
+    "key": "bdo-tanzania",
+    "name": "BDO Tanzania",
+    "category": "company",
+    "sector": "Professional services",
+    "reference_url": "https://www.bdo-ea.com/en-gb/locations",
+    "sources": [
+      {
+        "key": "bdo-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://www.bdo-ea.com/en-gb/careers"
+      }
+    ]
+  },
+  {
+    "key": "grant-thornton-tanzania",
+    "name": "Grant Thornton Tanzania",
+    "category": "company",
+    "sector": "Professional services",
+    "reference_url": "https://www.grantthornton.co.tz/location/",
+    "sources": [
+      {
+        "key": "grant-thornton-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://www.grantthornton.co.tz/careers/"
+      }
+    ]
+  },
+  {
+    "key": "g4s-tanzania",
+    "name": "G4S Tanzania",
+    "category": "company",
+    "sector": "Security services",
+    "reference_url": "https://www.g4s.com/en-tz/content-pages/careers-with-g4s",
+    "sources": [
+      {
+        "key": "g4s-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://www.g4s.com/en-tz/content-pages/careers-with-g4s",
+        "verification_url": "https://careers.g4s.com/tn/tiro/dar-es-salaam/head-of-finance/3583/44701789120"
+      }
+    ]
+  },
+  {
+    "key": "bolt-tanzania",
+    "name": "Bolt Tanzania",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://bolt.eu/en/driver/earn/tanzania/dar-es-salaam/",
+    "sources": [
+      {
+        "key": "bolt-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://bolt.eu/en/careers/positions/",
+        "verification_url": "https://bolt.eu/en/careers/positions/42b3e34f-b3bb-478a-bc07-f0d7758c644f/"
+      }
+    ]
+  },
+  {
+    "key": "dlight-tanzania",
+    "name": "d.light Tanzania",
+    "category": "company",
+    "sector": "Energy",
+    "reference_url": "https://www.dlight.com/new/press-releases/230811-d.light-Tanzania-securitized-finance-release-FINAL.pdf",
+    "sources": [
+      {
+        "key": "dlight-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://dlight.zohorecruit.in/jobs/Careers",
+        "verification_url": "https://www.linkedin.com/posts/dlightdesign_jobs-at-dlight-activity-7101058185385394176-KT94"
+      }
+    ]
+  },
+  {
+    "key": "halotel-tanzania",
+    "name": "Halotel (Viettel Tanzania)",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://halotel.co.tz/about/",
+    "sources": [
+      {
+        "key": "halotel-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://halotel.co.tz/career/",
+        "verification_url": "https://halotel.co.tz/"
+      }
+    ]
+  },
+  {
+    "key": "ttcl-tanzania",
+    "name": "Tanzania Telecommunications Corporation (TTCL)",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://www.ttcl.co.tz/",
+    "sources": [
+      {
+        "key": "ttcl-tanzania-careers",
+        "kind": "official_channel",
+        "url": "https://www.linkedin.com/company/ttcl/jobs/",
+        "verification_url": "https://tz.linkedin.com/jobs/view/ict-officer-at-tanzania-telecommunications-corporation-4393499543"
+      }
+    ]
+  },
+  {
+    "key": "equity-bank-tanzania",
+    "name": "Equity Bank Tanzania",
+    "category": "company",
+    "sector": "Banking",
+    "reference_url": "https://equitygroupholdings.com/tz/about-equity",
+    "sources": [
+      {
+        "key": "equity-bank-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://equitygroupholdings.com/tz/careers",
+        "verification_url": "https://www.linkedin.com/posts/equity-bank-tanzania_equitybanktanzania-wearehiring-careeropportunities-activity-7491108168522076161-uuAI"
+      }
+    ]
+  }
+]
