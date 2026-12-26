@@ -14,7 +14,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from company_careers import ADAPTER
 from crawl_board import crawl_board
-from official_careers import DSE_ADAPTER, MELIA_ADAPTER
+from official_careers import DSE_ADAPTER, MELIA_ADAPTER, SEARCH_ADAPTER, WORKDAY_ADAPTER
 from scrape_sources import EAT, SOURCES, initialize_database, reconcile, run_source
 from source_registry import initialize_registry
 
@@ -201,7 +201,7 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
     previous = None
     refresh_urls = None
     budget = page_limit or source["page_budget"]
-    is_api = adapter in {"cv", "ekazi", "portal", "kazi"}
+    is_api = adapter in {"cv", "ekazi", "portal", "kazi", WORKDAY_ADAPTER}
     if kind == "refresh" and not is_api:
         refresh_urls = []
         if key in {"ajiracotz", "work.tz", "ajiraleo", "jobweb", "mabumbe"}:
@@ -235,7 +235,9 @@ async def run_registered_source(connection, database_url, source, kind, engine, 
         ).fetchone()["id"]
 
     try:
-        adapters = ({adapter for _, adapter in SOURCES.values()} - {"microdata"}) | {ADAPTER, DSE_ADAPTER, MELIA_ADAPTER}
+        adapters = ({adapter for _, adapter in SOURCES.values()} - {"microdata"}) | {
+            ADAPTER, DSE_ADAPTER, MELIA_ADAPTER, SEARCH_ADAPTER, WORKDAY_ADAPTER,
+        }
         if adapter not in adapters:
             raise ValueError("No supported adapter is configured")
         if engine == "legacy":

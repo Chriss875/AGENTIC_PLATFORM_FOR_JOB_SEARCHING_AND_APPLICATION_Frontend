@@ -11,7 +11,10 @@ from crawlee.storages import RequestQueue
 import psycopg
 import requests
 from company_careers import ADAPTER, successfactors_detail, successfactors_links
-from official_careers import DSE_ADAPTER, MELIA_ADAPTER, dse_detail, dse_links, melia_detail
+from official_careers import (
+    DSE_ADAPTER, MELIA_ADAPTER, SEARCH_ADAPTER, WORKDAY_ADAPTER,
+    dse_detail, dse_links, search_links, street_address_detail, workday_postings,
+)
 from scrape_sources import Client, access_failure, api_postings, listing_links, new_report, next_page, parse_detail, persist_posting
 
 
@@ -101,9 +104,13 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
             async def discover(context):
                 nonlocal overlap_pages
                 url = context.request.url
-                if mode in {"cv", "portal", "kazi", "ekazi"}:
+                if mode in {"cv", "portal", "kazi", "ekazi", WORKDAY_ADAPTER}:
                     def import_feed():
-                        for posting in api_postings(client, url, mode, page_budget or 0, report):
+                        if mode == WORKDAY_ADAPTER:
+                            feed = workday_postings(client, url, source["display_name"], report)
+                        else:
+                            feed = api_postings(client, url, mode, page_budget or 0, report)
+                        for posting in feed:
                             persist_posting(connection, name, posting, report)
                     await asyncio.to_thread(import_feed)
                     return
@@ -113,6 +120,8 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                 soup = BeautifulSoup(response.text, "html.parser")
                 if mode in {ADAPTER, MELIA_ADAPTER}:
                     links = successfactors_links(soup, url)
+                elif mode == SEARCH_ADAPTER:
+                    links = search_links(soup, url)
                 elif mode == DSE_ADAPTER:
                     links = dse_links(soup, url)
                 else:
@@ -154,12 +163,12 @@ async def crawl_board(source, database_url, page_budget, storage_dir, run_id, *,
                 url = context.request.url
                 report["discovered"] += 1
                 response = await asyncio.to_thread(client.get, url)
-                if mode in {ADAPTER, DSE_ADAPTER, MELIA_ADAPTER}:
+                if mode in {ADAPTER, DSE_ADAPTER, MELIA_ADAPTER, SEARCH_ADAPTER}:
                     link = url
                     if mode == DSE_ADAPTER:
                         posting = dse_detail(response.text, url)
-                    elif mode == MELIA_ADAPTER:
-                        posting = melia_detail(response.text, url, source["display_name"])
+                    elif mode in {MELIA_ADAPTER, SEARCH_ADAPTER}:
+                        posting = street_address_detail(response.text, url, source["display_name"])
                     else:
                         posting = successfactors_detail(response.text, url, source["display_name"])
                     if posting is None:

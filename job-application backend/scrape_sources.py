@@ -99,6 +99,16 @@ def normalize(text):
     return " ".join(re.findall(r"\w+", text))
 
 
+def requisition_key(url):
+    """Identify a Workday job by employer and job number, however a board formats its link."""
+    page = urlparse(url or "")
+    host = page.netloc.lower()
+    number = re.search(r"/job/.*_([A-Za-z]*-?\d+(?:-\d+)?)(?:/|$)", page.path)
+    if page.scheme != "https" or not host.endswith(".myworkdayjobs.com") or not number:
+        return None
+    return f"workday:{host.split('.')[0]}|{number[1].upper()}"
+
+
 def identity_keys(posting):
     title = re.sub(r"\s+(?:at|jobs?\s+at)\s+.*$", "", posting["title"], flags=re.I)
     title = re.sub(r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+20\d{2}\b", "", title, flags=re.I)
@@ -115,6 +125,8 @@ def identity_keys(posting):
             keys.append("source:" + canonical_url(apply))
     if re.fullmatch(r"job-\d+", urlparse(apply).fragment, re.I):
         keys.append("apply:" + canonical_url(apply) + "|" + title)
+    if requisition := requisition_key(apply):
+        keys.append(requisition)
     if employer and not any(w in employer for w in ["undisclosed", "not disclosed", "not stated"]):
         key = [title, employer, normalize(posting.get("location")), posting["deadline_at"].date().isoformat()]
         keys.append("fields:" + "|".join(key))
@@ -650,6 +662,30 @@ def reconcile(connection):
     linked = 0
     with connection.transaction():
         connection.execute("SELECT pg_advisory_xact_lock(731426)")
+
+        def link(duplicate, target):
+            connection.execute("UPDATE source_postings SET duplicate_of=%s WHERE id=%s OR duplicate_of=%s",
+                               (target, duplicate, duplicate))
+            connection.execute("UPDATE posting_dedup_keys SET posting_id=%s WHERE posting_id=%s", (target, duplicate))
+            connection.execute("UPDATE posting_source_observations SET posting_id=%s WHERE posting_id=%s", (target, duplicate))
+
+        # The same employer job number is the same job. Keep the copy that stays open longest.
+        requisitions = {}
+        for ident, apply in connection.execute(
+            "SELECT id,application_url FROM current_jobs ORDER BY deadline_at DESC, id"
+        ).fetchall():
+            requisition = requisition_key(apply)
+            if requisition is None:
+                continue
+            target = requisitions.setdefault(requisition, ident)
+            if target != ident:
+                link(ident, target)
+                linked += 1
+            else:
+                connection.execute(
+                    "INSERT INTO posting_dedup_keys(key,posting_id) VALUES (%s,%s) ON CONFLICT (key) DO NOTHING",
+                    (hashlib.sha256(requisition.encode()).hexdigest(), ident),
+                )
         rows = connection.execute("""
             SELECT id,title,employer,posting_text,deadline_at,source FROM current_jobs ORDER BY id
         """).fetchall()
@@ -675,10 +711,7 @@ def reconcile(connection):
                 group.append((ident, close, source, phrases))
                 continue
             target = matches[0]
-            connection.execute("UPDATE source_postings SET duplicate_of=%s WHERE id=%s OR duplicate_of=%s",
-                               (target, ident, ident))
-            connection.execute("UPDATE posting_dedup_keys SET posting_id=%s WHERE posting_id=%s", (target, ident))
-            connection.execute("UPDATE posting_source_observations SET posting_id=%s WHERE posting_id=%s", (target, ident))
+            link(ident, target)
             linked += 1
     return linked
 
