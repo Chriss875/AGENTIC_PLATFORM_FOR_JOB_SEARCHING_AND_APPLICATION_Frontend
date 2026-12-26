@@ -665,5 +665,238 @@
         "verification_url": "https://careers.mcl.co.tz/home/job/preview/98"
       }
     ]
+  },
+  {
+    "key": "ey-tanzania",
+    "name": "EY Tanzania",
+    "category": "company",
+    "sector": "Professional services",
+    "reference_url": "https://www.ey.com/en_tr/locations/tanzania",
+    "sources": [
+      {
+        "key": "ey-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.ey.com/ey/",
+        "verification_url": "https://eyglobal.recsolu.com/jobs/1n2Xlayuawdfq9cQGWUlPg?locale=en"
+      }
+    ]
+  },
+  {
+    "key": "kpmg-tanzania",
+    "name": "KPMG Tanzania",
+    "category": "company",
+    "sector": "Professional services",
+    "reference_url": "https://kpmg.com/ke/en/services/advisory/international_development_advisory_services/our-country-offices/tanzania.html",
+    "sources": [
+      {
+        "key": "kpmg-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://kpmg.com/ke/en/careers.html",
+        "verification_url": "https://kpmg.com/ke/en/careers/kpmg-internship-attachments.html"
+      }
+    ]
+  },
+  {
+    "key": "dar-stock-exchange",
+    "name": "Dar es Salaam Stock Exchange",
+    "category": "company",
+    "sector": "Capital markets",
+    "reference_url": "https://www.dse.co.tz/en/issuers/issuers-information/issuers-directory",
+    "sources": [
+      {
+        "key": "dar-stock-exchange-careers",
+        "kind": "vacancy_listing",
+        "url": "https://dse.co.tz/en/about-dse/contact-us/job-opportunities-at-dse",
+        "verification_url": "https://dse.co.tz/en/about-dse/contact-us/job-opportunities-at-dse/senior-accountant-cmw256h4401u124prmyjgqe5q"
+      }
+    ]
+  },
+  {
+    "key": "nic-insurance-tanzania",
+    "name": "National Insurance Corporation of Tanzania",
+    "category": "company",
+    "sector": "Insurance",
+    "reference_url": "https://www.nicinsurance.co.tz/about",
+    "sources": [
+      {
+        "key": "nic-insurance-tanzania-careers",
+        "kind": "official_channel",
+        "url": "https://nicinsurance.co.tz/news",
+        "verification_url": "https://www.nicinsurance.co.tz/news/01a24eb8-2ca2-7186-b369-d80da697f14f"
+      }
+    ]
+  },
+  {
+    "key": "mtibwa-sugar",
+    "name": "Mtibwa Sugar Estates",
+    "category": "company",
+    "sector": "Food and beverages",
+    "reference_url": "https://www.mtibwa-sugar.co.tz/",
+    "sources": [
+      {
+        "key": "mtibwa-sugar-careers",
+        "kind": "careers_info",
+        "url": "https://www.mtibwa-sugar.co.tz/news-careers/careers-at-mtibwa",
+        "verification_url": "https://www.mtibwa-sugar.co.tz/news-careers/apply-for-a-job"
+      }
+    ]
+  },
+  {
+    "key": "tanica",
+    "name": "Tanganyika Instant Coffee (TANICA)",
+    "category": "company",
+    "sector": "Food and beverages",
+    "reference_url": "https://tanicacafe.co.tz/",
+    "sources": [
+      {
+        "key": "tanica-careers",
+        "kind": "official_channel",
+        "url": "https://tanicacafe.co.tz/",
+        "verification_url": "https://tanicacafe.co.tz/2026/07/29/job-vacancy-announcement-4/"
+      }
+    ]
+  },
+  {
+    "key": "bayer-tanzania",
+    "name": "Bayer Tanzania",
+    "category": "company",
+    "sector": "Agribusiness",
+    "reference_url": "https://www.bayer.com/en-za/sub-saharan-africa/sub-saharan-africa-countries/tanzania",
+    "sources": [
+      {
+        "key": "bayer-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://bayer.wd103.myworkdayjobs.com/en-US/Bayer_External_Career_Site",
+        "verification_url": "https://bayer.wd103.myworkdayjobs.com/en-US/Bayer_External_Career_Site/job/Mbeya-Tanzania/Graduate-Trainee-Program---Tanzania_JR10003948"
+      }
+    ]
+  },
+  {
+    "key": "yara-tanzania",
+    "name": "Yara Tanzania",
+    "category": "company",
+    "sector": "Agribusiness",
+    "reference_url": "https://www.yara.co.tz/about-yara/yara-tanzania/",
+    "sources": [
+      {
+        "key": "yara-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://jobs.yara.com/",
+        "verification_url": "https://www.yara.co.tz/about-yara/careers/"
+      }
+    ]
+  },
+  {
+    "key": "singita-tanzania",
+    "name": "Singita Tanzania",
+    "category": "company",
+    "sector": "Hospitality and tourism",
+    "reference_url": "https://singita.com/careers/",
+    "sources": [
+      {
+        "key": "singita-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://singita.com/careers/"
+      }
+    ]
+  },
+  {
+    "key": "africa-global-logistics-tanzania",
+    "name": "Africa Global Logistics Tanzania",
+    "category": "company",
+    "sector": "Transport and logistics",
+    "reference_url": "https://acareerbyagl.talent-soft.com/Pages/Offre/detailoffre.aspx?LCID=1036&idOffre=9823&idOrigine=2442&offerReference=2026-9823",
+    "sources": [
+      {
+        "key": "africa-global-logistics-tanzania-careers",
+        "kind": "vacancy_listing",
+        "url": "https://acareerbyagl.talent-soft.com/Pages/Offre/ListeOffre.aspx?LCID=1033&changefacet=1&facet_JobCountry=214&facet_JobGeographicalArea=-7180&mode=list"
+      }
+    ]
+  },
+  {
+    "key": "perseus-mining-tanzania",
+    "name": "Perseus Mining (Nyanzaga)",
+    "category": "company",
+    "sector": "Mining",
+    "reference_url": "https://perseusmining.com/nyanzaga-expressions-of-interest/",
+    "sources": [
+      {
+        "key": "perseus-mining-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://perseusmining.com/current-opportunities/",
+        "verification_url": "https://perseusmining.com/wp-content/uploads/2026/10/Condition-Monitoring-Tech-Advert.pdf"
+      }
+    ]
+  },
+  {
+    "key": "epiroc-tanzania",
+    "name": "Epiroc Tanzania",
+    "category": "company",
+    "sector": "Mining services",
+    "reference_url": "https://www.epiroc.com/en-tz/contact",
+    "sources": [
+      {
+        "key": "epiroc-tanzania-careers",
+        "kind": "careers_info",
+        "url": "https://www.epiroc.com/en-tz/epiroc-careers"
+      }
+    ]
+  },
+  {
+    "key": "orica-tanzania",
+    "name": "Orica Tanzania",
+    "category": "company",
+    "sector": "Mining services",
+    "reference_url": "https://www.orica.com/ArticleDocuments/2257/po_terms_conditions_tanzania.pdf.aspx",
+    "sources": [
+      {
+        "key": "orica-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://careers.orica.com/search/"
+      }
+    ]
+  },
+  {
+    "key": "ericsson-tanzania",
+    "name": "Ericsson Tanzania",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://www.ericsson.com/en/about-us/company-facts/ericsson-worldwide/tanzania",
+    "sources": [
+      {
+        "key": "ericsson-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://jobs.ericsson.com/careers"
+      }
+    ]
+  },
+  {
+    "key": "momo-telecommunications",
+    "name": "Momo Telecommunications",
+    "category": "company",
+    "sector": "Telecommunications",
+    "reference_url": "https://momo.tz/careers",
+    "sources": [
+      {
+        "key": "momo-telecommunications-careers",
+        "kind": "careers_info",
+        "url": "https://momo.tz/careers"
+      }
+    ]
+  },
+  {
+    "key": "sgs-tanzania",
+    "name": "SGS Tanzania",
+    "category": "company",
+    "sector": "Testing and certification",
+    "reference_url": "https://www.sgs.com/-/media/sgscorp/documents/corporate/group-profiles/sgs-corpcom-group-profile-tanzania-en.cdn.en-TZ.pdf",
+    "sources": [
+      {
+        "key": "sgs-tanzania-careers",
+        "kind": "group_portal",
+        "url": "https://jobs.smartrecruiters.com/SGS"
+      }
+    ]
   }
 ]
