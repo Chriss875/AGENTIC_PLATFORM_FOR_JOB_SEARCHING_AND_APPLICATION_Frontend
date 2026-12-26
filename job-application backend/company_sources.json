@@ -784,6 +784,12 @@
         "url": "https://eacop.wd3.myworkdayjobs.com/EACOP",
         "verification_url": "https://www.eacop.com/job_category/eacop-career-opportunities-in-tanzania/page/3/",
         "adapter": "workday_tz"
+      },
+      {
+        "key": "eacop-tanzania-vacancies",
+        "kind": "vacancy_listing",
+        "url": "https://www.eacop.com/job_category/eacop-career-opportunities-in-tanzania/",
+        "adapter": "page_monitor"
       }
     ]
   },

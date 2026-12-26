@@ -153,25 +153,37 @@ async def run(database_url, keys=None, page_limit=None, engine="crawlee", *, kin
                     if backfill and refresh_requested(connection, key):
                         next_pass.append(source)
                         continue
-                    locked = connection.execute(
-                        "SELECT pg_try_advisory_lock(731431, hashtext(%s)) AS acquired", (key,),
+                    host = urlparse(source["seed_url"]).netloc.lower()
+                    host_locked = connection.execute(
+                        "SELECT pg_try_advisory_lock(731433, hashtext(%s)) AS acquired", (host,),
                     ).fetchone()["acquired"]
-                    if not locked:
-                        print(f"{key}: {kind} waiting for the source lock", flush=True)
+                    if not host_locked:
+                        print(f"{key}: {kind} waiting for another run on {host}", flush=True)
                         next_pass.append(source)
                         continue
                     try:
-                        paused = await run_registered_source(
-                            connection, database_url, source, kind, engine, page_limit, retry_urls
-                        )
-                        if paused:
+                        locked = connection.execute(
+                            "SELECT pg_try_advisory_lock(731431, hashtext(%s)) AS acquired", (key,),
+                        ).fetchone()["acquired"]
+                        if not locked:
+                            print(f"{key}: {kind} waiting for the source lock", flush=True)
                             next_pass.append(source)
-                    finally:
-                        if refresh:
-                            connection.execute(
-                                "UPDATE crawl_sources SET refresh_requested_at = NULL WHERE source_key = %s", (key,),
+                            continue
+                        try:
+                            paused = await run_registered_source(
+                                connection, database_url, source, kind, engine, page_limit, retry_urls
                             )
-                        connection.execute("SELECT pg_advisory_unlock(731431, hashtext(%s))", (key,))
+                            if paused:
+                                next_pass.append(source)
+                        finally:
+                            if refresh:
+                                connection.execute(
+                                    "UPDATE crawl_sources SET refresh_requested_at = NULL WHERE source_key = %s",
+                                    (key,),
+                                )
+                            connection.execute("SELECT pg_advisory_unlock(731431, hashtext(%s))", (key,))
+                    finally:
+                        connection.execute("SELECT pg_advisory_unlock(731433, hashtext(%s))", (host,))
                 pending = next_pass
                 if pending:
                     await asyncio.sleep(15)
