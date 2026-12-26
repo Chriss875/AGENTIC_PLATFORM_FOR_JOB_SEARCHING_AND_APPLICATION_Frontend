@@ -437,6 +437,8 @@ def cornerstone_postings(replies, url, employer, report):
         body = clean(job.get("externalDescription"))
         if "INTERNAL JOB DESCRIPTION" in body.upper()[:60]:
             body = ""
+        # The posting comes down on its expiry date, so the last full day to apply is the day before.
+        expiry = deadline(job.get("postingExpirationDate"))
         link = f"https://{page.netloc}{page.path.rstrip('/')}/requisition/{number}?c={page.netloc.split('.')[0]}"
         yield {
             "source_url": link,
@@ -444,7 +446,7 @@ def cornerstone_postings(replies, url, employer, report):
             "employer": employer,
             "location": "Tanzania",
             "posting_text": body or f"{title}\nReference: req{number}\nSee the employer's page for the full description.",
-            "deadline_at": deadline(job.get("postingExpirationDate")),
+            "deadline_at": expiry - timedelta(days=1) if expiry else None,
             "application_url": link,
         }
 

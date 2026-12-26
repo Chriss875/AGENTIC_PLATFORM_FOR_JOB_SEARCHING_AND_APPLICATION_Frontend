@@ -7,7 +7,7 @@ from official_careers import (
     BROWSER_NEWS_ADAPTER, MONITOR_ADAPTER, MONITOR_TZ_ADAPTER, added_items, atcl_detail, atcl_links, cornerstone_postings, dse_links, monitor_items, ncba_detail, ncba_links, oracle_posting, oracle_postings, perseus_posting, search_links, street_address_detail,
     tpc_postings, watch_links, workday_posting, workday_postings,
 )
-from scrape_sources import EAT, new_report, requisition_key
+from scrape_sources import EAT, new_report, official_copies, requisition_key, same_employer
 
 
 class OfficialCareersTests(unittest.TestCase):
@@ -287,7 +287,28 @@ class BrowserPageTests(unittest.TestCase):
         jobs = list(cornerstone_postings(replies, url, "Yas", report))
         self.assertEqual([item["source_url"] for item in jobs],
                          ["https://axian-group.csod.com/ux/ats/careersite/1/home/requisition/1?c=axian-group"])
-        self.assertEqual(jobs[0]["deadline_at"], datetime(2026, 12, 30, 23, 59, 59, tzinfo=EAT))
+        self.assertEqual(jobs[0]["deadline_at"], datetime(2026, 12, 29, 23, 59, 59, tzinfo=EAT))
         self.assertIn("See the employer's page", jobs[0]["posting_text"])
         with self.assertRaises(ValueError):
             list(cornerstone_postings([], url, "Yas", report))
+
+
+class OfficialCopyTests(unittest.TestCase):
+    day = datetime(2027, 1, 8, 23, 59, 59, tzinfo=EAT)
+
+    def test_employer_spellings(self):
+        self.assertTrue(same_employer("Perseus Mining (Nyanzaga)", "Perseus Mining (Tanzania) Limited (SMLC)"))
+        self.assertTrue(same_employer("Air Tanzania (ATCL)", "Air Tanzania Company Limited"))
+        self.assertFalse(same_employer("Geita Gold Mining", "Geita Town Council"))
+        self.assertFalse(same_employer("", "NMB Bank"))
+
+    def test_board_copies_join_the_employers_own_advert(self):
+        jobs = [(1, "HR Manager", "Perseus Mining Limited", self.day), (2, "HR Manager", "Perseus Mining (Nyanzaga)", self.day),
+                (3, "HR Manager", "NMB Bank", self.day), (4, "HR Manager", "Perseus Mining", self.day.replace(day=20))]
+        self.assertEqual(official_copies(jobs, {2}), [(1, 2)])
+        self.assertEqual(official_copies(jobs, {1, 2}), [])
+        self.assertEqual(official_copies(jobs, set()), [])
+
+    def test_cornerstone_links_share_one_job_number(self):
+        link = "https://axian-group.csod.com/ux/ats/careersite/1/home/requisition/6088?c=axian-group&referrer=x"
+        self.assertEqual(requisition_key(link), "cornerstone:axian-group|6088")

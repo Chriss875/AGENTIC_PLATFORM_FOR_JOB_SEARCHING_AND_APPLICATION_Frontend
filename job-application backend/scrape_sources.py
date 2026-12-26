@@ -100,12 +100,15 @@ def normalize(text):
 
 
 def requisition_key(url):
-    """Identify a Workday or Oracle job by employer and job number, however a board formats its link."""
+    """Identify a Workday, Oracle or Cornerstone job by employer and job number, however a board formats its link."""
     page = urlparse(url or "")
     host = page.netloc.lower()
     if page.scheme == "https" and host.endswith(".oraclecloud.com"):
         job = re.search(r"/sites/[^/]+/(?:job|(?:jobs|requisitions)/preview)/(\d+)(?:/|$)", page.path)
         return f"oracle:{host.split('.')[0]}|{job[1]}" if job else None
+    if page.scheme == "https" and host.endswith(".csod.com"):
+        job = re.search(r"/requisition/(\d+)(?:/|$)", page.path)
+        return f"cornerstone:{host.split('.')[0]}|{job[1]}" if job else None
     number = re.search(r"/job/.*_([A-Za-z]*-?\d+(?:-\d+)?)(?:/|$)", page.path)
     if page.scheme != "https" or not host.endswith(".myworkdayjobs.com") or not number:
         return None
@@ -659,6 +662,38 @@ def run_source(name, database_url, max_pages, *, source_config=None, minimum_del
     return report
 
 
+def employer_words(name):
+    """Reduce "Perseus Mining (Tanzania) Limited" and "Perseus Mining (Nyanzaga)" to the same words."""
+    words = [word for word in normalize(re.sub(r"\(.*?\)", " ", name or "")).split()
+             if word not in {"limited", "ltd", "plc", "company", "co"}]
+    if words[1:] and words[-1] == "tanzania" and len(" ".join(words[:-1])) >= 3 and words[0] != "air":
+        words.pop()
+    return words
+
+
+def same_employer(first, second):
+    first, second = sorted((employer_words(first), employer_words(second)), key=len)
+    return len("".join(first)) >= 3 and second[:len(first)] == first
+
+
+def official_copies(jobs, official):
+    """Pair board copies with the one job the employer itself lists under the same title and deadline."""
+    roles = {}
+    for job in jobs:
+        role = normalize(re.split(r"\s+(?:jobs?\s+)?at\s+|\s+\|\s+", job[1], flags=re.I)[0])
+        roles.setdefault(role, []).append(job)
+    pairs = []
+    for same_role in roles.values():
+        for ident, _, employer, close in same_role:
+            if ident not in official:
+                continue
+            matches = [job for job in same_role if same_employer(employer, job[2]) and abs((close - job[3]).total_seconds()) <= 86400]
+            # Two official adverts with one title may be two separate jobs, so leave those alone.
+            if sum(job[0] in official for job in matches) == 1:
+                pairs += [(job[0], ident) for job in matches if job[0] != ident]
+    return pairs
+
+
 def reconcile(connection):
     """Link cross-posts that contain the same role, employer and copied job text."""
     groups = {}
@@ -689,6 +724,14 @@ def reconcile(connection):
                     "INSERT INTO posting_dedup_keys(key,posting_id) VALUES (%s,%s) ON CONFLICT (key) DO NOTHING",
                     (hashlib.sha256(requisition.encode()).hexdigest(), ident),
                 )
+        official = {row[0] for row in connection.execute(
+            """SELECT o.posting_id FROM posting_source_observations o
+               JOIN crawl_sources s ON s.source_key = o.source AND s.category = 'company'"""
+        ).fetchall()}
+        jobs = connection.execute("SELECT id,title,employer,deadline_at FROM current_jobs ORDER BY id").fetchall()
+        for duplicate, target in official_copies(jobs, official):
+            link(duplicate, target)
+            linked += 1
         rows = connection.execute("""
             SELECT id,title,employer,posting_text,deadline_at,source FROM current_jobs ORDER BY id
         """).fetchall()
